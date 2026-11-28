@@ -50,6 +50,19 @@ pub(crate) fn run(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, Com
             let effects = running(e)?.goto(index, part);
             Ok(report(e, &effects))
         }
+        "perform.insert" => {
+            // A request: a song from the library, played now or next; the
+            // setlist itself stays as it is.
+            let sid: gigcraft_model::SongId = p.id("song")?;
+            let now = p.opt_bool("now")?.unwrap_or(true);
+            let song = e
+                .lib
+                .song(sid)
+                .cloned()
+                .ok_or_else(|| CommandError::NotFound(format!("no song with id {sid}")))?;
+            let effects = running(e)?.insert(&song, now);
+            Ok(report(e, &effects))
+        }
         "perform.state" => Ok(report(e, &[])),
         "perform.track_position" => {
             // The backing track moved on: switch to the part its section belongs to.

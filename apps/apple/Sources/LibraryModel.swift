@@ -192,6 +192,9 @@ final class LibraryModel {
         }
     }
 
+    /// Every song, whatever the search field says.
+    func allSongs() -> [SongSummary] { core?.songs(query: "") ?? [] }
+
     func song(_ id: String) -> SongSummary? { songs.first { $0.id == id } ?? core?.songs(query: "").first { $0.id == id } }
 
     func chart(_ id: String, transpose: Int8) -> Chart? {
@@ -462,6 +465,12 @@ final class LibraryModel {
             stopPerform()
             return
         }
+        apply(r)
+    }
+
+    /// A request: a library song that is not in the setlist, now or next.
+    func performInsert(song: String, now: Bool) {
+        guard let out = run("perform.insert", ["song": song, "now": now]), let r = out["result"] as? [String: Any] else { return }
         apply(r)
     }
 

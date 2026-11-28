@@ -3505,6 +3505,86 @@
           }
         }
       }
+    },
+    "Play another song…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderen Song spielen…"
+          }
+        }
+      }
+    },
+    "Play another song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderen Song spielen"
+          }
+        }
+      }
+    },
+    "Play a song that is not in the setlist (a request)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einen Song spielen, der nicht in der Setlist steht (Wunsch)"
+          }
+        }
+      }
+    },
+    "Request": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wunsch"
+          }
+        }
+      }
+    },
+    "Request – not in the setlist": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wunsch – nicht in der Setlist"
+          }
+        }
+      }
+    },
+    "Play it now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt spielen"
+          }
+        }
+      }
+    },
+    "Play it next": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Nächstes spielen"
+          }
+        }
+      }
+    },
+    "Tap a song to play it now, or the arrow to play it next. The setlist stays as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippe auf einen Song, um ihn jetzt zu spielen, oder auf den Pfeil, um ihn als Nächstes zu spielen. Die Setlist bleibt, wie sie ist."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

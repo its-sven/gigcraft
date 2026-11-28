@@ -17,6 +17,7 @@ struct PerformView: View {
     @State private var scrollTarget: CGFloat?
     @State private var noteSheet: NoteSheet?
     @State private var showingSpeed = false
+    @State private var requesting = false
 
     private var currentLength: Int? {
         currentSongId.flatMap { AutoScrollSpeed.seconds(model.song($0)?.duration) }
@@ -94,6 +95,7 @@ struct PerformView: View {
         }
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
         .sheet(isPresented: $showingSpeed) { ScrollSpeedSheet(lengthSecs: currentLength) }
+        .sheet(isPresented: $requesting) { RequestSheet().environment(model) }
         .statusBarHidden()
         .preferredColorScheme(.dark)
     }
@@ -167,6 +169,10 @@ struct PerformView: View {
 
     private var moreMenu: some View {
         Menu {
+            Button { requesting = true } label: {
+                Label("Play another song…", systemImage: "music.note.list")
+            }
+            .accessibilityHint("Play a song that is not in the setlist (a request)")
             Section("Auto-scroll") {
                 Button { showingSpeed = true } label: {
                     Label("Scroll speed…", systemImage: "gauge.with.dots.needle.50percent")
@@ -243,11 +249,23 @@ struct PerformView: View {
         return ScrollViewReader { proxy in
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
-                HStack(alignment: .center, spacing: 12) {
-                    Text(cur["title"] as? String ?? "").font(.system(size: scaled(size * 1.6), weight: .bold))
-                        .accessibilityAddTraits(.isHeader)
+                let title = Text(cur["title"] as? String ?? "").font(.system(size: scaled(size * 1.6), weight: .bold))
+                    .accessibilityAddTraits(.isHeader)
+                let facts = HStack(spacing: 12) {
                     if let k = gigKey { Readout(label: "Key", value: k, size: size * 0.8) }
                     if let t = cur["tempo_bpm"] as? Double { Readout(label: "BPM", value: "\(Int(t))", size: size * 0.8) }
+                    if (cur["extra"] as? Bool) == true {
+                        Label("Request", systemImage: "star.fill")
+                            .font(.system(size: size * 0.6, weight: .semibold))
+                            .foregroundStyle(Color.accentColor)
+                            .accessibilityLabel("Request – not in the setlist")
+                    }
+                }
+                if sizeClass == .compact {
+                    // iPhone: the title gets the whole width.
+                    VStack(alignment: .leading, spacing: 8) { title; facts }
+                } else {
+                    HStack(alignment: .center, spacing: 12) { title; facts }
                 }
                 if parts.count > 1 {
                     ScrollView(.horizontal, showsIndicators: false) {

@@ -33,6 +33,8 @@ pub(crate) struct PerformUi {
     auto_scroll: Option<f64>,
     /// Height of the whole chart (from the last frame).
     content_height: f32,
+    /// "Play another song": the search text while the window is open.
+    request: Option<String>,
 }
 
 /// The chart block the backing track is in: the last section marker at or
@@ -104,6 +106,98 @@ pub(crate) fn track(app: &mut GigCraftApp, secs: f64, now: f64) {
     rig_effects(app, &out.result, now);
     if let Some(p) = app.perform.as_mut() {
         p.state = out.result;
+    }
+}
+
+/// A song that is not in the setlist: now, or next.
+fn insert(app: &mut GigCraftApp, song: SongId, play_now: bool, now: f64) {
+    if let Some(out) = app.run(
+        "perform.insert",
+        json!({ "song": song.to_string(), "now": play_now }),
+    ) {
+        rig_effects(app, &out.result, now);
+        if let Some(p) = app.perform.as_mut() {
+            apply_effects(p, &out.result, now);
+            p.state = out.result;
+        }
+    }
+}
+
+/// The window for a request: search the library, play now or next.
+fn request_window(app: &mut GigCraftApp, ctx: &egui::Context, now: f64) {
+    let Some(mut query) = app.perform.as_ref().and_then(|p| p.request.clone()) else {
+        return;
+    };
+    let mut open = true;
+    let mut pick: Option<(SongId, bool)> = None;
+    let songs: Vec<(SongId, String, String, Option<String>)> = app
+        .engine
+        .as_ref()
+        .map(|e| {
+            e.library()
+                .search(&query)
+                .into_iter()
+                .take(60)
+                .map(|s| (s.id, s.title.clone(), s.artist.clone(), s.key.clone()))
+                .collect()
+        })
+        .unwrap_or_default();
+    egui::Window::new(tr!("Play another song"))
+        .open(&mut open)
+        .collapsible(false)
+        .default_width(460.0)
+        .default_height(420.0)
+        .show(ctx, |ui| {
+            ui.small(tr!(
+                "A request: it is played without changing the setlist; afterwards the setlist goes on."
+            ));
+            let r = ui.add(
+                egui::TextEdit::singleline(&mut query)
+                    .hint_text(tr!("Search: words, \"phrase\", -not"))
+                    .desired_width(f32::INFINITY),
+            );
+            if !r.has_focus() && query.is_empty() {
+                r.request_focus();
+            }
+            ui.separator();
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                for (id, title, artist, key) in &songs {
+                    ui.horizontal(|ui| {
+                        if ui
+                            .add(crate::theme::primary(tr!("Play now")))
+                            .on_hover_text(tr!("Go to this song now"))
+                            .clicked()
+                        {
+                            pick = Some((*id, true));
+                        }
+                        if ui
+                            .button(tr!("Next"))
+                            .on_hover_text(tr!("Play it after the current song"))
+                            .clicked()
+                        {
+                            pick = Some((*id, false));
+                        }
+                        ui.label(egui::RichText::new(title).strong());
+                        let mut sub = artist.clone();
+                        if let Some(k) = key {
+                            if !sub.is_empty() {
+                                sub.push_str(" · ");
+                            }
+                            sub.push_str(&tr!("Key {key}", key = k));
+                        }
+                        ui.label(egui::RichText::new(sub).weak().small());
+                    });
+                }
+                if songs.is_empty() {
+                    ui.label(tr!("No songs match."));
+                }
+            });
+        });
+    if let Some(p) = app.perform.as_mut() {
+        p.request = (open && pick.is_none()).then_some(query);
+    }
+    if let Some((song, play_now)) = pick {
+        insert(app, song, play_now, now);
     }
 }
 
@@ -239,6 +333,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     {
         p.started_at = Some(now);
     }
+    request_window(app, ui.ctx(), now);
     for action in key_actions(app, ui, now) {
         act(app, action, now);
     }
@@ -313,6 +408,14 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             crate::auto_scroll::speed_control(ui, &mut f, length, 13.0);
             app.scroll_factor = f;
             ui.separator();
+            if ui
+                .button(tr!("Song…"))
+                .on_hover_text(tr!("Play a song that is not in the setlist (a request)"))
+                .clicked()
+                && let Some(p) = app.perform.as_mut()
+            {
+                p.request = Some(String::new());
+            }
             crate::live_ui::mark_buttons(app, ui, now);
             crate::stage_display::picker(app, ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
@@ -452,6 +555,12 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     }
                     if let Some(t) = cur["tempo_bpm"].as_f64() {
                         crate::theme::readout(ui, "BPM", &format!("{t:.0}"), size * 0.8);
+                    }
+                    if cur["extra"] == true {
+                        let accent = crate::theme::pal(ui).accent;
+                        crate::theme::led(ui, accent, tr!("Request – not in the setlist"));
+                        ui.label(egui::RichText::new(tr!("Request")).color(accent).strong())
+                            .on_hover_text(tr!("Request – not in the setlist"));
                     }
                 });
                 let parts: Vec<String> = cur["part_names"]

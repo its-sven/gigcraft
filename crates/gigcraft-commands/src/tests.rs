@@ -722,3 +722,37 @@ fn chart_notes_mine_and_the_bands() {
     assert_eq!(notes.len(), 1);
     assert_eq!(notes[0]["text"], "all in");
 }
+
+#[test]
+fn a_request_is_played_without_changing_the_setlist() {
+    let (_d, mut e) = engine();
+    let a = run(&mut e, "song.create", json!({"title": "Opener"})).result["id"].clone();
+    let b = run(&mut e, "song.create", json!({"title": "Closer"})).result["id"].clone();
+    let req = run(&mut e, "song.create", json!({"title": "Request"})).result["id"].clone();
+    let list = run(&mut e, "setlist.create", json!({"name": "Gig"})).result["id"].clone();
+    run(&mut e, "setlist.add_song", json!({"id": list, "song": a}));
+    run(&mut e, "setlist.add_song", json!({"id": list, "song": b}));
+    run(&mut e, "perform.start", json!({"setlist": list}));
+    // Next: stays on the opener, the request comes up next.
+    let r = run(&mut e, "perform.insert", json!({"song": req, "now": false})).result;
+    assert_eq!(r["current"]["title"], "Opener");
+    assert_eq!(r["next"]["title"], "Request");
+    assert_eq!(r["count"], 3);
+    // Now: jumps there; Next goes on with the setlist.
+    let r = run(&mut e, "perform.insert", json!({"song": req})).result;
+    assert_eq!(r["current"]["title"], "Request");
+    assert_eq!(r["current"]["extra"], true);
+    run(&mut e, "perform.action", json!({"action": "next"}));
+    let r = run(&mut e, "perform.action", json!({"action": "next"})).result;
+    assert_eq!(r["current"]["title"], "Closer");
+    // The setlist is unchanged.
+    let sl = run(&mut e, "setlist.get", json!({"id": list})).result;
+    assert_eq!(sl["sets"][0]["entries"].as_array().map(Vec::len), Some(2));
+    assert!(
+        e.run(
+            "perform.insert",
+            &json!({"song": "00000000-0000-0000-0000-000000000000"})
+        )
+        .is_err()
+    );
+}

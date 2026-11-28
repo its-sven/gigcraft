@@ -412,7 +412,10 @@ fn show_key(app: &GigCraftApp) -> String {
         Some(p) => {
             let st = p.state();
             let rev = app.engine.as_ref().map_or(0, |e| e.revision());
-            format!("{}/{}/{}/{rev}", st["setlist"], st["index"], st["part"])
+            format!(
+                "{}/{}/{}/{}/{rev}",
+                st["setlist"], st["index"], st["part"], st["count"]
+            )
         }
         None => "off".into(),
     }

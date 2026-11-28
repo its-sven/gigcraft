@@ -98,7 +98,16 @@ impl LeaderCore {
             let engine = core.lock();
             engine
                 .show()
-                .map(|s| format!("{}/{}/{}/{}", s.setlist, s.index, s.part, engine.revision()))
+                .map(|s| {
+                    format!(
+                        "{}/{}/{}/{}/{}",
+                        s.setlist,
+                        s.index,
+                        s.part,
+                        s.items.len(),
+                        engine.revision()
+                    )
+                })
                 .unwrap_or_else(|| "off".into())
         };
         if lock(&self.published).as_deref() != Some(key.as_str()) {

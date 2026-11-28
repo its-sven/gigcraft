@@ -429,6 +429,20 @@ static SPECS: &[CommandSpec] = &[
         ],
     },
     CommandSpec {
+        id: "perform.insert",
+        summary: "Play a song from the library that is not in the setlist: now, or next (the setlist does not change)",
+        mutates: false,
+        params: &[
+            p("song", "string", true, "song id"),
+            p(
+                "now",
+                "boolean",
+                false,
+                "go there now (default) or put it next",
+            ),
+        ],
+    },
+    CommandSpec {
         id: "perform.state",
         summary: "Where the show is: current and next entry, part",
         mutates: false,

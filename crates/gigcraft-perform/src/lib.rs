@@ -139,8 +139,11 @@ pub enum Item {
         part_names: Vec<String>,
         optional: bool,
         set: usize,
-        /// Number within the set, from 1.
+        /// Number within the set, from 1 (0 for a song added during the show).
         number: usize,
+        /// Added during the show (a request), not in the setlist.
+        #[serde(default)]
+        extra: bool,
     },
     Break {
         label: String,
@@ -184,6 +187,7 @@ impl Show {
                                 optional: e.optional,
                                 set: si,
                                 number,
+                                extra: false,
                             });
                         }
                         None => items.push(Item::Missing {
@@ -334,6 +338,45 @@ impl Show {
                 part: self.part,
             }],
             _ => Vec::new(),
+        }
+    }
+
+    /// A song that is not in the setlist (a request): put it right after the
+    /// current item and, with `now`, go there; else it simply comes next.
+    /// The setlist itself does not change.
+    pub fn insert(&mut self, song: &Song, now: bool) -> Vec<Effect> {
+        let set = match self.current() {
+            Some(Item::Song { set, .. } | Item::Break { set, .. } | Item::Missing { set, .. }) => {
+                *set
+            }
+            None => 0,
+        };
+        let at = if self.items.is_empty() {
+            0
+        } else {
+            self.index + 1
+        };
+        self.items.insert(
+            at,
+            Item::Song {
+                song: song.id,
+                title: song.title.clone(),
+                artist: song.artist.clone(),
+                key: song.key.clone(),
+                tempo_bpm: song.tempo_bpm,
+                gig_notes: String::new(),
+                part_names: song.parts.iter().map(|p| p.name.clone()).collect(),
+                optional: false,
+                set,
+                number: 0,
+                extra: true,
+            },
+        );
+        if now || self.items.len() == 1 {
+            self.goto(at, 0)
+        } else {
+            // Stays where it is; only "up next" changed.
+            Vec::new()
         }
     }
 
