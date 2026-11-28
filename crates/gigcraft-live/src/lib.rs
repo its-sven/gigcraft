@@ -10,7 +10,7 @@
 //! JSON object each, tagged by `type`; unknown fields are ignored so newer
 //! peers can add some.
 
-use gigcraft_model::{SetlistId, SongId};
+use gigcraft_model::{ChartNote, SetlistId, SongId};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::collections::BTreeMap;
@@ -125,6 +125,8 @@ pub struct SongSlot {
     /// The chart already parsed and transposed (`gigcraft_chordpro::Chart` as
     /// JSON), for viewers that cannot parse ChordPro (the web viewer).
     pub chart: Option<Value>,
+    /// The band's notes at places in the chart.
+    pub notes: Vec<ChartNote>,
 }
 
 /// A band member as everyone sees them.
@@ -268,6 +270,16 @@ pub enum ToLeader {
         text: String,
     },
     ClearMark,
+    /// A note for the whole band at a line of the current chart.
+    Note {
+        song: SongId,
+        block: usize,
+        line: usize,
+        /// The line's words on the sender's chart.
+        #[serde(default)]
+        line_text: String,
+        text: String,
+    },
     Ping,
 }
 
@@ -310,6 +322,16 @@ pub enum LeaderEvent {
     Cue(Cue),
     /// The band's mark was set (`Some`) or cleared.
     Mark(Option<Mark>),
+    /// A member wrote a note for the band; the leader's app keeps it with the
+    /// song (`song.note_add` with scope "band"), which sends it to everyone.
+    Note {
+        song: SongId,
+        block: usize,
+        line: usize,
+        line_text: String,
+        text: String,
+        from: String,
+    },
     /// A message that was not understood (kept for the log).
     Rejected {
         conn: ConnId,
@@ -546,6 +568,28 @@ impl Leader {
                 let from = m.name.clone();
                 out.extend(self.put_mark(Some((song, spot, text, from))));
             }
+            ToLeader::Note {
+                song,
+                block,
+                line,
+                line_text,
+                text,
+            } => {
+                let Some(m) = self.members.get(&conn) else {
+                    return out;
+                };
+                let text = clean(&text, gigcraft_model::MAX_NOTE_CHARS);
+                if !text.is_empty() && block < 10_000 && line < 10_000 {
+                    out.push(LeaderOut::Event(LeaderEvent::Note {
+                        song,
+                        block,
+                        line,
+                        line_text: clean(&line_text, 500),
+                        text,
+                        from: m.name.clone(),
+                    }));
+                }
+            }
             ToLeader::ClearMark => {
                 if self.members.contains_key(&conn) {
                     out.extend(self.put_mark(None));
@@ -739,6 +783,24 @@ impl Follower {
             song,
             spot,
             text: clean(text, MAX_CUE_CHARS),
+        })
+    }
+
+    /// A note for the whole band; returns the message to send.
+    pub fn note(
+        &self,
+        song: SongId,
+        block: usize,
+        line: usize,
+        line_text: &str,
+        text: &str,
+    ) -> String {
+        encode(&ToLeader::Note {
+            song,
+            block,
+            line,
+            line_text: line_text.to_string(),
+            text: clean(text, gigcraft_model::MAX_NOTE_CHARS),
         })
     }
 

@@ -314,6 +314,49 @@ fn pad(s: &mut String, width: usize) {
     }
 }
 
+/// The words of a chart line (lyrics without chords, or a comment's text).
+#[must_use]
+pub fn line_words(line: &ChartLine) -> String {
+    match line {
+        ChartLine::Lyrics { segments } => segments
+            .iter()
+            .map(|s| s.text.as_str())
+            .collect::<String>()
+            .trim()
+            .to_string(),
+        ChartLine::Comment { text, .. } => text.trim().to_string(),
+        ChartLine::Empty => String::new(),
+    }
+}
+
+/// Where a note set at `block`/`line` on a line with these `words` belongs in
+/// `chart` now: the same place if its words still match, else the first line
+/// with these words, else the same place if it still exists, else the last line
+/// of the nearest block. `None` for an empty chart.
+#[must_use]
+pub fn find_line(chart: &Chart, block: usize, line: usize, words: &str) -> Option<(usize, usize)> {
+    let at = |b: usize, l: usize| chart.blocks.get(b).and_then(|bl| bl.lines.get(l));
+    let words = words.trim();
+    if let Some(l) = at(block, line)
+        && (words.is_empty() || line_words(l) == words)
+    {
+        return Some((block, line));
+    }
+    if !words.is_empty() {
+        for (bi, b) in chart.blocks.iter().enumerate() {
+            if let Some(li) = b.lines.iter().position(|l| line_words(l) == words) {
+                return Some((bi, li));
+            }
+        }
+    }
+    if at(block, line).is_some() {
+        return Some((block, line));
+    }
+    let b = block.min(chart.blocks.len().checked_sub(1)?);
+    let lines = chart.blocks[b].lines.len();
+    Some((b, lines.saturating_sub(1)))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -321,6 +364,39 @@ mod tests {
     const DEMO: &str = "{title: Harbour Lights}\n{artist: The Demo Band}\n{key: G}\n{tempo: 96}\n\n\
 {start_of_verse: 1}\n[G]Lanterns on the [C]water\n[D]boats are coming [G]home\n{end_of_verse}\n\n\
 {start_of_chorus}\n[Em]Sing it [C]low\n{end_of_chorus}\n{comment: Solo over verse chords}\n{chorus}\n";
+
+    #[test]
+    fn notes_find_their_line_after_an_edit() {
+        let chart = parse(DEMO, 0).chart;
+        assert_eq!(
+            line_words(&chart.blocks[0].lines[1]),
+            "boats are coming home"
+        );
+        assert_eq!(
+            find_line(&chart, 0, 1, "boats are coming home"),
+            Some((0, 1))
+        );
+        // A line was added above: the note moves with its words.
+        let edited = DEMO.replace(
+            "{start_of_verse: 1}\n",
+            "{start_of_verse: 1}\n[G]A new first line\n",
+        );
+        let chart2 = parse(&edited, 0).chart;
+        assert_eq!(
+            find_line(&chart2, 0, 1, "boats are coming home"),
+            Some((0, 2))
+        );
+        // Words gone: same place; place gone: last line of the nearest block.
+        assert_eq!(find_line(&chart2, 0, 0, "nothing like it"), Some((0, 0)));
+        assert_eq!(
+            find_line(&chart, 9, 9, ""),
+            Some((
+                chart.blocks.len() - 1,
+                chart.blocks.last().unwrap().lines.len().saturating_sub(1)
+            ))
+        );
+        assert_eq!(find_line(&Chart::default(), 0, 0, "x"), None);
+    }
 
     #[test]
     fn parses_metadata_and_blocks() {

@@ -17,6 +17,8 @@ final class LiveLeader: NSObject, NetServiceDelegate {
     private(set) var mark: BandMark?
     /// A band member set a mark: scroll there once.
     var jump: BandMark?
+    /// A band member's note was kept with the song.
+    var onNote: (() -> Void)?
 
     private var core: LeaderCore?
     private var timer: Timer?
@@ -98,6 +100,8 @@ final class LiveLeader: NSObject, NetServiceDelegate {
                 roster = (try? Self.decoder.decode([LiveMember].self, from: Data(core.rosterJson().utf8))) ?? []
             case "cue":
                 cue = (e["from"] as? String ?? "", e["text"] as? String ?? "", Date())
+            case "note":
+                onNote?()
             case "mark":
                 refreshMark()
                 if let mark { jump = mark }

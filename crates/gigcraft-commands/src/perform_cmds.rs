@@ -193,6 +193,20 @@ pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
                 chart_source: source,
                 semitones,
                 chart,
+                // The band's notes travel with the song; "mine" stay home.
+                notes: if with_chart {
+                    stored
+                        .map(|s| {
+                            s.chart_notes
+                                .iter()
+                                .filter(|n| n.scope == gigcraft_model::NoteScope::Band)
+                                .cloned()
+                                .collect()
+                        })
+                        .unwrap_or_default()
+                } else {
+                    Vec::new()
+                },
             })
         }
         Item::Break { label, minutes, .. } => Slot::Break {

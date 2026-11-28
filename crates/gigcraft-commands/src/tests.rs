@@ -643,3 +643,82 @@ fn links_can_be_edited() {
     assert_eq!(song["links"][1]["url"], "https://example.org/x");
     assert!(song["links"][1].get("label").is_none());
 }
+
+#[test]
+fn chart_notes_mine_and_the_bands() {
+    let (_d, mut e) = engine();
+    let chart = "{title: Night Ferry}\n{start_of_verse}\n[G]Water [C]rising\n[D]Ferry [G]leaving\n{end_of_verse}\n";
+    let id = run(
+        &mut e,
+        "song.create",
+        json!({"title": "Night Ferry", "chart": chart}),
+    )
+    .result["id"]
+        .clone();
+    let rev = e.revision();
+    let mine = run(
+        &mut e,
+        "song.note_add",
+        json!({"id": id, "block": 0, "line": 1, "text": "slow down"}),
+    )
+    .result["note"]
+        .clone();
+    assert!(e.revision() > rev);
+    // A band note set on another device's chart: found by its words.
+    run(
+        &mut e,
+        "song.note_add",
+        json!({"id": id, "block": 3, "line": 9, "line_text": "Water rising", "text": "all in", "scope": "band", "author": "Anna"}),
+    );
+    let song = run(&mut e, "song.get", json!({"id": id})).result["song"].clone();
+    let notes = song["chart_notes"].as_array().unwrap();
+    assert_eq!(notes[0]["line_text"], "Ferry leaving");
+    assert_eq!(notes[0]["scope"], "mine");
+    assert_eq!(
+        (notes[1]["block"].as_u64(), notes[1]["line"].as_u64()),
+        (Some(0), Some(0))
+    );
+    assert_eq!(notes[1]["author"], "Anna");
+    // Change, then remove; undo brings it back.
+    run(
+        &mut e,
+        "song.note_update",
+        json!({"id": id, "note": mine, "text": "slower", "scope": "band"}),
+    );
+    run(&mut e, "song.note_remove", json!({"id": id, "note": mine}));
+    let n = |e: &mut Engine| {
+        run(e, "song.get", json!({"id": id})).result["song"]["chart_notes"]
+            .as_array()
+            .map_or(0, Vec::len)
+    };
+    assert_eq!(n(&mut e), 1);
+    run(&mut e, "edit.undo", Value::Null);
+    assert_eq!(n(&mut e), 2);
+    assert!(
+        e.run(
+            "song.note_add",
+            &json!({"id": id, "block": 0, "text": "  "})
+        )
+        .is_err()
+    );
+    assert!(
+        e.run(
+            "song.note_add",
+            &json!({"id": id, "block": 0, "text": "x", "scope": "all"})
+        )
+        .is_err()
+    );
+    // Only band notes go to the band.
+    run(
+        &mut e,
+        "song.note_update",
+        json!({"id": id, "note": mine, "scope": "mine"}),
+    );
+    let list = run(&mut e, "setlist.create", json!({"name": "Rehearsal"})).result["id"].clone();
+    run(&mut e, "setlist.add_song", json!({"id": list, "song": id}));
+    run(&mut e, "perform.start", json!({"setlist": list}));
+    let snap = run(&mut e, "perform.snapshot", Value::Null).result;
+    let notes = snap["snapshot"]["current"]["notes"].as_array().unwrap();
+    assert_eq!(notes.len(), 1);
+    assert_eq!(notes[0]["text"], "all in");
+}

@@ -257,27 +257,6 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 .button(tr!("Edit"))
                 .on_hover_text(tr!("Change fields, parts, presets and the chart"))
                 .clicked();
-            ui.separator();
-            // Auto-scroll for practising (right to left: faster, speed, slower, on/off).
-            if crate::named(ui.small_button("+"), tr!("Scroll faster"))
-                .on_hover_text(tr!("Scroll faster"))
-                .clicked()
-            {
-                scroll_speed = Some(true);
-            }
-            crate::theme::readout(ui, tr!("Speed"), &format!("{:.0}%", app.scroll_factor * 100.0), 13.0);
-            if crate::named(ui.small_button("−"), tr!("Scroll slower"))
-                .on_hover_text(tr!("Scroll slower"))
-                .clicked()
-            {
-                scroll_speed = Some(false);
-            }
-            let running = app.song_scroll.running.is_some();
-            let label = if running { tr!("Stop scrolling") } else { tr!("Auto-scroll") };
-            let button = if running { crate::theme::primary(label) } else { egui::Button::new(label) };
-            scroll_toggle = crate::named(ui.add(button), tr!("Auto-scroll"))
-                .on_hover_text(tr!("The chart scrolls by itself, as fast as the song is long. Scroll by hand at any time."))
-                .clicked();
         });
     });
     ui.horizontal(|ui| {
@@ -333,6 +312,42 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             } else {
                 app.transpose + 1
             };
+        }
+        ui.separator();
+        // Auto-scroll for practising: on/off, slower, speed, faster.
+        let running = app.song_scroll.running.is_some();
+        let label = if running {
+            tr!("Stop scrolling")
+        } else {
+            tr!("Auto-scroll")
+        };
+        let button = if running {
+            crate::theme::primary(label)
+        } else {
+            egui::Button::new(label)
+        };
+        scroll_toggle = crate::named(ui.add(button), tr!("Auto-scroll"))
+            .on_hover_text(tr!(
+                "The chart scrolls by itself, as fast as the song is long. Scroll by hand at any time."
+            ))
+            .clicked();
+        if crate::named(ui.button("−"), tr!("Scroll slower"))
+            .on_hover_text(tr!("Scroll slower"))
+            .clicked()
+        {
+            scroll_speed = Some(false);
+        }
+        crate::theme::readout(
+            ui,
+            tr!("Speed"),
+            &format!("{:.0}%", app.scroll_factor * 100.0),
+            15.0,
+        );
+        if crate::named(ui.button("+"), tr!("Scroll faster"))
+            .on_hover_text(tr!("Scroll faster"))
+            .clicked()
+        {
+            scroll_speed = Some(true);
         }
     });
     for part in &song.parts {
@@ -420,6 +435,11 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         .links
         .iter()
         .any(|l| gigcraft_formats::ultimate_guitar::is_ultimate_guitar(&l.url));
+    let opts = chart_view::Options {
+        notes: crate::notes_ui::shown(app, id, &chart.chart, &[]),
+        can_note: true,
+        ..Default::default()
+    };
     let out = area.show(ui, |ui| {
         if chart.chart.blocks.is_empty() {
             ui.label(
@@ -431,8 +451,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 .weak(),
             );
         }
-        chart_view::show(ui, &chart.chart, size);
+        chart_view::show_full(ui, &chart.chart, size, opts).action
     });
+    crate::notes_ui::handle(app, id, out.inner);
     app.song_scroll.after(
         now,
         out.state.clamped_offset().y,

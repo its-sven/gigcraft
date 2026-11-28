@@ -1,4 +1,4 @@
-use crate::{ClickSettings, Extra, Marker, MidiAction, SongId, Track, schema_version};
+use crate::{ChartNote, ClickSettings, Extra, Marker, MidiAction, SongId, Track, schema_version};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -49,6 +49,9 @@ pub struct Song {
     /// Named points and regions in the backing tracks.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub markers: Vec<Marker>,
+    /// Notes at places in the chart (mine and the band's).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub chart_notes: Vec<ChartNote>,
     #[serde(flatten)]
     pub extra: Extra,
 }
@@ -76,6 +79,7 @@ impl Song {
             tracks: Vec::new(),
             click: None,
             markers: Vec::new(),
+            chart_notes: Vec::new(),
             extra: Extra::new(),
         }
     }

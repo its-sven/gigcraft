@@ -311,6 +311,26 @@
         }
       }
     },
+    "Add note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz hinzufügen"
+          }
+        }
+      }
+    },
+    "Add note…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz hinzufügen…"
+          }
+        }
+      }
+    },
     "Add part": {
       "localizations": {
         "de": {
@@ -397,6 +417,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "hinzugefügt ×%lld"
+          }
+        }
+      }
+    },
+    "All my devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle meine Geräte"
           }
         }
       }
@@ -617,6 +647,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Band öffnet diese Adresse im selben WLAN:"
+          }
+        }
+      }
+    },
+    "Band note: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band-Notiz: %@"
+          }
+        }
+      }
+    },
+    "Band notes are kept with the song and shown to everyone in a live session.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band-Notizen werden beim Song gespeichert und in einer Live-Sitzung allen gezeigt."
           }
         }
       }
@@ -984,6 +1034,16 @@
         }
       }
     },
+    "Delete note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz löschen"
+          }
+        }
+      }
+    },
     "Deleted songs and setlists go to the library's trash; Undo brings back every change.": {
       "localizations": {
         "de": {
@@ -1034,6 +1094,16 @@
         }
       }
     },
+    "e.g. watch the break, capo off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. auf den Break achten, Kapo ab"
+          }
+        }
+      }
+    },
     "Each part sends its presets when it starts. Program numbers are MIDI values 0–127.": {
       "localizations": {
         "de": {
@@ -1050,6 +1120,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit note": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz bearbeiten"
+          }
+        }
+      }
+    },
+    "Edit note…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz bearbeiten…"
           }
         }
       }
@@ -1080,6 +1170,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eintrag"
+          }
+        }
+      }
+    },
+    "Everyone's chart scrolls with the leader's; switch it off in the … menu to scroll yourself. Mark here (… menu) puts a line with your name at the top of your chart on every screen – handy in rehearsal; Clear mark removes it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jedes Chart scrollt mit dem des Leaders mit; im …-Menü abschaltbar, dann scrollst du selbst. „Hier markieren“ (…-Menü) setzt oben in deinem Chart eine Linie mit deinem Namen – auf allen Bildschirmen, praktisch in der Probe; „Marker löschen“ entfernt sie."
           }
         }
       }
@@ -1942,6 +2042,16 @@
         }
       }
     },
+    "Note: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notiz: %@"
+          }
+        }
+      }
+    },
     "Notes": {
       "localizations": {
         "de": {
@@ -2032,6 +2142,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "für dieses Gerät werden nur Presetwechsel unterstützt"
+          }
+        }
+      }
+    },
+    "Only this device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur dieses Gerät"
           }
         }
       }
@@ -2850,6 +2970,16 @@
         }
       }
     },
+    "The band": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Band"
+          }
+        }
+      }
+    },
     "The band leader starts Live → Start live session – on a computer, iPad or iPhone – and gets an address and a QR code.": {
       "localizations": {
         "de": {
@@ -3243,6 +3373,16 @@
         }
       }
     },
+    "Who sees it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer sieht sie"
+          }
+        }
+      }
+    },
     "Without the app, band members can open the address in Safari.": {
       "localizations": {
         "de": {
@@ -3273,12 +3413,12 @@
         }
       }
     },
-    "Everyone's chart scrolls with the leader's; switch it off in the … menu to scroll yourself. Mark here (… menu) puts a line with your name at the top of your chart on every screen – handy in rehearsal; Clear mark removes it.": {
+    "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedes Chart scrollt mit dem des Leaders mit; im …-Menü abschaltbar, dann scrollst du selbst. „Hier markieren“ (…-Menü) setzt oben in deinem Chart eine Linie mit deinem Namen – auf allen Bildschirmen, praktisch in der Probe; „Marker löschen“ entfernt sie."
+            "value": "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
           }
         }
       }

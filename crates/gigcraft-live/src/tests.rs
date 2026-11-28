@@ -343,6 +343,14 @@ fn followers_see_the_leaders_scrolling_and_the_band_mark() {
     let out = l.set_mark(None);
     assert!(matches!(&sent(&out, 7)[0], ToFollower::Mark { mark: None }));
     assert!(l.mark().is_none());
+    // A member's note goes to the leader's app (which keeps it with the song).
+    let out = l.on_text(
+        7,
+        &f.note(song, 1, 2, "guide us through the night", "Bass: stop here"),
+        0,
+    );
+    assert!(out.iter().any(|o| matches!(o, LeaderOut::Event(LeaderEvent::Note { from, text, line: 2, .. }) if from == "Anna" && text == "Bass: stop here")));
+    assert!(l.on_text(7, &f.note(song, 1, 2, "", "   "), 0).is_empty());
     // Nonsense is ignored.
     assert!(
         l.scroll(

@@ -320,6 +320,22 @@ impl FollowerCore {
             .map(|(song, spot)| serde_json::json!({"song": song, "spot": spot}).to_string())
     }
 
+    /// The message with a note for the band at a line (the leader keeps it).
+    pub fn note_message(
+        &self,
+        song_id: String,
+        block: u32,
+        line: u32,
+        line_text: String,
+        text: String,
+    ) -> Option<String> {
+        let song = song_id.parse().ok()?;
+        Some(
+            self.lock()
+                .note(song, block as usize, line as usize, &line_text, &text),
+        )
+    }
+
     /// The message that marks a place for everyone (`song_id` empty: clear it).
     pub fn mark_message(&self, song_id: String, block: u32, fraction: f32, text: String) -> String {
         let f = self.lock();

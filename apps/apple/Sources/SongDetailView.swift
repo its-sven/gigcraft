@@ -6,6 +6,7 @@ struct SongDetailView: View {
     var onEdit: () -> Void = {}
     @State private var transpose: Int8 = 0
     @State private var showingAttachment: AttachmentInfo?
+    @State private var noteSheet: NoteSheet?
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("gc.scroll.factor") private var scrollFactor = 1.0
 
@@ -58,7 +59,9 @@ struct SongDetailView: View {
                 } else if let a = shown, a.kind == "image", let img = UIImage(contentsOfFile: a.url.path(percentEncoded: false)) {
                     Image(uiImage: img).resizable().scaledToFit()
                 } else if let chart, !chart.blocks.isEmpty {
-                    ChartView(chart: chart, fontSize: model.fontSize)
+                    ChartView(chart: chart, fontSize: model.fontSize,
+                              notes: model.shownNotes(song: songId, chart: chart),
+                              onNote: { noteAction($0) })
                 } else {
                     if song?.ultimateGuitar != nil {
                         Text("The chart is on Ultimate Guitar (button above). To have it here too, paste its text in the editor.").foregroundStyle(.secondary)
@@ -96,6 +99,7 @@ struct SongDetailView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $noteSheet) { NoteEditorView(sheet: $0) }
         .onChange(of: model.autoScrolling) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear {
             model.autoScrolling = false
@@ -133,6 +137,10 @@ struct SongDetailView: View {
         .accessibilityLabel("More")
     }
 
+    private func noteAction(_ action: NoteAction) {
+        if case .delete(let id) = action { model.removeNote(song: songId, id: id) } else { noteSheet = NoteSheet(song: songId, action: action) }
+    }
+
     private func step(_ d: Int8) {
         let n = transpose + d
         transpose = (n > 11 || n < -11) ? 0 : n
@@ -154,12 +162,19 @@ struct ChartView: View {
     var mark: (block: Int, fraction: Double, label: String)?
     /// Where the sections start in the scroll content (`gcScroll` space).
     var onLayout: ((ChartLayout) -> Void)?
+    /// Notes to show under their lines.
+    var notes: [ShownNote] = []
+    /// Long-press on a line or note: add, edit, delete.
+    var onNote: ((NoteAction) -> Void)?
     /// Section tops in this view, for drawing the mark.
     @State private var localTops: [Int: CGFloat] = [:]
     @State private var height: CGFloat = 0
 
     init(chart: Chart, fontSize: Double, highlight: Int? = nil, lyricsOnly: Bool = false, followsTrack: Bool = false,
-         mark: (block: Int, fraction: Double, label: String)? = nil, onLayout: ((ChartLayout) -> Void)? = nil) {
+         mark: (block: Int, fraction: Double, label: String)? = nil, onLayout: ((ChartLayout) -> Void)? = nil,
+         notes: [ShownNote] = [], onNote: ((NoteAction) -> Void)? = nil) {
+        self.notes = notes
+        self.onNote = onNote
         self.chart = chart
         self.baseSize = fontSize
         self.highlight = highlight
@@ -190,8 +205,18 @@ struct ChartView: View {
                             .accessibilityAddTraits(.isHeader)
                     }
                     VStack(alignment: .leading, spacing: fontSize * 0.25) {
-                        ForEach(Array(block.lines.enumerated()), id: \.offset) { _, line in
+                        ForEach(Array(block.lines.enumerated()), id: \.offset) { li, line in
                             lineView(line)
+                                .contextMenu {
+                                    if let onNote {
+                                        Button { onNote(.add(block: index, line: li, words: line.words)) } label: {
+                                            Label("Add note…", systemImage: "note.text.badge.plus")
+                                        }
+                                    }
+                                }
+                            ForEach(notes.filter { $0.block == index && $0.line == li }) { note in
+                                noteView(note)
+                            }
                         }
                     }
                     .padding(.leading, block.kind == "chorus" ? fontSize : 0)
@@ -246,6 +271,31 @@ struct ChartView: View {
                 .offset(y: y)
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Text("Band mark: \(mark.label)"))
+            }
+        }
+    }
+
+    /// A note under its line: a coloured bar, the text, who wrote it.
+    private func noteView(_ note: ShownNote) -> some View {
+        let color: Color = switch note.kind {
+        case .device: .secondary
+        case .mine: Color("ChordColor")
+        case .band: .accentColor
+        }
+        return HStack(alignment: .top, spacing: 8) {
+            RoundedRectangle(cornerRadius: 1.5).fill(color).frame(width: 3)
+            Text(verbatim: note.author.isEmpty ? note.text : "\(note.text)  – \(note.author)")
+                .font(.system(size: max(13, fontSize * 0.7)))
+                .foregroundStyle(color)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 2)
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(note.kind == .band ? "Band note: \(note.text)" : "Note: \(note.text)"))
+        .contextMenu {
+            if note.editable, let onNote {
+                Button { onNote(.edit(note.id)) } label: { Label("Edit note…", systemImage: "pencil") }
+                Button(role: .destructive) { onNote(.delete(note.id)) } label: { Label("Delete note", systemImage: "trash") }
             }
         }
     }

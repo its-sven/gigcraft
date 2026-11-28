@@ -74,12 +74,31 @@ impl LeaderCore {
                 }
             }
         }
+        // Members' notes for the band are kept with the song (the snapshot
+        // then carries them to everyone).
+        for out in &outs {
+            if let LeaderOut::Event(LeaderEvent::Note {
+                song,
+                block,
+                line,
+                line_text,
+                text,
+                from,
+            }) = out
+            {
+                let params = serde_json::json!({
+                    "id": song.to_string(), "block": block, "line": line,
+                    "line_text": line_text, "text": text, "scope": "band", "author": from,
+                });
+                let _ = core.run("song.note_add".into(), params.to_string());
+            }
+        }
         // Publish the show when it moved.
         let key = {
             let engine = core.lock();
             engine
                 .show()
-                .map(|s| format!("{}/{}/{}", s.setlist, s.index, s.part))
+                .map(|s| format!("{}/{}/{}/{}", s.setlist, s.index, s.part, engine.revision()))
                 .unwrap_or_else(|| "off".into())
         };
         if lock(&self.published).as_deref() != Some(key.as_str()) {
@@ -171,6 +190,7 @@ impl LeaderCore {
                     LeaderEvent::ReadyChanged(m) => serde_json::json!({"type": "ready", "name": m.name, "ready": m.ready}),
                     LeaderEvent::Cue(c) => serde_json::json!({"type": "cue", "from": c.from, "text": c.text}),
                     LeaderEvent::Mark(m) => serde_json::json!({"type": "mark", "mark": m}),
+                    LeaderEvent::Note { from, text, .. } => serde_json::json!({"type": "note", "from": from, "text": text}),
                     LeaderEvent::Rejected { reason, .. } => serde_json::json!({"type": "rejected", "reason": reason}),
                 }),
             }

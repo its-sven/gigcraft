@@ -43,14 +43,125 @@ pub(crate) struct Options {
     pub lyrics_only: bool,
     /// The band's mark: block, how far into it (0–1), and its label.
     pub mark: Option<(usize, f32, String)>,
+    /// Notes to show under their lines.
+    pub notes: Vec<ShownNote>,
+    /// Lines offer "Add note…" (right-click).
+    pub can_note: bool,
+}
+
+/// Who sees a note (and its colour).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum NoteKind {
+    /// Only this device.
+    Device,
+    /// All my devices (kept in the library).
+    Mine,
+    /// The band.
+    Band,
+}
+
+/// A note placed at a line of the chart being shown.
+#[derive(Debug, Clone)]
+pub(crate) struct ShownNote {
+    pub id: String,
+    pub block: usize,
+    pub line: usize,
+    pub text: String,
+    pub author: String,
+    pub kind: NoteKind,
+    /// This device may change or delete it.
+    pub editable: bool,
+}
+
+/// What the user asked for on the chart.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) enum NoteAction {
+    Add {
+        block: usize,
+        line: usize,
+        words: String,
+    },
+    Edit(String),
+    Delete(String),
+}
+
+/// What drawing the chart gave: block tops (relative to the chart's start)
+/// and a note action, if one was chosen.
+#[derive(Debug, Default)]
+pub(crate) struct Shown {
+    pub tops: Vec<f32>,
+    pub action: Option<NoteAction>,
 }
 
 /// Draw `chart`; returns the top of each block, relative to where the chart starts.
 pub(crate) fn show_with(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Options) -> Vec<f32> {
+    show_full(ui, chart, size, opts).tops
+}
+
+/// A note under its line: a coloured bar, the text, who wrote it.
+fn note_view(ui: &mut egui::Ui, note: &ShownNote, size: f32, action: &mut Option<NoteAction>) {
+    let p = crate::theme::pal(ui);
+    let color = match note.kind {
+        NoteKind::Device => ui.visuals().weak_text_color(),
+        NoteKind::Mine => p.chord,
+        NoteKind::Band => p.accent,
+    };
+    let mut text = note.text.clone();
+    if !note.author.is_empty() {
+        text = format!("{text}  – {}", note.author);
+    }
+    let r = egui::Frame::new()
+        .inner_margin(egui::Margin::symmetric(8, 2))
+        .show(ui, |ui| {
+            ui.label(
+                egui::RichText::new(text)
+                    .size((size * 0.7).max(12.0))
+                    .color(color),
+            );
+        })
+        .response;
+    ui.painter().rect_filled(
+        egui::Rect::from_min_max(
+            r.rect.left_top(),
+            egui::pos2(r.rect.left() + 3.0, r.rect.bottom()),
+        ),
+        1.5,
+        color,
+    );
+    let who = match note.kind {
+        NoteKind::Device => tr!("Note on this device"),
+        NoteKind::Mine => tr!("Note on all my devices"),
+        NoteKind::Band => tr!("Note for the band"),
+    };
+    let r = ui
+        .interact(
+            r.rect,
+            ui.scope_id().with(("note", &note.id)),
+            egui::Sense::click(),
+        )
+        .on_hover_text(who);
+    if note.editable {
+        r.context_menu(|ui| {
+            if ui.button(tr!("Edit note…")).clicked() {
+                *action = Some(NoteAction::Edit(note.id.clone()));
+                ui.close();
+            }
+            if ui.button(tr!("Delete note")).clicked() {
+                *action = Some(NoteAction::Delete(note.id.clone()));
+                ui.close();
+            }
+        });
+    }
+}
+
+/// Draw `chart` with notes; lines and notes answer a right-click when
+/// `opts.can_note`.
+pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Options) -> Shown {
     let mut tops = Vec::with_capacity(chart.blocks.len());
+    let mut action = None;
     if chart.blocks.is_empty() {
         ui.label(egui::RichText::new(tr!("No chart yet.")).weak());
-        return tops;
+        return Shown { tops, action };
     }
     let origin = ui.cursor().top();
     let chord_color = ui.visuals().hyperlink_color;
@@ -75,47 +186,71 @@ pub(crate) fn show_with(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
         ui.horizontal(|ui| {
             ui.add_space(indent);
             ui.vertical(|ui| {
-                for line in &block.lines {
-                    match line {
-                        ChartLine::Empty => {
-                            ui.add_space(size * 0.5);
-                        }
-                        ChartLine::Comment { text, emphasis } => {
-                            let mut t = egui::RichText::new(text).size(size * 0.85).italics();
-                            if *emphasis {
-                                t = t.strong();
+                for (li, line) in block.lines.iter().enumerate() {
+                    let line_rect = ui
+                        .scope(|ui| match line {
+                            ChartLine::Empty => {
+                                ui.add_space(size * 0.5);
                             }
-                            ui.label(t.weak());
-                        }
-                        ChartLine::Lyrics { segments } if opts.lyrics_only => {
-                            let text: String = segments.iter().map(|s| s.text.as_str()).collect();
-                            ui.label(egui::RichText::new(text.trim()).size(size));
-                        }
-                        ChartLine::Lyrics { segments } => {
-                            let any_chord = segments.iter().any(|s| s.chord.is_some());
-                            ui.horizontal_wrapped(|ui| {
-                                ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
-                                for seg in segments {
-                                    ui.vertical(|ui| {
-                                        if any_chord {
-                                            let chord = seg.chord.as_deref().unwrap_or(" ");
-                                            ui.label(
-                                                egui::RichText::new(format!("{chord} "))
-                                                    .size(size)
-                                                    .strong()
-                                                    .color(chord_color),
-                                            );
-                                        }
-                                        let text = if seg.text.is_empty() {
-                                            " "
-                                        } else {
-                                            seg.text.as_str()
-                                        };
-                                        ui.label(egui::RichText::new(text).size(size));
-                                    });
+                            ChartLine::Comment { text, emphasis } => {
+                                let mut t = egui::RichText::new(text).size(size * 0.85).italics();
+                                if *emphasis {
+                                    t = t.strong();
                                 }
-                            });
-                        }
+                                ui.label(t.weak());
+                            }
+                            ChartLine::Lyrics { segments } if opts.lyrics_only => {
+                                let text: String =
+                                    segments.iter().map(|s| s.text.as_str()).collect();
+                                ui.label(egui::RichText::new(text.trim()).size(size));
+                            }
+                            ChartLine::Lyrics { segments } => {
+                                let any_chord = segments.iter().any(|s| s.chord.is_some());
+                                ui.horizontal_wrapped(|ui| {
+                                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                                    for seg in segments {
+                                        ui.vertical(|ui| {
+                                            if any_chord {
+                                                let chord = seg.chord.as_deref().unwrap_or(" ");
+                                                ui.label(
+                                                    egui::RichText::new(format!("{chord} "))
+                                                        .size(size)
+                                                        .strong()
+                                                        .color(chord_color),
+                                                );
+                                            }
+                                            let text = if seg.text.is_empty() {
+                                                " "
+                                            } else {
+                                                seg.text.as_str()
+                                            };
+                                            ui.label(egui::RichText::new(text).size(size));
+                                        });
+                                    }
+                                });
+                            }
+                        })
+                        .response
+                        .rect;
+                    if opts.can_note {
+                        let r = ui.interact(
+                            line_rect,
+                            ui.scope_id().with(("line", bi, li)),
+                            egui::Sense::click(),
+                        );
+                        r.context_menu(|ui| {
+                            if ui.button(tr!("Add note…")).clicked() {
+                                action = Some(NoteAction::Add {
+                                    block: bi,
+                                    line: li,
+                                    words: gigcraft_chordpro::line_words(line),
+                                });
+                                ui.close();
+                            }
+                        });
+                    }
+                    for note in opts.notes.iter().filter(|n| n.block == bi && n.line == li) {
+                        note_view(ui, note, size, &mut action);
                     }
                 }
             });
@@ -160,5 +295,5 @@ pub(crate) fn show_with(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
             egui::Color32::BLACK,
         );
     }
-    tops
+    Shown { tops, action }
 }

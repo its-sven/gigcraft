@@ -14,6 +14,7 @@ struct LiveSlot: Decodable, Equatable {
     var partNames: [String]?
     var number: Int?
     var chartSource: String?
+    var notes: [ChartNoteItem]?
     var semitones: Int?
     var label: String?
     var minutes: Int?
@@ -101,6 +102,13 @@ final class LiveFollower {
     func sendCue(_ text: String) {
         guard let core, !text.trimmingCharacters(in: .whitespaces).isEmpty else { return }
         send(core.cueMessage(text: text))
+    }
+
+    /// A note for the band; the leader keeps it and sends it to everyone.
+    func sendNote(song: String, block: Int, line: Int, words: String, text: String) {
+        guard let core, let msg = core.noteMessage(songId: song, block: UInt32(max(0, block)), line: UInt32(max(0, line)),
+                                                  lineText: words, text: text) else { return }
+        send(msg)
     }
 
     /// Mark a place for the whole band (`nil`: clear the mark).

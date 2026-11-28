@@ -273,6 +273,186 @@ static SPECS: &[CommandSpec] = &[
         ],
     },
     CommandSpec {
+        id: "setlist.update_entry",
+        summary: "Change one entry for this gig: key, tempo, note, optional (songs) or label (breaks)",
+        mutates: true,
+        params: &[
+            ID,
+            p("set", "integer", false, "set index, default 0"),
+            p("index", "integer", false, "entry index, default 0"),
+            p(
+                "fields",
+                "object",
+                true,
+                "{key, tempo_bpm, notes, optional} for a song, {label} for a break; null clears",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "song.attach",
+        summary: "Copy a file (PDF, image, audio) into the song's folder and attach it",
+        mutates: true,
+        params: &[
+            ID,
+            p("path", "string", true, "the file to copy"),
+            p("label", "string", false, "label to show"),
+        ],
+    },
+    CommandSpec {
+        id: "song.detach",
+        summary: "Remove an attachment (the file goes to the library's trash)",
+        mutates: true,
+        params: &[
+            ID,
+            p("file", "string", true, "file name in the song's folder"),
+        ],
+    },
+    CommandSpec {
+        id: "song.note_add",
+        summary: "Add a note at a line of the chart, kept with the song (mine or the band's)",
+        mutates: true,
+        params: &[
+            ID,
+            p("block", "integer", true, "chart section, from 0"),
+            p("line", "integer", false, "line in the section, from 0"),
+            p(
+                "line_text",
+                "string",
+                false,
+                "the line's words on another device's chart: the line is found by them",
+            ),
+            p("text", "string", true, "the note"),
+            p("scope", "string", false, "mine (default) or band"),
+            p("author", "string", false, "who wrote it"),
+        ],
+    },
+    CommandSpec {
+        id: "song.note_update",
+        summary: "Change a chart note's text or scope",
+        mutates: true,
+        params: &[
+            ID,
+            p("note", "string", true, "note id"),
+            p("text", "string", false, "new text"),
+            p("scope", "string", false, "mine or band"),
+        ],
+    },
+    CommandSpec {
+        id: "song.note_remove",
+        summary: "Remove a chart note",
+        mutates: true,
+        params: &[ID, p("note", "string", true, "note id")],
+    },
+    CommandSpec {
+        id: "import.file",
+        summary: "Import a file: ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook library, web link (.webloc, .url) or saved Ultimate Guitar page",
+        mutates: true,
+        params: &[p("path", "string", true, "the file")],
+    },
+    CommandSpec {
+        id: "import.text",
+        summary: "Import text: a song, Ultimate Guitar tab links, or a playlist link (answered with {kind: fetch_playlist, url})",
+        mutates: true,
+        params: &[
+            p("text", "string", true, "the text"),
+            p("name", "string", false, "file name hint for the format"),
+        ],
+    },
+    CommandSpec {
+        id: "import.ultimate_guitar",
+        summary: "One song per Ultimate Guitar tab link in the text (link, title, artist; never the chart)",
+        mutates: true,
+        params: &[p("links", "string", true, "text with links")],
+    },
+    CommandSpec {
+        id: "import.ultimate_guitar_playlist",
+        summary: "A shared Ultimate Guitar playlist page (HTML) as a setlist; existing songs are reused",
+        mutates: true,
+        params: &[
+            p("html", "string", true, "the page"),
+            p("url", "string", false, "its address, noted in the setlist"),
+        ],
+    },
+    CommandSpec {
+        id: "import.ultimate_guitar_details",
+        summary: "Fill title, artist, key, capo and tuning of a song from its tab page (HTML), where still empty",
+        mutates: true,
+        params: &[ID, p("html", "string", true, "the tab page")],
+    },
+    CommandSpec {
+        id: "export.chordpro",
+        summary: "A song as ChordPro text",
+        mutates: false,
+        params: &[ID],
+    },
+    CommandSpec {
+        id: "export.setlist_text",
+        summary: "A setlist as plain text for mail or chat",
+        mutates: false,
+        params: &[ID],
+    },
+    CommandSpec {
+        id: "export.bandhelper_tsv",
+        summary: "All songs as a BandHelper-compatible TSV table",
+        mutates: false,
+        params: &[],
+    },
+    CommandSpec {
+        id: "library.check",
+        summary: "Count changes made on disk by other devices or programs",
+        mutates: false,
+        params: &[],
+    },
+    CommandSpec {
+        id: "perform.start",
+        summary: "Start perform mode for a setlist; returns the position and effects (show, send presets)",
+        mutates: false,
+        params: &[
+            p("setlist", "string", true, "setlist id"),
+            p("index", "integer", false, "start at this entry"),
+            p("part", "integer", false, "start at this part"),
+        ],
+    },
+    CommandSpec {
+        id: "perform.action",
+        summary: "A stage action: next, previous, next_song, previous_song, page_forward, page_back, resend, panic, exit, playback, auto_scroll",
+        mutates: false,
+        params: &[p("action", "string", true, "the action")],
+    },
+    CommandSpec {
+        id: "perform.goto",
+        summary: "Jump to an entry and part",
+        mutates: false,
+        params: &[
+            p("index", "integer", false, "entry, default 0"),
+            p("part", "integer", false, "part, default 0"),
+        ],
+    },
+    CommandSpec {
+        id: "perform.state",
+        summary: "Where the show is: current and next entry, part",
+        mutates: false,
+        params: &[],
+    },
+    CommandSpec {
+        id: "perform.track_position",
+        summary: "The backing track reached this time: switch to the part of its section",
+        mutates: false,
+        params: &[p("secs", "number", true, "position in seconds")],
+    },
+    CommandSpec {
+        id: "perform.snapshot",
+        summary: "The show for band members (live sessions): position, songs, chart, band notes",
+        mutates: false,
+        params: &[],
+    },
+    CommandSpec {
+        id: "perform.stop",
+        summary: "Leave perform mode",
+        mutates: false,
+        params: &[],
+    },
+    CommandSpec {
         id: "edit.undo",
         summary: "Undo the last change",
         mutates: true,
@@ -291,3 +471,35 @@ static SPECS: &[CommandSpec] = &[
         params: &[],
     },
 ];
+
+#[cfg(test)]
+mod tests {
+    /// Every command the engine answers is described here (CLI help, MCP tools).
+    #[test]
+    fn every_command_has_a_spec() {
+        let ids: Vec<&str> = super::specs().iter().map(|s| s.id).collect();
+        let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+        let mut missing = Vec::new();
+        for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+            let path = entry.path();
+            if path.file_name().and_then(|n| n.to_str()) == Some("tests.rs") {
+                continue;
+            }
+            let text = std::fs::read_to_string(&path).unwrap_or_default();
+            for line in text.lines() {
+                let t = line.trim_start();
+                // `"song.create" =>` and `"a.b" | "c.d" =>` arms.
+                if !(t.starts_with('"') && t.contains("=>")) {
+                    continue;
+                }
+                for part in t.split("=>").next().unwrap_or_default().split('|') {
+                    let id = part.trim().trim_matches('"');
+                    if id.contains('.') && !id.contains(' ') && !ids.contains(&id) {
+                        missing.push(id.to_string());
+                    }
+                }
+            }
+        }
+        assert!(missing.is_empty(), "commands without a spec: {missing:?}");
+    }
+}

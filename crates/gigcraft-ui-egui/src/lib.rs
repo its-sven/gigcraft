@@ -12,6 +12,7 @@ mod auto_scroll;
 mod chart_view;
 mod help;
 mod live_ui;
+mod notes_ui;
 mod perform;
 mod rig_ui;
 mod setlist_view;
@@ -172,6 +173,7 @@ pub struct GigCraftApp {
     language: i18n::Setting,
     live: live_ui::LiveUi,
     help: help::HelpUi,
+    notes: notes_ui::NotesUi,
     audio: audio_ui::AudioUi,
     stage: stage_display::StageUi,
     /// Backups running in the background: (manual?, result).
@@ -215,6 +217,7 @@ impl GigCraftApp {
             language: i18n::Setting::System,
             live: live_ui::LiveUi::default(),
             help: help::HelpUi::default(),
+            notes: notes_ui::NotesUi::default(),
             audio: audio_ui::AudioUi::default(),
             stage: stage_display::StageUi::default(),
             backups: Vec::new(),
@@ -228,6 +231,7 @@ impl GigCraftApp {
             }
             i18n::set(app.language.lang());
             live_ui::load(&mut app, storage);
+            notes_ui::load(&mut app, storage);
             audio_ui::load_settings(&mut app, storage);
             if let Some(size) = storage
                 .get_string(FONT_SIZE_KEY)
@@ -1165,6 +1169,7 @@ impl eframe::App for GigCraftApp {
         audio_ui::pump(self, ui.ctx());
         live_ui::window(self, ui.ctx(), time);
         help::window(self, ui.ctx());
+        notes_ui::window(self, ui.ctx());
         stage_display::show(self, ui.ctx());
         self.paste_window(ui.ctx());
         if self.live.following() {
@@ -1242,6 +1247,7 @@ impl eframe::App for GigCraftApp {
         storage.set_string(FONT_SIZE_KEY, self.font_size.to_string());
         storage.set_string(LANGUAGE_KEY, self.language.store());
         live_ui::save(self, storage);
+        notes_ui::save(self, storage);
         audio_ui::save_settings(self, storage);
         if let Ok(km) = serde_json::to_string(&self.keymap) {
             storage.set_string(KEYMAP_KEY, km);

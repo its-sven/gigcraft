@@ -439,6 +439,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     let live_mark = cur_song.and_then(|s| crate::live_ui::band_mark(app, s));
     let live_jump = cur_song.and_then(|s| crate::live_ui::scroll_target(app, s));
     let mut new_scroll = None;
+    let mut note_action = None;
     let mut view_height = 0.0;
     egui::CentralPanel::default().show(ui, |ui| {
         crate::live_ui::cue_banner(&mut app.live, ui, now, size);
@@ -563,9 +564,19 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                         highlight,
                         lyrics_only: false,
                         mark: live_mark.clone(),
+                        notes: crate::notes_ui::shown(app, id, &chart.chart, &[]),
+                        can_note: true,
                     };
                     let out =
-                        area.show(ui, |ui| chart_view::show_with(ui, &chart.chart, size, opts));
+                        area.show(ui, |ui| chart_view::show_full(ui, &chart.chart, size, opts));
+                    note_action = out.inner.action.map(|a| (id, a));
+                    let out = egui::scroll_area::ScrollAreaOutput {
+                        inner: out.inner.tops,
+                        id: out.id,
+                        state: out.state,
+                        content_size: out.content_size,
+                        inner_rect: out.inner_rect,
+                    };
                     new_scroll = Some(out.state.clamped_offset().y);
                     view_height = out.inner_rect.height();
                     content_height = out.content_size.y;
@@ -635,6 +646,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     }
     if let Some(up) = speed {
         app.scroll_factor = crate::auto_scroll::step(app.scroll_factor, up);
+    }
+    if let Some((song, action)) = note_action {
+        crate::notes_ui::handle(app, song, Some(action));
     }
     if let Some((i, part)) = jump {
         goto(app, i, part, now);

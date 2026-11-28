@@ -251,6 +251,9 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                     ),
                     tr!("Breaks show a countdown."),
                     tr!(
+                        "Notes at a line: right-click the line (long-press on iPad/iPhone) > Add note… and choose who sees it – only this device, all my devices (kept with the song) or the band (shown to everyone in a live session, also when band members add them there)."
+                    ),
+                    tr!(
                         "Auto-scroll (key S, or a footswitch) moves the chart by itself: as fast as the song is long, slower or faster with − and +. Scrolling by hand moves it on from there."
                     ),
                     tr!(

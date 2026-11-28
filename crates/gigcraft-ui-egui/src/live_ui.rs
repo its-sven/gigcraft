@@ -189,6 +189,43 @@ pub(crate) fn scroll_target(app: &mut GigCraftApp, song: gigcraft_model::SongId)
     spot.offset(&app.live.view.tops, app.live.view.content)
 }
 
+/// The band's notes for `song` from the leader (following only; a leader has
+/// them in its own library).
+pub(crate) fn band_notes(
+    app: &GigCraftApp,
+    song: gigcraft_model::SongId,
+) -> Vec<gigcraft_model::ChartNote> {
+    match &app.live.mode {
+        Mode::Following { follower, .. } => follower
+            .snapshot()
+            .and_then(Snapshot::song)
+            .filter(|s| s.song == song)
+            .map(|s| s.notes.clone())
+            .unwrap_or_default(),
+        _ => Vec::new(),
+    }
+}
+
+/// Following a leader: send a note for the band (the leader keeps it with the
+/// song). False when not following.
+pub(crate) fn send_note(
+    app: &mut GigCraftApp,
+    song: gigcraft_model::SongId,
+    block: usize,
+    line: usize,
+    words: &str,
+    text: &str,
+) -> bool {
+    let Mode::Following { follower, .. } = &app.live.mode else {
+        return false;
+    };
+    let msg = follower.note(song, block, line, words, text);
+    if let Some(io) = app.hooks.live.as_mut() {
+        io.send_to_leader(msg);
+    }
+    true
+}
+
 /// Mark where this device's chart is, for the whole band.
 fn mark_here(app: &mut GigCraftApp, time: f64) {
     let Some(song) = app.live.view.song else {
@@ -256,6 +293,11 @@ pub(crate) fn mark_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) 
 }
 
 impl LiveUi {
+    /// Leading or following.
+    pub(crate) fn active(&self) -> bool {
+        !matches!(self.mode, Mode::Off)
+    }
+
     pub(crate) fn following(&self) -> bool {
         matches!(self.mode, Mode::Following { .. })
     }
@@ -331,6 +373,23 @@ fn carry_out(app: &mut GigCraftApp, outs: Vec<LeaderOut>, time: f64) {
                         app.live.jump = Some(m.spot);
                     }
                 }
+                LeaderEvent::Note {
+                    song,
+                    block,
+                    line,
+                    line_text,
+                    text,
+                    from,
+                } => {
+                    // Kept with the song as a band note, so everyone gets it.
+                    let params = serde_json::json!({
+                        "id": song.to_string(), "block": block, "line": line,
+                        "line_text": line_text, "text": text, "scope": "band", "author": from,
+                    });
+                    if app.run("song.note_add", params).is_some() {
+                        log(app, tr!("{name} added a note", name = from));
+                    }
+                }
                 LeaderEvent::Rejected { conn, reason } => {
                     log(app, format!("#{conn}: {reason}"));
                 }
@@ -352,7 +411,8 @@ fn show_key(app: &GigCraftApp) -> String {
     match &app.perform {
         Some(p) => {
             let st = p.state();
-            format!("{}/{}/{}", st["setlist"], st["index"], st["part"])
+            let rev = app.engine.as_ref().map_or(0, |e| e.revision());
+            format!("{}/{}/{}/{rev}", st["setlist"], st["index"], st["part"])
         }
         None => "off".into(),
     }
@@ -966,6 +1026,7 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
         ui.add_space(6.0);
     });
     let mut shown = None;
+    let mut note_action = None;
     egui::CentralPanel::default().show(ui, |ui| {
         cue_banner(&mut app.live, ui, time, size);
         let Some(s) = &snap else {
@@ -1026,21 +1087,28 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 if let Some(o) = scroll_target(app, song.song) {
                     area = area.vertical_scroll_offset(o);
                 }
+                let live_notes = band_notes(app, song.song);
                 let opts = chart_view::Options {
                     highlight: None,
                     lyrics_only: false,
                     mark: band_mark(app, song.song),
+                    notes: parsed
+                        .as_ref()
+                        .map(|p| crate::notes_ui::shown(app, song.song, &p.chart, &live_notes))
+                        .unwrap_or_default(),
+                    can_note: true,
                 };
                 let out = area.show(ui, |ui| match parsed {
-                    Some(p) => chart_view::show_with(ui, &p.chart, size, opts),
+                    Some(p) => chart_view::show_full(ui, &p.chart, size, opts),
                     None => {
                         ui.label(tr!("No chart yet."));
-                        Vec::new()
+                        chart_view::Shown::default()
                     }
                 });
+                note_action = out.inner.action.map(|a| (song.song, a));
                 shown = Some((
                     song.song,
-                    out.inner,
+                    out.inner.tops,
                     out.content_size.y,
                     out.state.clamped_offset().y,
                 ));
@@ -1072,6 +1140,9 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     });
     if let Some((song, tops, content, offset)) = shown {
         chart_shown(app, song, &tops, content, offset, time);
+    }
+    if let Some((song, action)) = note_action {
+        crate::notes_ui::handle(app, song, Some(action));
     }
     if toggle_ready {
         let msg = match &mut app.live.mode {

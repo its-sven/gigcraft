@@ -103,6 +103,8 @@ pub struct Engine {
     redo: Vec<Transaction>,
     /// The running show in perform mode, if any.
     show: Option<gigcraft_perform::Show>,
+    /// Counts every change (commands, undo, redo, reloads).
+    revision: u64,
 }
 
 impl Engine {
@@ -113,6 +115,7 @@ impl Engine {
             undo: Vec::new(),
             redo: Vec::new(),
             show: None,
+            revision: 0,
         }
     }
 
@@ -145,8 +148,19 @@ impl Engine {
     }
 
     /// Run a command. `params` must be a JSON object or null.
+    /// Grows with every change to the library, so a client can tell whether
+    /// what it shows is still current (e.g. a live leader republishing notes).
+    #[must_use]
+    pub fn revision(&self) -> u64 {
+        self.revision
+    }
+
     pub fn run(&mut self, id: &str, params: &Value) -> Result<Outcome, CommandError> {
         let p = params::Params::new(params)?;
+        if matches!(id, "edit.undo" | "edit.redo" | "library.reload") {
+            // Undo, redo and changes loaded from disk count too.
+            self.revision += 1;
+        }
         let mut tx = Tx {
             label: id.to_string(),
             changes: Vec::new(),
@@ -158,6 +172,7 @@ impl Engine {
         };
         let changes = tx.changes.iter().map(summary).collect();
         if !tx.changes.is_empty() {
+            self.revision += 1;
             self.undo.push(Transaction {
                 label: tx.label,
                 changes: tx.changes,

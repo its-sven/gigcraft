@@ -8,6 +8,7 @@
 mod audio;
 mod id;
 mod midi;
+mod note;
 mod setlist;
 mod song;
 mod validate;
@@ -18,6 +19,7 @@ pub use audio::{
 };
 pub use id::{LibraryId, SetlistId, SongId};
 pub use midi::{MidiAction, MidiMessage};
+pub use note::{ChartNote, MAX_NOTE_CHARS, NoteScope};
 pub use setlist::{Entry, Set, Setlist, SetlistTiming, SongEntry};
 pub use song::{Attachment, AttachmentKind, Link, LinkKind, Part, Song};
 pub use validate::{Issue, Validate};

@@ -18,9 +18,13 @@
 |---|---|
 | <img src="docs/img/iphone-perform.png" alt="Stage view on iPhone: setlist name, song counter, Play, track position, auto-scroll and menu in two rows, big chart, up next, wide Previous/Next buttons" width="300"> | <img src="docs/img/iphone-song.png" alt="Song view on iPhone: title, artist, readouts for key, tempo, length and scroll speed, chart scrolling by itself, pause and more menu at the top" width="300"> |
 
-| Rehearsal: a band mark on the leader's iPad | |
+| Rehearsal: a band mark on the leader's iPad | Band notes on the leader's iPhone |
 |---|---|
-| <img src="docs/img/ipad-band-mark.png" alt="iPad leading a live session: an amber line labelled From here – Anna at the start of the chorus, set by a band member in the browser viewer" width="400"> | |
+| <img src="docs/img/ipad-band-mark.png" alt="iPad leading a live session: an amber line labelled From here – Anna at the start of the chorus, set by a band member in the browser viewer" width="400"> | <img src="docs/img/iphone-band-notes.png" alt="iPhone leading a live session: amber notes under chart lines, Bass rests here – Anna and Drums: brushes – Anna, added by a band member from the browser" width="300"> |
+
+| Notes in the desktop song view | |
+|---|---|
+| <img src="docs/img/desktop-song-notes.png" alt="Desktop song view: a blue note of mine under verse 1, an amber band note by Anna under the first chorus line; auto-scroll controls next to Transpose" width="480"> | |
 
 | Perform mode on the desktop | Song editor with live preview |
 |---|---|
@@ -62,6 +66,7 @@
 - **Import/export**: one import for ChordPro, OnSong, OpenSong, chords-over-lyrics text, BandHelper TSV, CSV, Cuebook libraries, web links (`.webloc`, `.url`), Ultimate Guitar tab links and shared playlists (as setlists) – paste, drop or pick a file. Ultimate Guitar songs get title, artist, key, capo and tuning and keep their link (charts are never copied); ChordPro, TSV and setlist text out.
 - **Auto-scroll**: the chart scrolls as fast as the song is long, faster or slower in steps, by key or footswitch; scroll by hand at any time.
 - **Rehearse together**: in a live session the band's charts scroll with the leader's, and anyone can mark a place ("from here") that shows on every screen.
+- **Notes at chart lines**: only for this device, for all my devices, or for the band – band notes reach everyone in a live session, and band members can add them from their phone.
 - **Sync** through any shared folder (iCloud Drive, Nextcloud, Syncthing): changes from other devices appear within seconds; conflicting saves are caught instead of overwriting.
 - **Live sessions**: one device – computer, iPad or iPhone – leads the show; band members follow on the same Wi-Fi – in any browser via QR code, or in GigCraft (desktop, iPad, iPhone) with their own chart and their own pedal presets. Ready status and cues ("last chorus") for everyone. Nothing leaves the local network.
 - **Backing tracks and click** (desktop, iPad, iPhone): audio files per song with volume, pan, mute and output pair (click to the in-ears on outputs 3/4), click with count-in, Play/Stop in perform mode; the next song loads in the background.

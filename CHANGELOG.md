@@ -2,6 +2,14 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.5
+
+- **Notes at chart lines:** right-click a line (long-press on iPad/iPhone) > "Add note…" and choose who sees it: only this device, all my devices (kept with the song, synced with the library) or the band. Notes stay at their line when the chart is edited (found again by its words) and in any key.
+- **Band notes in live sessions:** the leader sends the song's band notes to everyone – apps and the browser viewer; band members add notes from their device ("Note…" in the browser), the leader keeps them with the song and they appear on every screen at once.
+- **Commands:** `song.note_add`, `song.note_update`, `song.note_remove`; every command is now listed in the command catalog (CLI `commands`, MCP tools), with a test that keeps it complete.
+- Desktop song view: auto-scroll controls moved next to Transpose (they covered the title).
+- The demo library shows two notes.
+
 ## 0.2.4
 
 - **Scroll together:** in a live session every chart follows the leader's scrolling – on desktop, iPad/iPhone and in the browser viewer – measured by section, so it matches on any screen size and text size. Each band member can switch it off.

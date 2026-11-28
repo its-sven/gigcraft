@@ -139,6 +139,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ctx: &egui::Context) {
                             highlight,
                             lyrics_only: app.stage.mode == Mode::Lyrics,
                             mark: None,
+                            ..Default::default()
                         };
                         let out =
                             area.show(ui, |ui| chart_view::show_with(ui, &chart.chart, size, opts));

@@ -42,6 +42,7 @@
   .parts span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: calc(var(--size) * 0.65); color: var(--dim); }
   .parts span.now { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
   .chart { font-size: var(--size); margin-top: 12px; position: relative; }
+  .bnote { color: var(--accent); font-size: calc(var(--size) * 0.7); border-left: 3px solid var(--accent); padding: 1px 0 1px 8px; margin: 2px 0 4px; }
   .mark { position: absolute; left: -8px; right: 0; border-top: 2px solid var(--accent); pointer-events: none; }
   .mark span { position: absolute; right: 0; bottom: 2px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
   header button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
@@ -101,7 +102,7 @@
   </header>
   <main id="main" aria-live="polite"></main>
   <footer>
-    <div class="row"><span class="next grow" id="next"></span><button id="markBtn" data-t="mark">Mark here</button><button id="clearMark" class="hidden" data-t="clearMark">Clear mark</button><button id="cueToggle" aria-expanded="false" aria-controls="cuePanel" data-t="cue">Cue…</button><button id="ready" class="primary" aria-pressed="false" data-t="ready" title="Tell the band you are ready for this song">Ready</button></div>
+    <div class="row"><span class="next grow" id="next"></span><button id="noteBtn" data-t="note">Note…</button><button id="markBtn" data-t="mark">Mark here</button><button id="clearMark" class="hidden" data-t="clearMark">Clear mark</button><button id="cueToggle" aria-expanded="false" aria-controls="cuePanel" data-t="cue">Cue…</button><button id="ready" class="primary" aria-pressed="false" data-t="ready" title="Tell the band you are ready for this song">Ready</button></div>
     <div id="cuePanel" class="hidden">
       <div class="row cues" id="cues"></div>
       <div class="row" style="margin-top:8px"><input id="cueText" maxlength="200" aria-label="Cue to the band" placeholder="Cue to the band…" style="flex:1;width:auto"><button id="send" data-t="send">Send</button></div>
@@ -120,7 +121,8 @@ const T = de ? {
   connecting: "Verbinde…", offline: "Getrennt – verbinde neu…", ended: "Sitzung beendet", noChart: "Kein Chart.",
   cues: ["Letzter Refrain", "Refrain nochmal", "Solo verlängern", "Langsamer", "Schneller", "Stopp nach dem Takt"],
   ph: "Nachricht an die Band…", connected: "verbunden", disconnected: "getrennt", of: "von",
-  follow: "Mitscrollen", mark: "Hier markieren", clearMark: "Marker löschen", fromHere: "Ab hier"
+  follow: "Mitscrollen", mark: "Hier markieren", clearMark: "Marker löschen", fromHere: "Ab hier",
+  note: "Notiz…", notePrompt: "Notiz für die Band zu dieser Zeile:"
 } : {
   intro: "Follow the band leader's setlist and chart on this device.", name: "Your name", instrument: "Instrument",
   join: "Join", ready: "Ready", send: "Send", cue: "Cue…", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song",
@@ -128,7 +130,8 @@ const T = de ? {
   connecting: "Connecting…", offline: "Disconnected – reconnecting…", ended: "Session ended", noChart: "No chart.",
   cues: ["Last chorus", "Chorus again", "Extend solo", "Slower", "Faster", "Stop after this bar"],
   ph: "Cue to the band…", connected: "connected", disconnected: "disconnected", of: "of",
-  follow: "Follow", mark: "Mark here", clearMark: "Clear mark", fromHere: "From here"
+  follow: "Follow", mark: "Mark here", clearMark: "Clear mark", fromHere: "From here",
+  note: "Note…", notePrompt: "Note for the band at this line:"
 };
 document.documentElement.lang = de ? "de" : "en";
 document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[el.dataset.t]; });
@@ -295,8 +298,29 @@ function render() {
     });
     main.append(parts);
   }
-  main.append(chart(c.chart));
+  main.append(chart(c.chart, c.notes || []));
   renderMark();
+}
+
+// The words of a chart line, to find a note's line again (as the apps do).
+function words(line) {
+  if (line.type === "comment") return (line.text || "").trim();
+  if (line.type === "lyrics") return (line.segments || []).map(s => s.text).join("").trim();
+  return "";
+}
+
+function findLine(ch, block, line, text) {
+  const at = (b, l) => ch.blocks[b] && ch.blocks[b].lines[l];
+  text = (text || "").trim();
+  if (at(block, line) && (!text || words(at(block, line)) === text)) return [block, line];
+  if (text) for (let b = 0; b < ch.blocks.length; b++) {
+    const l = ch.blocks[b].lines.findIndex(x => words(x) === text);
+    if (l >= 0) return [b, l];
+  }
+  if (at(block, line)) return [block, line];
+  if (!ch.blocks.length) return null;
+  const b = Math.min(block, ch.blocks.length - 1);
+  return [b, Math.max(0, ch.blocks[b].lines.length - 1)];
 }
 
 function currentSong() {
@@ -355,19 +379,26 @@ function readout(label, value) {
   return r;
 }
 
-function chart(ch) {
+function chart(ch, notes) {
   const box = el("div", "chart");
   if (!ch || !ch.blocks || !ch.blocks.length) { box.append(el("p", "muted", T.noChart)); return box; }
-  for (const b of ch.blocks) {
+  const placed = {};
+  for (const n of notes || []) {
+    const at = findLine(ch, n.block, n.line || 0, n.line_text);
+    if (at) (placed[at[0] + "/" + at[1]] = placed[at[0] + "/" + at[1]] || []).push(n);
+  }
+  ch.blocks.forEach((b, bi) => {
     const blk = el("div", "block" + (b.kind === "chorus" ? " chorus" : ""));
     if (b.label) {
       const l = el("div", "label" + (b.kind === "chorus_recall" ? " recall" : ""), b.label);
       l.setAttribute("role", "heading"); l.setAttribute("aria-level", "2");
       blk.append(l);
     }
-    for (const line of b.lines) {
-      if (line.type === "empty") { blk.append(el("div", "empty")); continue; }
-      if (line.type === "comment") { blk.append(el("div", "comment" + (line.emphasis ? " em" : ""), line.text)); continue; }
+    b.lines.forEach((line, li) => {
+      const after = () => (placed[bi + "/" + li] || []).forEach(n =>
+        blk.append(el("div", "bnote", n.text + (n.author ? "  – " + n.author : ""))));
+      if (line.type === "empty") { const e = el("div", "empty"); e.dataset.l = li; blk.append(e); after(); return; }
+      if (line.type === "comment") { const e = el("div", "comment" + (line.emphasis ? " em" : ""), line.text); e.dataset.l = li; blk.append(e); after(); return; }
       const segs = line.segments || [];
       const hasChord = segs.some(s => s.chord);
       const row = el("div", "line");
@@ -380,10 +411,12 @@ function chart(ch) {
         seg.append(el("span", "", s.text || " "));
         row.append(seg);
       }
+      row.dataset.l = li;
       blk.append(row);
-    }
+      after();
+    });
     box.append(blk);
-  }
+  });
   return box;
 }
 
@@ -442,6 +475,25 @@ $("markBtn").onclick = () => {
   if (song && spot) send({ type: "mark", song, spot, text: "" });
 };
 $("clearMark").onclick = () => send({ type: "clear_mark" });
+// A note for the band at the first line at the top of the screen.
+$("noteBtn").title = de ? "Notiz für die Band zur Zeile oben auf deinem Bildschirm" : "A note for the band at the line at the top of your screen";
+$("noteBtn").onclick = () => {
+  const song = currentSong(), c = snapshot && snapshot.current;
+  const box = document.querySelector(".chart");
+  if (!song || !box || !c || !c.chart) return;
+  let target = null;
+  for (const e of box.querySelectorAll("[data-l]")) {
+    const top = e.getBoundingClientRect().top;
+    if (top >= 0) { target = e; break; }
+  }
+  if (!target) return;
+  const block = [...box.querySelectorAll(".block")].indexOf(target.closest(".block"));
+  const line = Number(target.dataset.l);
+  const text = (prompt(T.notePrompt) || "").trim();
+  if (!text) return;
+  const ln = c.chart.blocks[block] && c.chart.blocks[block].lines[line];
+  send({ type: "note", song, block, line, line_text: ln ? words(ln) : "", text });
+};
 window.addEventListener("resize", renderMark);
 if ($("name").value) $("go").focus(); else $("name").focus();
 </script>

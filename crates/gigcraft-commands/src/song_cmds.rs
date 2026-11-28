@@ -1,6 +1,6 @@
 use crate::params::Params;
 use crate::{CommandError, Engine, Tx};
-use gigcraft_model::{Song, SongId, Validate};
+use gigcraft_model::{ChartNote, MAX_NOTE_CHARS, NoteScope, Song, SongId, Validate};
 use serde_json::{Map, Value, json};
 
 pub(crate) fn run(
@@ -59,6 +59,77 @@ pub(crate) fn run(
             e.put_song(tx, song, chart)?;
             Ok(out)
         }
+        "song.note_add" => {
+            // A note at a line of the chart, kept with the song (mine or the band's).
+            let sid: SongId = p.id("id")?;
+            let mut song = find(e, sid)?.clone();
+            let block = p
+                .opt_usize("block")?
+                .ok_or_else(|| CommandError::InvalidParams("`block` is missing".into()))?;
+            let line = p.opt_usize("line")?.unwrap_or(0);
+            let chart = gigcraft_chordpro::parse(e.lib.chart(sid).unwrap_or_default(), 0).chart;
+            // Set on another device's chart: find the line with these words here.
+            let (block, line) = match p.opt_str("line_text")? {
+                Some(words) if !words.trim().is_empty() => {
+                    gigcraft_chordpro::find_line(&chart, block, line, words)
+                        .unwrap_or((block, line))
+                }
+                _ => (block, line),
+            };
+            let text = note_text(p.str("text")?)?;
+            let scope = scope(p.opt_str("scope")?)?;
+            let mut note = ChartNote::new(block, line, text, scope);
+            note.author = p
+                .opt_str("author")?
+                .unwrap_or_default()
+                .trim()
+                .chars()
+                .take(40)
+                .collect();
+            // Remember the line's words so the note finds it after edits.
+            note.line_text = chart
+                .blocks
+                .get(block)
+                .and_then(|b| b.lines.get(line))
+                .map(gigcraft_chordpro::line_words)
+                .unwrap_or_default();
+            let id = note.id.clone();
+            song.chart_notes.push(note);
+            e.put_song(tx, song, None)?;
+            Ok(json!({ "id": sid.to_string(), "note": id }))
+        }
+        "song.note_update" => {
+            let sid: SongId = p.id("id")?;
+            let mut song = find(e, sid)?.clone();
+            let nid = p.str("note")?;
+            let new_text = p.opt_str("text")?.map(note_text).transpose()?;
+            let new_scope = p.opt_str("scope")?.map(|s| scope(Some(s))).transpose()?;
+            let note = song
+                .chart_notes
+                .iter_mut()
+                .find(|n| n.id == nid)
+                .ok_or_else(|| CommandError::NotFound(format!("no note {nid:?}")))?;
+            if let Some(t) = new_text {
+                note.text = t;
+            }
+            if let Some(s) = new_scope {
+                note.scope = s;
+            }
+            e.put_song(tx, song, None)?;
+            Ok(json!({ "id": sid.to_string(), "note": nid }))
+        }
+        "song.note_remove" => {
+            let sid: SongId = p.id("id")?;
+            let mut song = find(e, sid)?.clone();
+            let nid = p.str("note")?;
+            let before = song.chart_notes.len();
+            song.chart_notes.retain(|n| n.id != nid);
+            if song.chart_notes.len() == before {
+                return Err(CommandError::NotFound(format!("no note {nid:?}")));
+            }
+            e.put_song(tx, song, None)?;
+            Ok(json!({ "id": sid.to_string(), "note": nid }))
+        }
         "song.trash" => {
             let sid: SongId = p.id("id")?;
             find(e, sid)?;
@@ -106,6 +177,31 @@ pub(crate) fn run(
             }))
         }
         _ => Err(CommandError::UnknownCommand(id.to_string())),
+    }
+}
+
+fn note_text(text: &str) -> Result<String, CommandError> {
+    let t: String = text
+        .chars()
+        .filter(|c| !c.is_control() || *c == '\n')
+        .collect::<String>()
+        .trim()
+        .chars()
+        .take(MAX_NOTE_CHARS)
+        .collect();
+    if t.is_empty() {
+        return Err(CommandError::InvalidParams("the note is empty".into()));
+    }
+    Ok(t)
+}
+
+fn scope(s: Option<&str>) -> Result<NoteScope, CommandError> {
+    match s.unwrap_or("mine") {
+        "mine" => Ok(NoteScope::Mine),
+        "band" => Ok(NoteScope::Band),
+        other => Err(CommandError::InvalidParams(format!(
+            "scope {other:?}: use \"mine\" or \"band\""
+        ))),
     }
 }
 

@@ -67,6 +67,8 @@ final class LibraryModel {
     let audio = AudioBridge()
     /// Leading a live session from this device.
     let leader = LiveLeader()
+    /// Notes only on this device.
+    let deviceNotes = DeviceNotes()
     private(set) var libraryName = ""
     private(set) var errorMessage: String?
     /// A short note after an import or backup (shown at the bottom, goes by itself).
@@ -109,6 +111,7 @@ final class LibraryModel {
             }
         }
         live.onPartChanged = { [weak self] in self?.sendOwnPresetsForLive() }
+        leader.onNote = { [weak self] in self?.bump() }
         audio.onPlayingChanged = { [weak self] playing in self?.rig.playback(playing) }
         audio.onPosition = { [weak self] secs in self?.trackPosition(secs) }
         if let url = resolveBookmark(), open(url, createDemo: false) {

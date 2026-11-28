@@ -15,6 +15,7 @@ struct PerformView: View {
     @State private var chartLayout = ChartLayout()
     @State private var scrollY: CGFloat = 0
     @State private var scrollTarget: CGFloat?
+    @State private var noteSheet: NoteSheet?
 
     private var currentSongId: String? {
         ((model.performState?["current"] as? [String: Any])?["song"] as? String)
@@ -22,6 +23,8 @@ struct PerformView: View {
 
     var body: some View {
         let st = model.performState ?? [:]
+        // Notes kept by the leader change the library: draw again.
+        let _ = model.revision
         let cur = st["current"] as? [String: Any] ?? [:]
         let size = model.fontSize * 1.3
         VStack(spacing: 0) {
@@ -84,6 +87,7 @@ struct PerformView: View {
         .onChange(of: (cur["type"] as? String) ?? "") { _, type in
             if type == "break", let m = cur["minutes"] as? Int { breakEnds = Date().addingTimeInterval(Double(m) * 60) } else { breakEnds = nil }
         }
+        .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
         .statusBarHidden()
         .preferredColorScheme(.dark)
     }
@@ -259,7 +263,12 @@ struct PerformView: View {
                 if let chart, !chart.blocks.isEmpty {
                     let mark = model.leader.mark.flatMap { $0.song == songId ? (block: $0.spot.block, fraction: $0.spot.fraction, label: $0.label) : nil }
                     ChartView(chart: chart, fontSize: size, highlight: section, followsTrack: true,
-                              mark: mark, onLayout: model.leader.active ? { chartLayout = $0 } : nil)
+                              mark: mark, onLayout: model.leader.active ? { chartLayout = $0 } : nil,
+                              notes: model.shownNotes(song: songId, chart: chart),
+                              onNote: { action in
+                                  if case .delete(let id) = action { model.removeNote(song: songId, id: id) }
+                                  else { noteSheet = NoteSheet(song: songId, action: action) }
+                              })
                 } else if let pdf = model.attachments(songId).first(where: { $0.kind == "pdf" }) {
                     PDFKitView(url: pdf.url).frame(minHeight: 900)
                 } else if let link = model.song(songId)?.ultimateGuitar, let url = URL(string: link) {

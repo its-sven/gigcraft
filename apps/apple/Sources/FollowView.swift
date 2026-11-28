@@ -140,6 +140,7 @@ struct FollowView: View {
     @State private var chartLayout = ChartLayout()
     @State private var scrollY: CGFloat = 0
     @State private var scrollTarget: CGFloat?
+    @State private var noteSheet: NoteSheet?
     @AppStorage("gc.live.followScroll") private var followScroll = true
     @Environment(\.horizontalSizeClass) private var sizeClass
 
@@ -173,6 +174,7 @@ struct FollowView: View {
         }
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
+        .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
         .statusBarHidden()
         .preferredColorScheme(.dark)
         .alert("Cue to the band", isPresented: $askingCue) {
@@ -254,7 +256,12 @@ struct FollowView: View {
                 if let n = cur.gigNotes, !n.isEmpty { Text(n).font(.system(size: size)).foregroundStyle(.orange) }
                 if let chart, !chart.blocks.isEmpty {
                     let mark = model.live.mark.flatMap { $0.song == songId ? (block: $0.spot.block, fraction: $0.spot.fraction, label: $0.label) : nil }
-                    ChartView(chart: chart, fontSize: size, mark: mark, onLayout: { chartLayout = $0 })
+                    ChartView(chart: chart, fontSize: size, mark: mark, onLayout: { chartLayout = $0 },
+                              notes: model.shownNotes(song: songId, chart: chart, live: cur.notes ?? []),
+                              onNote: { action in
+                                  if case .delete(let id) = action { model.removeNote(song: songId, id: id) }
+                                  else { noteSheet = NoteSheet(song: songId, action: action) }
+                              })
                 } else if own != nil, let pdf = model.attachments(songId).first(where: { $0.kind == "pdf" }) {
                     PDFKitView(url: pdf.url).frame(minHeight: 900)
                 } else {

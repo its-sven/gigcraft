@@ -81,7 +81,19 @@ pub fn populate(engine: &mut Engine) -> Result<(), CommandError> {
             params["capo"] = json!(c);
         }
         let out = engine.run("song.create", &params)?;
-        ids.push(out.result["id"].as_str().unwrap_or_default().to_string());
+        let id = out.result["id"].as_str().unwrap_or_default().to_string();
+        // The first song shows notes at chart lines: one of mine, one for the band.
+        if ids.is_empty() {
+            engine.run(
+                "song.note_add",
+                &json!({"id": id, "block": 0, "line": 1, "text": "Let the last chord ring"}),
+            )?;
+            engine.run(
+                "song.note_add",
+                &json!({"id": id, "block": 1, "line": 0, "text": "Everyone in, full volume", "scope": "band", "author": "Anna"}),
+            )?;
+        }
+        ids.push(id);
     }
     let list = engine.run(
         "setlist.create",
