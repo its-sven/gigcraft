@@ -451,6 +451,16 @@
         }
       }
     },
+    "As long as the song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lang wie der Song"
+          }
+        }
+      }
+    },
     "Attach": {
       "localizations": {
         "de": {
@@ -507,16 +517,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto-Scroll"
-          }
-        }
-      }
-    },
-    "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long; slower and faster are in the … menu. Touch the chart to pause; it goes on from where you leave it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-Scroll (die Pfeiltaste, Taste S oder ein Fußschalter) bewegt das Chart so schnell, wie der Song lang ist; langsamer und schneller stehen im …-Menü. Antippen hält es an; es geht dort weiter, wo du loslässt."
           }
         }
       }
@@ -757,6 +757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kanal %lld"
+          }
+        }
+      }
+    },
+    "Change the scroll speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll-Tempo ändern"
           }
         }
       }
@@ -1709,6 +1719,16 @@
         }
       }
     },
+    "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
+          }
+        }
+      }
+    },
     "Long-press a song to start performing from there. Share sends the list as text.": {
       "localizations": {
         "de": {
@@ -2559,6 +2579,7 @@
       }
     },
     "Scroll": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2569,6 +2590,7 @@
       }
     },
     "Scroll faster": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
@@ -2579,11 +2601,42 @@
       }
     },
     "Scroll slower": {
+      "extractionState": "stale",
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Langsamer scrollen"
+          }
+        }
+      }
+    },
+    "Scroll speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll-Tempo"
+          }
+        }
+      }
+    },
+    "Scroll speed…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scroll-Tempo…"
+          }
+        }
+      }
+    },
+    "Scroll time": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchlauf"
           }
         }
       }
@@ -2796,6 +2849,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Songs, Ultimate-Guitar-Links und -Playlists, Dateien"
+          }
+        }
+      }
+    },
+    "Speed": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tempo"
           }
         }
       }
@@ -3080,12 +3143,32 @@
         }
       }
     },
+    "The time the chart takes to go by. Touch the chart to pause.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "So lange braucht das Chart zum Durchlaufen. Antippen hält es an."
+          }
+        }
+      }
+    },
     "This setlist is empty.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Diese Setliste ist leer."
+          }
+        }
+      }
+    },
+    "This song has no length, so the speed is in percent. Enter its length in the editor to set the time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Song hat keine Länge, darum steht das Tempo in Prozent. Trag im Editor die Länge ein, dann siehst du die Zeit."
           }
         }
       }
@@ -3413,12 +3496,12 @@
         }
       }
     },
-    "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too.": {
+    "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long. Tap the scroll time (or … > Scroll speed…) to make it slower or faster. Touch the chart to pause; it goes on from where you leave it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
+            "value": "Auto-Scroll (die Pfeiltaste, Taste S oder ein Fußschalter) bewegt das Chart so schnell, wie der Song lang ist. Tippe auf den Durchlauf (oder … > Scroll-Tempo…), um es langsamer oder schneller zu machen. Antippen hält es an; es geht dort weiter, wo du loslässt."
           }
         }
       }

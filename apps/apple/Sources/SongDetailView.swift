@@ -7,6 +7,7 @@ struct SongDetailView: View {
     @State private var transpose: Int8 = 0
     @State private var showingAttachment: AttachmentInfo?
     @State private var noteSheet: NoteSheet?
+    @State private var showingSpeed = false
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("gc.scroll.factor") private var scrollFactor = 1.0
 
@@ -31,7 +32,11 @@ struct SongDetailView: View {
                             if let t = song.tempoBpm { Readout(label: "BPM", value: "\(Int(t))", size: 15) }
                             if let d = song.duration { Readout(label: "Length", value: d, size: 15) }
                             if model.autoScrolling {
-                                Readout(label: "Scroll", value: "\(Int(scrollFactor * 100))%", size: 15)
+                                Button { showingSpeed = true } label: {
+                                    ScrollSpeedReadout(lengthSecs: AutoScrollSpeed.seconds(song.duration))
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityHint("Change the scroll speed")
                             }
                         }
                         if let tuning = song.tuning {
@@ -100,6 +105,7 @@ struct SongDetailView: View {
         }
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0) }
+        .sheet(isPresented: $showingSpeed) { ScrollSpeedSheet(lengthSecs: AutoScrollSpeed.seconds(model.song(songId)?.duration)) }
         .onChange(of: model.autoScrolling) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear {
             model.autoScrolling = false
@@ -119,7 +125,8 @@ struct SongDetailView: View {
                 }
             }
             Section("Auto-scroll") {
-                AutoScrollControls(running: Binding(get: { model.autoScrolling }, set: { model.autoScrolling = $0 }))
+                AutoScrollControls(running: Binding(get: { model.autoScrolling }, set: { model.autoScrolling = $0 }),
+                                   showingSpeed: $showingSpeed)
             }
             if let link = song?.ultimateGuitar, let url = URL(string: link) {
                 Section("Ultimate Guitar") {

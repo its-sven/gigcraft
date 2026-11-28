@@ -251,7 +251,6 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     let factor = app.scroll_factor;
     let mut clicked: Option<Action> = None;
     let mut jump: Option<(usize, usize)> = None;
-    let mut speed: Option<bool> = None;
     let mut content_height = 0.0;
     let mut auto_moved = None;
 
@@ -305,19 +304,14 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             {
                 clicked = Some(Action::AutoScroll);
             }
-            if crate::named(ui.small_button("−"), tr!("Scroll slower"))
-                .on_hover_text(tr!("Scroll slower"))
-                .clicked()
-            {
-                speed = Some(false);
-            }
-            crate::theme::readout(ui, tr!("Speed"), &format!("{:.0}%", app.scroll_factor * 100.0), 13.0);
-            if crate::named(ui.small_button("+"), tr!("Scroll faster"))
-                .on_hover_text(tr!("Scroll faster"))
-                .clicked()
-            {
-                speed = Some(true);
-            }
+            let length = current_song.and_then(|id: SongId| {
+                app.engine
+                    .as_ref()
+                    .and_then(|e| e.library().song(id).and_then(|s| s.duration_secs))
+            });
+            let mut f = app.scroll_factor;
+            crate::auto_scroll::speed_control(ui, &mut f, length, 13.0);
+            app.scroll_factor = f;
             ui.separator();
             crate::live_ui::mark_buttons(app, ui, now);
             crate::stage_display::picker(app, ui);
@@ -643,9 +637,6 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 p.auto_scroll
             };
         }
-    }
-    if let Some(up) = speed {
-        app.scroll_factor = crate::auto_scroll::step(app.scroll_factor, up);
     }
     if let Some((song, action)) = note_action {
         crate::notes_ui::handle(app, song, Some(action));

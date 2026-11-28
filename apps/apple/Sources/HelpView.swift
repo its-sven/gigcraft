@@ -34,7 +34,7 @@ struct HelpView: View {
             "Tap the right third of the screen for next, the left third for previous; or use the buttons at the bottom.",
             "Bluetooth page turners and keyboards work right away: arrow keys, space and page up/down.",
             "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too.",
-            "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long; slower and faster are in the … menu. Touch the chart to pause; it goes on from where you leave it.",
+            "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long. Tap the scroll time (or … > Scroll speed…) to make it slower or faster. Touch the chart to pause; it goes on from where you leave it.",
             "Next goes part by part, then to the next song; each part sends its presets.",
             "When a part has the name of a section (Chorus, or Verse for Verse: 2), it starts with its presets as the backing track reaches that section.",
             "The screen stays on while you perform. Panic sends all notes off.",

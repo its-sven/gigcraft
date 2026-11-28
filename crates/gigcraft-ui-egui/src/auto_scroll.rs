@@ -1,23 +1,6 @@
 //! Auto-scroll: the chart moves by itself, as fast as the song is long.
 //! Used by the stage view and the song view; the speed setting is shared.
 
-/// Speed steps (1.0 = the chart goes by in the song's length).
-const FACTORS: [f32; 9] = [0.5, 0.6, 0.75, 0.9, 1.0, 1.15, 1.3, 1.6, 2.0];
-
-/// One step slower or faster.
-pub(crate) fn step(factor: f32, up: bool) -> f32 {
-    let i = FACTORS
-        .iter()
-        .position(|x| (x - factor).abs() < 0.01)
-        .unwrap_or(4);
-    let j = if up {
-        (i + 1).min(FACTORS.len() - 1)
-    } else {
-        i.saturating_sub(1)
-    };
-    FACTORS[j]
-}
-
 /// Points per second: the chart goes by in the song's length (a little is
 /// left on screen at the end); without a length, about a line every two
 /// seconds.
@@ -33,6 +16,50 @@ pub(crate) fn speed(
         None => size * 0.6,
     };
     base * if factor > 0.0 { factor } else { 1.0 }
+}
+
+/// Slowest and fastest setting.
+pub(crate) const MIN_FACTOR: f32 = 0.5;
+pub(crate) const MAX_FACTOR: f32 = 2.0;
+
+/// What the setting means: the time the chart takes to go by ("3:40") when
+/// the song has a length, else the speed in percent.
+pub(crate) fn describe(factor: f32, length_secs: Option<u32>) -> (&'static str, String) {
+    let factor = factor.clamp(MIN_FACTOR, MAX_FACTOR);
+    match length_secs.filter(|s| *s > 20) {
+        Some(secs) => (
+            tr!("Scroll time"),
+            gigcraft_model::format_duration((secs as f32 / factor).round() as u32),
+        ),
+        None => (tr!("Speed"), format!("{:.0}%", factor * 100.0)),
+    }
+}
+
+/// The speed setting: what it means, and a slider (shared by every view).
+pub(crate) fn speed_control(
+    ui: &mut egui::Ui,
+    factor: &mut f32,
+    length_secs: Option<u32>,
+    size: f32,
+) {
+    let (label, value) = describe(*factor, length_secs);
+    crate::theme::readout(ui, label, &value, size);
+    let mut f = factor.clamp(MIN_FACTOR, MAX_FACTOR);
+    let r = ui
+        .add_sized(
+            [110.0, 18.0],
+            egui::Slider::new(&mut f, MIN_FACTOR..=MAX_FACTOR)
+                .show_value(false)
+                .logarithmic(true),
+        )
+        .on_hover_text(tr!(
+            "How long the chart takes to go by: left slower, right faster. Double-click: as long as the song."
+        ));
+    let r = crate::named(r, tr!("Scroll speed"));
+    if r.double_clicked() {
+        f = 1.0;
+    }
+    *factor = f;
 }
 
 /// Auto-scroll state of one scroll area.
@@ -90,8 +117,10 @@ mod tests {
 
     #[test]
     fn steps_and_stops_at_the_end() {
-        assert!((step(1.0, true) - 1.15).abs() < 1e-6);
-        assert!((step(0.5, false) - 0.5).abs() < 1e-6);
+        // A 3:40 song at double speed goes by in 1:50; without a length, percent.
+        assert_eq!(describe(2.0, Some(220)).1, "1:50");
+        assert_eq!(describe(1.0, None).1, "100%");
+        assert_eq!(describe(9.0, Some(220)).1, "1:50");
         // A 2000 pt chart in a 500 pt window over 200 s: (2000 - 300) / 200.
         assert!((speed(2000.0, 500.0, Some(200), 20.0, 1.0) - 8.5).abs() < 1e-4);
         let mut s = State::default();

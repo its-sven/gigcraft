@@ -16,6 +16,11 @@ struct PerformView: View {
     @State private var scrollY: CGFloat = 0
     @State private var scrollTarget: CGFloat?
     @State private var noteSheet: NoteSheet?
+    @State private var showingSpeed = false
+
+    private var currentLength: Int? {
+        currentSongId.flatMap { AutoScrollSpeed.seconds(model.song($0)?.duration) }
+    }
 
     private var currentSongId: String? {
         ((model.performState?["current"] as? [String: Any])?["song"] as? String)
@@ -88,6 +93,7 @@ struct PerformView: View {
             if type == "break", let m = cur["minutes"] as? Int { breakEnds = Date().addingTimeInterval(Double(m) * 60) } else { breakEnds = nil }
         }
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
+        .sheet(isPresented: $showingSpeed) { ScrollSpeedSheet(lengthSecs: currentLength) }
         .statusBarHidden()
         .preferredColorScheme(.dark)
     }
@@ -129,7 +135,9 @@ struct PerformView: View {
                     Spacer()
                     scrollButton
                     if model.autoScrolling {
-                        Readout(label: "Scroll", value: "\(Int(scrollFactor * 100))%", size: 15)
+                        Button { showingSpeed = true } label: { ScrollSpeedReadout(lengthSecs: currentLength) }
+                            .buttonStyle(.plain)
+                            .accessibilityHint("Change the scroll speed")
                     }
                     moreMenu
                     Button("Panic", role: .destructive) { model.perform("panic") }
@@ -160,11 +168,8 @@ struct PerformView: View {
     private var moreMenu: some View {
         Menu {
             Section("Auto-scroll") {
-                Button { scrollFactor = AutoScrollSpeed.step(scrollFactor, up: false) } label: {
-                    Label("Scroll slower", systemImage: "tortoise")
-                }
-                Button { scrollFactor = AutoScrollSpeed.step(scrollFactor, up: true) } label: {
-                    Label("Scroll faster", systemImage: "hare")
+                Button { showingSpeed = true } label: {
+                    Label("Scroll speed…", systemImage: "gauge.with.dots.needle.50percent")
                 }
             }
             if model.leader.active {

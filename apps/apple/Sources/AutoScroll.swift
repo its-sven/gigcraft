@@ -90,8 +90,6 @@ struct AutoScrollDriver: UIViewRepresentable {
 /// Auto-scroll speed: the chart goes by in the song's length (with a little
 /// left at the end); without a length, about a line every two seconds.
 enum AutoScrollSpeed {
-    static let factors: [Double] = [0.5, 0.6, 0.75, 0.9, 1.0, 1.15, 1.3, 1.6, 2.0]
-
     static func pointsPerSecond(content: CGFloat, visible: CGFloat, lengthSecs: Int?, fontSize: Double, factor: Double) -> CGFloat {
         let base: CGFloat
         if let secs = lengthSecs, secs > 20 {
@@ -102,9 +100,15 @@ enum AutoScrollSpeed {
         return base * factor
     }
 
-    static func step(_ factor: Double, up: Bool) -> Double {
-        let i = factors.firstIndex { abs($0 - factor) < 0.01 } ?? 4
-        return factors[up ? min(i + 1, factors.count - 1) : max(i - 1, 0)]
+    /// What the setting means: the time the chart takes to go by when the
+    /// song has a length, else the speed in percent.
+    static func describe(_ factor: Double, lengthSecs: Int?) -> (label: LocalizedStringKey, value: String) {
+        let f = min(2, max(0.5, factor))
+        if let secs = lengthSecs, secs > 20 {
+            let t = Int((Double(secs) / f).rounded())
+            return ("Scroll time", String(format: "%d:%02d", t / 60, t % 60))
+        }
+        return ("Speed", "\(Int((f * 100).rounded()))%")
     }
 
     /// "3:45" → 225.
@@ -114,10 +118,10 @@ enum AutoScrollSpeed {
     }
 }
 
-/// Start/stop and speed, for a toolbar or a menu.
+/// Start/stop and the speed setting, for a menu.
 struct AutoScrollControls: View {
     @Binding var running: Bool
-    @AppStorage("gc.scroll.factor") private var factor = 1.0
+    @Binding var showingSpeed: Bool
 
     var body: some View {
         Button { running.toggle() } label: {
@@ -125,11 +129,55 @@ struct AutoScrollControls: View {
                   systemImage: running ? "pause.circle.fill" : "arrow.down.circle")
         }
         .accessibilityHint("The chart scrolls by itself, as fast as the song is long. Touch the chart to pause.")
-        Button { factor = AutoScrollSpeed.step(factor, up: false) } label: {
-            Label("Scroll slower", systemImage: "tortoise")
+        Button { showingSpeed = true } label: {
+            Label("Scroll speed…", systemImage: "gauge.with.dots.needle.50percent")
         }
-        Button { factor = AutoScrollSpeed.step(factor, up: true) } label: {
-            Label("Scroll faster", systemImage: "hare")
+    }
+}
+
+/// The scroll time readout ("Scroll time 3:40", or percent without a length).
+struct ScrollSpeedReadout: View {
+    let lengthSecs: Int?
+    @AppStorage("gc.scroll.factor") private var factor = 1.0
+
+    var body: some View {
+        let d = AutoScrollSpeed.describe(factor, lengthSecs: lengthSecs)
+        Readout(label: d.label, value: d.value, size: 15)
+    }
+}
+
+/// How long the chart takes to go by, and a slider to change it.
+struct ScrollSpeedSheet: View {
+    let lengthSecs: Int?
+    @AppStorage("gc.scroll.factor") private var factor = 1.0
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        let d = AutoScrollSpeed.describe(factor, lengthSecs: lengthSecs)
+        NavigationStack {
+            VStack(spacing: 20) {
+                Readout(label: d.label, value: d.value, size: 34)
+                // Logarithmic: halfway is "as long as the song".
+                Slider(value: Binding(get: { log2(min(2, max(0.5, factor))) }, set: { factor = pow(2, $0) }), in: -1...1) {
+                    Text("Scroll speed")
+                } minimumValueLabel: {
+                    Image(systemName: "tortoise").accessibilityLabel("Slower")
+                } maximumValueLabel: {
+                    Image(systemName: "hare").accessibilityLabel("Faster")
+                }
+                .accessibilityValue(Text(verbatim: d.value))
+                Button("As long as the song") { factor = 1 }
+                    .disabled(abs(factor - 1) < 0.01)
+                Text(lengthSecs == nil
+                     ? "This song has no length, so the speed is in percent. Enter its length in the editor to set the time."
+                     : "The time the chart takes to go by. Touch the chart to pause.")
+                    .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            }
+            .padding()
+            .navigationTitle("Scroll speed")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() }.bold() } }
         }
+        .presentationDetents([.height(330)])
     }
 }

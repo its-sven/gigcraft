@@ -238,7 +238,6 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let mut edit = false;
     let mut trash = false;
     let mut scroll_toggle = false;
-    let mut scroll_speed: Option<bool> = None;
     let now = ui.input(|i| i.time);
     let length = song.duration_secs;
     ui.horizontal(|ui| {
@@ -331,24 +330,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 "The chart scrolls by itself, as fast as the song is long. Scroll by hand at any time."
             ))
             .clicked();
-        if crate::named(ui.button("−"), tr!("Scroll slower"))
-            .on_hover_text(tr!("Scroll slower"))
-            .clicked()
-        {
-            scroll_speed = Some(false);
-        }
-        crate::theme::readout(
-            ui,
-            tr!("Speed"),
-            &format!("{:.0}%", app.scroll_factor * 100.0),
-            15.0,
-        );
-        if crate::named(ui.button("+"), tr!("Scroll faster"))
-            .on_hover_text(tr!("Scroll faster"))
-            .clicked()
-        {
-            scroll_speed = Some(true);
-        }
+        let mut f = app.scroll_factor;
+        crate::auto_scroll::speed_control(ui, &mut f, song.duration_secs, 15.0);
+        app.scroll_factor = f;
     });
     for part in &song.parts {
         let actions: Vec<String> = part
@@ -462,9 +446,6 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     );
     if scroll_toggle {
         app.song_scroll.toggle(now);
-    }
-    if let Some(up) = scroll_speed {
-        app.scroll_factor = crate::auto_scroll::step(app.scroll_factor, up);
     }
     if edit {
         app.song_draft = Draft::load(app, id);
