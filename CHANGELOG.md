@@ -2,6 +2,12 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.7
+
+- **Complete Ultimate Guitar import:** a pasted tab or playlist link now brings the chart too – chords and lyrics turned into a clean, transposable chart with its sections – along with title, artist, key, capo, tuning and the link. For your own use; switch it off in the paste window (desktop) or under Library > Ultimate Guitar (iOS). Songs imported before get "Load chart from Ultimate Guitar" in the song and stage views. A chart you already have is never replaced.
+- **Fold notes away:** the song view has "Notes (3)" to show or hide the song's notes and those at chart lines; the choice is kept.
+- iPhone/iPad: chart lines wrap between words, and a word with a chord inside stays whole.
+
 ## 0.2.6
 
 - **Scroll speed you can read:** instead of a percentage the stage and song views show the scroll time – how long the chart takes to go by ("Scroll time 3:40") – with a slider: on the desktop next to it, on iPad/iPhone in a small sheet (tap the readout or … > Scroll speed…).

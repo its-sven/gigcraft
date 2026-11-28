@@ -59,7 +59,7 @@ struct HelpView: View {
         ]),
         Topic(id: 6, title: "Import, sync and safety", icon: "arrow.triangle.2.circlepath", points: [
             "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list.",
-            "Ultimate Guitar: in the UG app or Safari, share a tab or playlist and copy the link, then Import > Import from clipboard. Each tab becomes a song with title, artist, key, capo and the link; a playlist becomes a setlist in its order. The charts stay on Ultimate Guitar – Open on Ultimate Guitar is in the song view – or paste a chart's text to keep it in GigCraft.",
+            "Ultimate Guitar: in the UG app or Safari, share a tab or playlist and copy the link, then Import > Import from clipboard. Each tab becomes a song with title, artist, key, capo, the link and its chart (switch off in Library > Ultimate Guitar); a playlist becomes a setlist in its order. A song without a chart has Load chart from Ultimate Guitar.",
             "Use the same folder in iCloud Drive or Nextcloud on every device: changes appear within seconds, and GigCraft asks before overwriting a song changed elsewhere.",
             "Deleted songs and setlists go to the library's trash; Undo brings back every change.",
         ]),

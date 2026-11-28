@@ -537,6 +537,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     let live_jump = cur_song.and_then(|s| crate::live_ui::scroll_target(app, s));
     let mut new_scroll = None;
     let mut note_action = None;
+    let mut load_ug: Option<(SongId, String)> = None;
     let mut view_height = 0.0;
     egui::CentralPanel::default().show(ui, |ui| {
         crate::live_ui::cue_banner(&mut app.live, ui, now, size);
@@ -651,13 +652,26 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                                 .size(size * 0.8)
                                 .weak(),
                         );
-                        if ui
-                            .add(crate::theme::primary(tr!("Open on Ultimate Guitar")))
-                            .on_hover_text(url.as_str())
-                            .clicked()
-                        {
-                            ui.ctx().open_url(egui::OpenUrl::new_tab(&url));
-                        }
+                        ui.horizontal(|ui| {
+                            if ui
+                                .add(crate::theme::primary(tr!(
+                                    "Load chart from Ultimate Guitar"
+                                )))
+                                .on_hover_text(tr!(
+                                    "Chords and lyrics from the tab page, for your own use"
+                                ))
+                                .clicked()
+                            {
+                                load_ug = Some((id, url.clone()));
+                            }
+                            if ui
+                                .button(tr!("Open on Ultimate Guitar"))
+                                .on_hover_text(url.as_str())
+                                .clicked()
+                            {
+                                ui.ctx().open_url(egui::OpenUrl::new_tab(&url));
+                            }
+                        });
                     }
                     let mut area = egui::ScrollArea::vertical().auto_shrink(false);
                     if let Some(o) = p.pending_scroll.or(live_jump).or(follow).or(auto) {
@@ -749,6 +763,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     }
     if let Some((song, action)) = note_action {
         crate::notes_ui::handle(app, song, Some(action));
+    }
+    if let Some((song, url)) = load_ug {
+        app.load_ug_chart(song, &url);
     }
     if let Some((i, part)) = jump {
         goto(app, i, part, now);

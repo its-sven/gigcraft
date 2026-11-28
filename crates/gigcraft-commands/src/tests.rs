@@ -562,6 +562,30 @@ fn one_import_takes_links_shortcuts_and_pages() {
     assert_eq!(song["custom"]["Tuning"], "Half Step Down");
     assert_eq!(song["links"][0]["label"], "Ultimate Guitar (Chords)");
 
+    // With chart: the chart comes too, into the empty song only.
+    let with_chart = r#"{"store":{"page":{"data":{
+        "tab":{"song_name":"Harbour Lights","artist_name":"The Demo Band","type":"Chords"},
+        "tab_view":{"meta":{},"wiki_tab":{"content":"[Verse 1]\r\n[tab][ch]G[/ch]        [ch]D[/ch]\r\nLanterns on the water[/tab]"}}}}}}"#;
+    let r = run(
+        &mut e,
+        "import.ultimate_guitar_details",
+        json!({"id": id, "html": ug_page(with_chart), "chart": true}),
+    )
+    .result;
+    assert_eq!(r["chart"], true);
+    let chart = run(&mut e, "song.get", json!({"id": id})).result["chart"]
+        .as_str()
+        .unwrap()
+        .to_string();
+    assert!(chart.contains("[G]Lanterns [D]on the water"), "{chart}");
+    assert!(chart.contains("{title: Harbour Lights (Live)}"), "{chart}");
+    let r = run(
+        &mut e,
+        "import.ultimate_guitar_details",
+        json!({"id": id, "html": ug_page(with_chart), "chart": true}),
+    )
+    .result;
+    assert_eq!(r["chart"], false);
     // A title the user typed stays.
     run(
         &mut e,

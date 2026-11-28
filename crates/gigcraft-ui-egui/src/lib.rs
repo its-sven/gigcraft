@@ -183,10 +183,26 @@ pub struct GigCraftApp {
     /// A playlist page being loaded: (its address, the answer).
     playlist_fetch: Option<(String, std::sync::mpsc::Receiver<Result<String, String>>)>,
     /// Tab pages still to load for song details: (song id, address).
-    details_queue: std::collections::VecDeque<(String, String)>,
+    details_queue: std::collections::VecDeque<(String, String, bool)>,
+    /// Ultimate Guitar imports also bring the chart (chords and lyrics).
+    pub(crate) ug_charts: bool,
+    /// The song view shows notes (folded away when false).
+    pub(crate) show_notes: bool,
     /// The tab page being loaded now.
-    details_fetch: Option<(String, std::sync::mpsc::Receiver<Result<String, String>>)>,
+    details_fetch: Option<DetailsFetch>,
 }
+
+/// A tab page being loaded: (song id, also the chart?, the answer).
+type DetailsFetch = (
+    String,
+    bool,
+    std::sync::mpsc::Receiver<Result<String, String>>,
+);
+
+/// Settings key: Ultimate Guitar imports bring the chart.
+const UG_CHARTS_KEY: &str = "gigcraft.ug_charts";
+/// Settings key: the song view shows notes.
+const NOTES_KEY: &str = "gigcraft.show_notes";
 
 impl GigCraftApp {
     /// Create the app; opens `start.library` or the last library used.
@@ -226,6 +242,8 @@ impl GigCraftApp {
             backups: Vec::new(),
             playlist_fetch: None,
             details_queue: std::collections::VecDeque::new(),
+            ug_charts: true,
+            show_notes: true,
             details_fetch: None,
         };
         if let Some(storage) = cc.storage {
@@ -235,6 +253,12 @@ impl GigCraftApp {
             i18n::set(app.language.lang());
             live_ui::load(&mut app, storage);
             notes_ui::load(&mut app, storage);
+            if storage.get_string(UG_CHARTS_KEY).as_deref() == Some("off") {
+                app.ug_charts = false;
+            }
+            if storage.get_string(NOTES_KEY).as_deref() == Some("hidden") {
+                app.show_notes = false;
+            }
             audio_ui::load_settings(&mut app, storage);
             if let Some(size) = storage
                 .get_string(FONT_SIZE_KEY)
@@ -1000,23 +1024,32 @@ impl GigCraftApp {
         for f in r["fetch"].as_array().into_iter().flatten() {
             if let (Some(song), Some(url)) = (f["song"].as_str(), f["url"].as_str()) {
                 self.details_queue
-                    .push_back((song.to_string(), url.to_string()));
+                    .push_back((song.to_string(), url.to_string(), self.ug_charts));
             }
+        }
+    }
+
+    /// Load a song's chart (and details) from its Ultimate Guitar page now.
+    pub(crate) fn load_ug_chart(&mut self, song: gigcraft_model::SongId, url: &str) {
+        if self.hooks.fetch_page.is_some() {
+            self.details_queue
+                .push_back((song.to_string(), url.to_string(), true));
+            self.notify(tr!("Loading the chart from Ultimate Guitar…"));
         }
     }
 
     fn poll_details(&mut self, ctx: &egui::Context) {
         if self.details_fetch.is_none() {
-            let Some((song, url)) = self.details_queue.pop_front() else {
+            let Some((song, url, chart)) = self.details_queue.pop_front() else {
                 return;
             };
             let Some(fetch) = &self.hooks.fetch_page else {
                 self.details_queue.clear();
                 return;
             };
-            self.details_fetch = Some((song, fetch(url)));
+            self.details_fetch = Some((song, chart, fetch(url)));
         }
-        let Some((song, rx)) = self.details_fetch.take() else {
+        let Some((song, chart, rx)) = self.details_fetch.take() else {
             return;
         };
         match rx.try_recv() {
@@ -1025,7 +1058,7 @@ impl GigCraftApp {
                 if let Some(engine) = self.engine.as_mut() {
                     let _ = engine.run(
                         "import.ultimate_guitar_details",
-                        &json!({"id": song, "html": html}),
+                        &json!({"id": song, "html": html, "chart": chart}),
                     );
                 }
                 ctx.request_repaint();
@@ -1034,7 +1067,7 @@ impl GigCraftApp {
                 ctx.request_repaint();
             }
             Err(std::sync::mpsc::TryRecvError::Empty) => {
-                self.details_fetch = Some((song, rx));
+                self.details_fetch = Some((song, chart, rx));
                 ctx.request_repaint_after(std::time::Duration::from_millis(200));
             }
         }
@@ -1142,7 +1175,10 @@ impl GigCraftApp {
                         action = true;
                     }
                 });
-                ui.small(tr!("Charts are never copied from Ultimate Guitar: each song keeps the link, so the tab is one click away."));
+                ui.checkbox(&mut self.ug_charts, tr!("Ultimate Guitar: also load chords and lyrics"))
+                    .on_hover_text(tr!(
+                        "Each song gets its chart from the tab page, for your own use. Off: only title, artist, key, capo and the link."
+                    ));
             });
         if action && self.import_text(&text) {
             return;
@@ -1321,6 +1357,14 @@ impl eframe::App for GigCraftApp {
         storage.set_string(LANGUAGE_KEY, self.language.store());
         live_ui::save(self, storage);
         notes_ui::save(self, storage);
+        storage.set_string(
+            UG_CHARTS_KEY,
+            if self.ug_charts { "on" } else { "off" }.into(),
+        );
+        storage.set_string(
+            NOTES_KEY,
+            if self.show_notes { "shown" } else { "hidden" }.into(),
+        );
         audio_ui::save_settings(self, storage);
         if let Ok(km) = serde_json::to_string(&self.keymap) {
             storage.set_string(KEYMAP_KEY, km);

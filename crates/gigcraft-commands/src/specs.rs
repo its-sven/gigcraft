@@ -375,9 +375,18 @@ static SPECS: &[CommandSpec] = &[
     },
     CommandSpec {
         id: "import.ultimate_guitar_details",
-        summary: "Fill title, artist, key, capo and tuning of a song from its tab page (HTML), where still empty",
+        summary: "Fill title, artist, key, capo and tuning of a song from its tab page (HTML), where still empty; with chart: true also the chart, if the song has none",
         mutates: true,
-        params: &[ID, p("html", "string", true, "the tab page")],
+        params: &[
+            ID,
+            p("html", "string", true, "the tab page"),
+            p(
+                "chart",
+                "boolean",
+                false,
+                "also take the chart (only into an empty song)",
+            ),
+        ],
     },
     CommandSpec {
         id: "export.chordpro",

@@ -191,6 +191,42 @@ pub fn parse_tab_html(html: &str) -> Option<TabDetails> {
     })
 }
 
+/// The chart of a tab page as a ChordPro body: the page's chords over lyrics
+/// become inline chords, `[Verse 1]` headings become sections; a tablature
+/// ("Tabs", "Bass Tabs") stays as it is inside a tab section. `None` when the
+/// page has no chart. Only for the user's own library, on their request.
+#[must_use]
+pub fn parse_tab_chart(html: &str) -> Option<String> {
+    if html.len() > MAX_HTML_BYTES {
+        return None;
+    }
+    let data = embedded_data(html)?;
+    let page = data.pointer("/store/page/data")?;
+    let content = page.pointer("/tab_view/wiki_tab/content")?.as_str()?;
+    let kind = page
+        .pointer("/tab/type")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .to_lowercase();
+    Some(ug_markup_to_chordpro(content, kind.contains("tab")))
+}
+
+/// Ultimate Guitar's chart markup (`[ch]G[/ch]`, `[tab]…[/tab]`) to ChordPro.
+#[must_use]
+pub fn ug_markup_to_chordpro(content: &str, tablature: bool) -> String {
+    let text = unescape_html(content)
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .replace("[tab]", "")
+        .replace("[/tab]", "")
+        .replace("[ch]", "")
+        .replace("[/ch]", "");
+    if tablature {
+        return format!("{{start_of_tab}}\n{}\n{{end_of_tab}}\n", text.trim_end());
+    }
+    crate::text::text_to_chordpro(&text)
+}
+
 /// The page's own address (`<link rel="canonical">` or `og:url`).
 fn canonical_link(html: &str) -> Option<String> {
     for (marker, attr) in [
@@ -644,6 +680,30 @@ mod tests {
         assert!(parse_tab_html("<html>no data</html>").is_none());
         let none = r#"{"store":{"page":{"data":{"tab":{"song_name":"X","capo":"0"},"tab_view":{"meta":{"capo":"0"}}}}}}"#;
         assert_eq!(parse_tab_html(&page(none, "x")).unwrap().capo, None);
+    }
+
+    #[test]
+    fn turns_the_chart_markup_into_chordpro() {
+        let content = "[Intro]\r\n[ch]G[/ch]   [ch]C[/ch]\r\n\r\n[Verse 1]\r\n[tab][ch]G[/ch]        [ch]D[/ch]\r\nLanterns on the water[/tab]\r\n\r\n[Chorus]\r\n[tab][ch]C[/ch]      [ch]G[/ch]\r\nHarbour lights[/tab]\r\n";
+        let cho = ug_markup_to_chordpro(content, false);
+        assert!(cho.contains("[G]Lanterns [D]on the water"), "{cho}");
+        assert!(cho.contains("{start_of_verse"), "{cho}");
+        assert!(cho.contains("{start_of_chorus"), "{cho}");
+        assert!(!cho.contains("[ch]") && !cho.contains("[tab]"), "{cho}");
+        let data = format!(
+            r#"{{"store":{{"page":{{"data":{{"tab":{{"song_name":"X","type":"Chords"}},"tab_view":{{"wiki_tab":{{"content":{}}}}}}}}}}}}}"#,
+            serde_json::to_string(content).unwrap()
+        );
+        assert_eq!(
+            parse_tab_chart(&page(&data, "x")).as_deref(),
+            Some(cho.as_str())
+        );
+        let tab = ug_markup_to_chordpro("e|---0---|\r\nB|---1---|", true);
+        assert!(
+            tab.starts_with("{start_of_tab}\ne|---0---|\nB|---1---|\n{end_of_tab}"),
+            "{tab}"
+        );
+        assert!(parse_tab_chart("<html></html>").is_none());
     }
 
     #[test]

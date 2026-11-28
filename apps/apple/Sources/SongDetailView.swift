@@ -8,6 +8,7 @@ struct SongDetailView: View {
     @State private var showingAttachment: AttachmentInfo?
     @State private var noteSheet: NoteSheet?
     @State private var showingSpeed = false
+    @AppStorage("gc.notes.shown") private var showNotes = true
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("gc.scroll.factor") private var scrollFactor = 1.0
 
@@ -61,6 +62,22 @@ struct SongDetailView: View {
                         }
                     }
                 }
+                // Notes: the song's own and those at chart lines, shown or folded away.
+                let lineNotes = chart.map { model.shownNotes(song: songId, chart: $0) } ?? []
+                let songNotes = (model.songRecord(songId)?.song["notes"] as? String ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                let noteCount = lineNotes.count + (songNotes.isEmpty ? 0 : 1)
+                if noteCount > 0 {
+                    Button { withAnimation { showNotes.toggle() } } label: {
+                        Label("Notes (\(noteCount))", systemImage: showNotes ? "chevron.down" : "chevron.right")
+                            .font(.callout.weight(.semibold))
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityValue(showNotes ? Text("shown") : Text("hidden"))
+                    .accessibilityHint("Show or hide the notes (also those at chart lines)")
+                    if showNotes && !songNotes.isEmpty {
+                        Text(songNotes).italic().foregroundStyle(.secondary)
+                    }
+                }
                 AttachmentBar(songId: songId, showing: $showingAttachment)
                 // Without a chart, the first PDF is the chart.
                 let shown = showingAttachment ?? ((chart?.blocks.isEmpty ?? true) ? model.attachments(songId).first { $0.kind == "pdf" } : nil)
@@ -70,11 +87,15 @@ struct SongDetailView: View {
                     Image(uiImage: img).resizable().scaledToFit()
                 } else if let chart, !chart.blocks.isEmpty {
                     ChartView(chart: chart, fontSize: model.fontSize,
-                              notes: model.shownNotes(song: songId, chart: chart),
+                              notes: showNotes ? lineNotes : [],
                               onNote: { noteAction($0) })
                 } else {
-                    if song?.ultimateGuitar != nil {
-                        Text("The chart is on Ultimate Guitar (button above). To have it here too, paste its text in the editor.").foregroundStyle(.secondary)
+                    if let link = song?.ultimateGuitar {
+                        Button { model.loadUltimateGuitarChart(song: songId, url: link) } label: {
+                            Label("Load chart from Ultimate Guitar", systemImage: "arrow.down.doc")
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .accessibilityHint("Chords and lyrics from the tab page, for your own use")
                     } else {
                         Text("No chart. Edit the song to add one, or attach a PDF.").foregroundStyle(.secondary)
                     }
@@ -323,15 +344,20 @@ struct ChartView: View {
             Text(segments.map(\.text).joined().trimmingCharacters(in: .whitespaces)).font(.system(size: fontSize))
         case .lyrics(let segments):
             let hasChords = segments.contains { $0.chord != nil }
+            // Wraps between words; a word with a chord inside stays whole.
             FlowLayout {
-                ForEach(Array(segments.enumerated()), id: \.offset) { _, seg in
-                    VStack(alignment: .leading, spacing: 0) {
-                        if hasChords {
-                            Text((seg.chord ?? " ") + " ")
-                                .font(.system(size: fontSize, weight: .bold))
-                                .foregroundStyle(Color.chord)
+                ForEach(Array(ChordWords.split(segments).enumerated()), id: \.offset) { _, word in
+                    HStack(alignment: .top, spacing: 0) {
+                        ForEach(Array(word.enumerated()), id: \.offset) { _, part in
+                            VStack(alignment: .leading, spacing: 0) {
+                                if hasChords {
+                                    Text(part.chord.map { $0 + " " } ?? " ")
+                                        .font(.system(size: fontSize, weight: .bold))
+                                        .foregroundStyle(Color.chord)
+                                }
+                                Text(part.text.isEmpty ? " " : part.text).font(.system(size: fontSize))
+                            }
                         }
-                        Text(seg.text.isEmpty ? " " : seg.text).font(.system(size: fontSize))
                     }
                 }
             }
@@ -340,6 +366,43 @@ struct ChartView: View {
             .accessibilityLabel(segments.map(\.text).joined())
             .accessibilityValue(hasChords ? String(localized: "Chords: \(segments.compactMap(\.chord).joined(separator: ", "))") : "")
         }
+    }
+}
+
+/// A lyric line cut into words for wrapping: each word keeps the space after
+/// it and the chords above its parts.
+enum ChordWords {
+    typealias Part = (chord: String?, text: String)
+
+    static func split(_ segments: [ChartSegment]) -> [[Part]] {
+        var words: [[Part]] = []
+        var current: [Part] = []
+        for seg in segments {
+            for (i, piece) in pieces(seg.text).enumerated() {
+                current.append((i == 0 ? seg.chord : nil, piece))
+                if piece.last?.isWhitespace == true {
+                    words.append(current)
+                    current = []
+                }
+            }
+        }
+        if !current.isEmpty { words.append(current) }
+        return words
+    }
+
+    /// "at the C" → ["at ", "the ", "C"]; "" → [""]; leading spaces stay a piece.
+    private static func pieces(_ text: String) -> [String] {
+        var out: [String] = []
+        var piece = ""
+        for ch in text {
+            if !ch.isWhitespace, piece.last?.isWhitespace == true {
+                out.append(piece)
+                piece = ""
+            }
+            piece.append(ch)
+        }
+        out.append(piece)
+        return out
     }
 }
 

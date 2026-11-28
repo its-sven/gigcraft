@@ -352,7 +352,15 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             ui.small(format!("{}  –  {}", part.name, actions.join("; ")));
         }
     }
-    if !song.notes.is_empty() {
+    // Notes: the song's own and those at chart lines, shown or folded away.
+    let line_notes = crate::notes_ui::shown(app, id, &chart.chart, &[]);
+    let note_count = line_notes.len() + usize::from(!song.notes.is_empty());
+    if note_count > 0 {
+        let label = tr!("Notes ({count})", count = note_count);
+        crate::named(ui.toggle_value(&mut app.show_notes, label), tr!("Notes"))
+            .on_hover_text(tr!("Show or hide the notes (also those at chart lines)"));
+    }
+    if app.show_notes && !song.notes.is_empty() {
         ui.label(egui::RichText::new(&song.notes).italics());
     }
     if !song.links.is_empty() {
@@ -423,29 +431,46 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         area = area.vertical_scroll_offset(o);
         ui.ctx().request_repaint();
     }
-    let has_ug = song
+    let ug_url = song
         .links
         .iter()
-        .any(|l| gigcraft_formats::ultimate_guitar::is_ultimate_guitar(&l.url));
+        .find(|l| gigcraft_formats::ultimate_guitar::is_ultimate_guitar(&l.url))
+        .map(|l| l.url.clone());
+    let has_ug = ug_url.is_some();
+    let mut load_chart = false;
     let opts = chart_view::Options {
-        notes: crate::notes_ui::shown(app, id, &chart.chart, &[]),
+        notes: if app.show_notes {
+            line_notes
+        } else {
+            Vec::new()
+        },
         can_note: true,
         ..Default::default()
     };
     let out = area.show(ui, |ui| {
         if chart.chart.blocks.is_empty() {
-            ui.label(
-                egui::RichText::new(if has_ug {
-                    tr!("The chart is on Ultimate Guitar (button above). To have it here too, paste its text in the editor.")
-                } else {
-                    tr!("No chart. Edit the song to add one, or attach a PDF.")
-                })
-                .weak(),
-            );
+            if has_ug {
+                load_chart = ui
+                    .add(crate::theme::primary(tr!(
+                        "Load chart from Ultimate Guitar"
+                    )))
+                    .on_hover_text(tr!("Chords and lyrics from the tab page, for your own use"))
+                    .clicked();
+            } else {
+                ui.label(
+                    egui::RichText::new(tr!(
+                        "No chart. Edit the song to add one, or attach a PDF."
+                    ))
+                    .weak(),
+                );
+            }
         }
         chart_view::show_full(ui, &chart.chart, size, opts).action
     });
     crate::notes_ui::handle(app, id, out.inner);
+    if load_chart && let Some(url) = &ug_url {
+        app.load_ug_chart(id, url);
+    }
     app.song_scroll.after(
         now,
         out.state.clamped_offset().y,

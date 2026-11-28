@@ -298,10 +298,14 @@ struct PerformView: View {
                     // Imported from Ultimate Guitar: the chart is one tap away.
                     VStack(alignment: .leading, spacing: 12) {
                         Text("The chart is on Ultimate Guitar.").font(.system(size: size * 0.8)).foregroundStyle(.secondary)
+                        Button { model.loadUltimateGuitarChart(song: songId, url: link) } label: {
+                            Label("Load chart from Ultimate Guitar", systemImage: "arrow.down.doc").frame(minHeight: 34)
+                        }
+                        .buttonStyle(StageButtonStyle(prominent: true))
                         Link(destination: url) {
                             Label("Open on Ultimate Guitar", systemImage: "safari").frame(minHeight: 34)
                         }
-                        .buttonStyle(StageButtonStyle(prominent: true))
+                        .buttonStyle(StageButtonStyle())
                     }
                     .padding(.top, 8)
                 }

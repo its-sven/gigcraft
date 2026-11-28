@@ -235,6 +235,7 @@ struct LibrarySettingsView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var picking = false
     @State private var backupMessage: String?
+    @AppStorage("gc.ug.charts") private var ugCharts = true
 
     var body: some View {
         NavigationStack {
@@ -248,6 +249,13 @@ struct LibrarySettingsView: View {
                     Button("Use the app's own folder") { model.useAppFolder(); dismiss() }
                 } footer: {
                     Text("To use the same songs on iPhone, iPad and computer, pick the same folder in iCloud Drive, Nextcloud or another Files provider on each device. An empty folder becomes a new library. Changes from other devices appear within a few seconds; if both change the same song, the second save asks first.")
+                }
+                Section {
+                    Toggle("Also load chords and lyrics", isOn: $ugCharts)
+                } header: {
+                    Text("Ultimate Guitar")
+                } footer: {
+                    Text("Imported tab links bring their chart from the tab page, for your own use. Off: only title, artist, key, capo and the link.")
                 }
                 Section {
                     NavigationLink {

@@ -78,12 +78,24 @@ pub(crate) fn run(
                 .ok_or_else(|| CommandError::NotFound(format!("no song with id {sid}")))?
                 .clone();
             let updated = with_details(song.clone(), &details);
-            let changed = updated != song;
+            // The chart too, when asked and the song has none yet (a chart
+            // the user has is never replaced).
+            let current = e.lib.chart(sid).unwrap_or_default();
+            let has_chart = !gigcraft_chordpro::parse(current, 0).chart.blocks.is_empty();
+            let chart = if p.opt_bool("chart")?.unwrap_or(false) && !has_chart {
+                fmt::ultimate_guitar::parse_tab_chart(html)
+                    .filter(|body| !body.trim().is_empty())
+                    .map(|body| fmt::export_chordpro(&updated, &body))
+            } else {
+                None
+            };
+            let changed = updated != song || chart.is_some();
             if changed {
-                e.put_song(tx, updated.clone(), None)?;
+                e.put_song(tx, updated.clone(), chart.as_deref())?;
             }
             Ok(json!({
                 "changed": changed,
+                "chart": chart.is_some(),
                 "title": updated.title,
                 "artist": updated.artist,
             }))

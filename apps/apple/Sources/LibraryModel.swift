@@ -353,22 +353,42 @@ final class LibraryModel {
     }
 
     /// Load the new songs' tab pages one after the other and fill in title,
-    /// artist, key, capo and tuning (never the tab itself).
+    /// artist, key, capo and tuning, and – when switched on – the chart.
     private func fetchDetails(_ r: [String: Any]) {
         let items: [(String, URL)] = (r["fetch"] as? [[String: Any]] ?? []).compactMap { f in
             guard let song = f["song"] as? String,
                   let url = (f["url"] as? String).flatMap(URL.init(string:)) else { return nil }
             return (song, url)
         }
-        guard !items.isEmpty, let core else { return }
+        loadDetails(items, chart: Self.ugCharts)
+    }
+
+    /// Ultimate Guitar imports also bring the chart (Library > Ultimate Guitar; on by default).
+    static var ugCharts: Bool { UserDefaults.standard.object(forKey: "gc.ug.charts") as? Bool ?? true }
+
+    /// A song's chart (and details) from its Ultimate Guitar page, now.
+    @MainActor
+    func loadUltimateGuitarChart(song: String, url: String) {
+        guard let u = URL(string: url) else { return }
+        notice = String(localized: "Loading the chart from Ultimate Guitar…")
+        loadDetails([(song, u)], chart: true) { [weak self] ok in
+            self?.notice = ok ? nil : String(localized: "No chart found on that page.")
+        }
+    }
+
+    private func loadDetails(_ items: [(String, URL)], chart: Bool, done: ((Bool) -> Void)? = nil) {
+        guard !items.isEmpty, let core else { done?(false); return }
         Task { @MainActor in
+            var any = false
             for (song, url) in items {
                 guard case .success(let html) = await Self.loadPage(url),
-                      let data = try? JSONSerialization.data(withJSONObject: ["id": song, "html": html]),
+                      let data = try? JSONSerialization.data(withJSONObject: ["id": song, "html": html, "chart": chart]),
                       let out = try? core.run(command: "import.ultimate_guitar_details", paramsJson: String(decoding: data, as: UTF8.self)),
                       out.contains("\"changed\":true") else { continue }
+                any = any || out.contains("\"chart\":true")
                 refreshSongs(); refreshSetlists(); bump()
             }
+            done?(any)
         }
     }
 

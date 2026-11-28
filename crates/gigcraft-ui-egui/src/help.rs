@@ -348,7 +348,7 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                         "Import file… reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports (TSV), CSV and Cuebook libraries."
                     ),
                     tr!(
-                        "Paste… takes a song, Ultimate Guitar tab links or a playlist link. For each tab GigCraft makes a song with title, artist, key and capo and keeps the link – never the chart. A small UG in the song list marks songs with their link."
+                        "Paste… takes a song, Ultimate Guitar tab links or a playlist link. For each tab GigCraft makes a song with title, artist, key, capo, the link and – with “also load chords and lyrics” on – the chart, for your own use. A small UG in the song list marks songs with their link."
                     ),
                     tr!(
                         "Web links saved as files (.webloc, .url) and pages saved from the browser work with Import file… too, or drop them on the window."
@@ -361,7 +361,7 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
             para(
                 ui,
                 tr!(
-                    "Ultimate Guitar playlists: share the playlist (in the UG app: My Tabs > Playlists > Share > Copy Link), paste the link with Paste… – GigCraft loads the page once and makes a setlist in that order, with title, artist and link per song. The charts stay on Ultimate Guitar: open the link, or paste a chart's text to keep it in GigCraft."
+                    "Ultimate Guitar playlists: share the playlist (in the UG app: My Tabs > Playlists > Share > Copy Link), paste the link with Paste… – GigCraft makes a setlist in that order, with title, artist, key, capo, link and chart per song. A song without a chart has Load chart from Ultimate Guitar."
                 ),
             );
             heading(ui, tr!("Using several devices"));

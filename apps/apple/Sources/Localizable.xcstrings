@@ -1,129 +1,139 @@
 {
-  "sourceLanguage": "en",
-  "strings": {
-    "— %@ %lld min —": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "— %@ %lld min —"
+  "sourceLanguage" : "en",
+  "strings" : {
+    "— %@ %lld min —" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "— %@ %lld min —"
           }
         }
       }
     },
-    "(optional)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "(optional)"
+    "… > Play another song… plays a song that is not in the setlist (a request), now or next; the setlist goes on afterwards." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "… > Anderen Song spielen… spielt einen Song, der nicht in der Setlist steht (Wunsch), jetzt oder als Nächstes; danach geht die Setlist weiter."
           }
         }
       }
     },
-    "[C]Lyrics with [G]chords": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "[C]Text mit [G]Akkorden"
+    "(optional)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(optional)"
           }
         }
       }
     },
-    "%@ ready": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ bereit"
+    "[C]Lyrics with [G]chords" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "[C]Text mit [G]Akkorden"
           }
         }
       }
     },
-    "%@ total": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ gesamt"
+    "%@ ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ bereit"
           }
         }
       }
     },
-    "%@: “%@” is not a time like 1:23": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@: „%@“ ist keine Zeit wie 1:23"
+    "%@ total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ gesamt"
           }
         }
       }
     },
-    "%lld already in the library.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld schon in der Bibliothek."
+    "%@: “%@” is not a time like 1:23" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: „%@“ ist keine Zeit wie 1:23"
           }
         }
       }
     },
-    "%lld min": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld min"
+    "%lld already in the library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld schon in der Bibliothek."
           }
         }
       }
     },
-    "%lld of %lld band members ready": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld von %lld in der Band bereit"
+    "%lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
           }
         }
       }
     },
-    "%lld semitones": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Halbton"
+    "%lld of %lld band members ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld von %lld in der Band bereit"
+          }
+        }
+      }
+    },
+    "%lld semitones" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Halbton"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Halbtöne"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Halbtöne"
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld semitone"
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semitone"
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld semitones"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld semitones"
                 }
               }
             }
@@ -131,79 +141,39 @@
         }
       }
     },
-    "%lld songs added with their Ultimate Guitar links.": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Song mit Ultimate-Guitar-Link hinzugefügt."
+    "%lld songs added with their Ultimate Guitar links." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Song mit Ultimate-Guitar-Link hinzugefügt."
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Songs mit Ultimate-Guitar-Links hinzugefügt."
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld song added with its Ultimate Guitar link."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld songs added with their Ultimate Guitar links."
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld warnings – see the songs' notes.": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Warnung – siehe Notizen der Songs."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld Warnungen – siehe Notizen der Songs."
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Songs mit Ultimate-Guitar-Links hinzugefügt."
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld warning – see the songs' notes."
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld song added with its Ultimate Guitar link."
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld warnings – see the songs' notes."
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld songs added with their Ultimate Guitar links."
                 }
               }
             }
@@ -211,812 +181,39 @@
         }
       }
     },
-    "+ %lld other MIDI messages, kept as they are": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+ %lld weitere MIDI-Nachricht, bleibt unverändert"
+    "%lld warnings – see the songs' notes." : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Warnung – siehe Notizen der Songs."
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+ %lld weitere MIDI-Nachrichten, bleiben unverändert"
-                }
-              }
-            }
-          }
-        },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+ %lld other MIDI message, kept as it is"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "+ %lld other MIDI messages, kept as they are"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "− and + in the toolbar transpose the chart for viewing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "− und + in der Werkzeugleiste transponieren den Chart zum Ansehen."
-          }
-        }
-      }
-    },
-    "192.168.1.20:8787": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "192.168.1.20:8787"
-          }
-        }
-      }
-    },
-    "A web page for this song: a tab, a video, the original recording. Swipe to remove.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine Webseite zum Song: ein Tab, ein Video, die Originalaufnahme. Zum Entfernen wischen."
-          }
-        }
-      }
-    },
-    "Add": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hinzufügen"
-          }
-        }
-      }
-    },
-    "Add break": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause hinzufügen"
-          }
-        }
-      }
-    },
-    "Add link": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link hinzufügen"
-          }
-        }
-      }
-    },
-    "Add note": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz hinzufügen"
-          }
-        }
-      }
-    },
-    "Add note…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz hinzufügen…"
-          }
-        }
-      }
-    },
-    "Add part": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teil hinzufügen"
-          }
-        }
-      }
-    },
-    "Add program change": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Program Change hinzufügen"
-          }
-        }
-      }
-    },
-    "Add set": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Set hinzufügen"
-          }
-        }
-      }
-    },
-    "Add songs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs hinzufügen"
-          }
-        }
-      }
-    },
-    "Add songs with + or import them (Import menu at the bottom).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs fügst du mit + hinzu oder importierst sie (Menü Import unten)."
-          }
-        }
-      }
-    },
-    "Add songs…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs hinzufügen…"
-          }
-        }
-      }
-    },
-    "Add track": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spur hinzufügen"
-          }
-        }
-      }
-    },
-    "added": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hinzugefügt"
-          }
-        }
-      }
-    },
-    "added ×%lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "hinzugefügt ×%lld"
-          }
-        }
-      }
-    },
-    "All my devices": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Alle meine Geräte"
-          }
-        }
-      }
-    },
-    "Always, song tempo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Immer, Song-Tempo"
-          }
-        }
-      }
-    },
-    "Artist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Interpret"
-          }
-        }
-      }
-    },
-    "As long as the song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So lang wie der Song"
-          }
-        }
-      }
-    },
-    "Attach": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anhängen"
-          }
-        }
-      }
-    },
-    "Attach a PDF to show it instead of a chart; long-press an attachment to remove it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Häng ein PDF an, um es statt eines Charts zu zeigen; lange drücken entfernt einen Anhang."
-          }
-        }
-      }
-    },
-    "Attach an audio file to the song first (Attach in the song view).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Häng dem Song zuerst eine Audiodatei an (Anhängen in der Songansicht)."
-          }
-        }
-      }
-    },
-    "Audio interface: %lld outputs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio-Interface: %lld Ausgänge"
-          }
-        }
-      }
-    },
-    "Audio output: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audioausgabe: %@"
-          }
-        }
-      }
-    },
-    "Auto-scroll": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-Scroll"
-          }
-        }
-      }
-    },
-    "Back up now": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt sichern"
-          }
-        }
-      }
-    },
-    "Backing": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backing"
-          }
-        }
-      }
-    },
-    "Backing track: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backing-Track: %@"
-          }
-        }
-      }
-    },
-    "Backing tracks and click": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backing-Tracks und Click"
-          }
-        }
-      }
-    },
-    "Backup failed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backup fehlgeschlagen."
-          }
-        }
-      }
-    },
-    "Backup saved in Files → GigCraft → Backups.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backup gespeichert in Dateien → GigCraft → Backups."
-          }
-        }
-      }
-    },
-    "Backups": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backups"
-          }
-        }
-      }
-    },
-    "Band": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band"
-          }
-        }
-      }
-    },
-    "Band leader": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bandleader"
-          }
-        }
-      }
-    },
-    "Band mark": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band-Marker"
-          }
-        }
-      }
-    },
-    "Band mark: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band-Marker: %@"
-          }
-        }
-      }
-    },
-    "Band members follow your setlist on their phones, tablets or computers – on the same Wi-Fi, no app needed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Band folgt deiner Setliste auf Handy, Tablet oder Computer – im selben WLAN, ohne App."
-          }
-        }
-      }
-    },
-    "Band members open this address on the same Wi-Fi:": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Band öffnet diese Adresse im selben WLAN:"
-          }
-        }
-      }
-    },
-    "Band note: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band-Notiz: %@"
-          }
-        }
-      }
-    },
-    "Band notes are kept with the song and shown to everyone in a live session.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band-Notizen werden beim Song gespeichert und in einer Live-Sitzung allen gezeigt."
-          }
-        }
-      }
-    },
-    "Bass, Drums, Vocals…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bass, Schlagzeug, Gesang…"
-          }
-        }
-      }
-    },
-    "Bluetooth page turners and keyboards work right away: arrow keys, space and page up/down.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bluetooth-Seitenwender und Tastaturen funktionieren sofort: Pfeiltasten, Leertaste und Bild auf/ab."
-          }
-        }
-      }
-    },
-    "BPM": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "BPM"
-          }
-        }
-      }
-    },
-    "Break": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause"
-          }
-        }
-      }
-    },
-    "Break ends in %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause endet in %@"
-          }
-        }
-      }
-    },
-    "Cancel": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abbrechen"
-          }
-        }
-      }
-    },
-    "Capo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapo"
-          }
-        }
-      }
-    },
-    "Capo is not a number": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kapo ist keine Zahl"
-          }
-        }
-      }
-    },
-    "Ch %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kanal %lld"
-          }
-        }
-      }
-    },
-    "Change the scroll speed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scroll-Tempo ändern"
-          }
-        }
-      }
-    },
-    "Chart (ChordPro)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chart (ChordPro)"
-          }
-        }
-      }
-    },
-    "Chart with chords (band)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Chart mit Akkorden (Band)"
-          }
-        }
-      }
-    },
-    "Charts are written in ChordPro: chords in square brackets right before the syllable, e.g. [G]Lanterns on the [C]water.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Charts schreibst du in ChordPro: Akkorde in eckigen Klammern direkt vor der Silbe, z. B. [G]Lanterns on the [C]water."
-          }
-        }
-      }
-    },
-    "Choose a folder…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ordner wählen…"
-          }
-        }
-      }
-    },
-    "Chords: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Akkorde: %@"
-          }
-        }
-      }
-    },
-    "Chorus again": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Refrain nochmal"
-          }
-        }
-      }
-    },
-    "Clear mark": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Marker löschen"
-          }
-        }
-      }
-    },
-    "Click": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click"
-          }
-        }
-      }
-    },
-    "Click output": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click-Ausgang"
-          }
-        }
-      }
-    },
-    "Click track": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click-Spur"
-          }
-        }
-      }
-    },
-    "Click volume": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Click-Lautstärke"
-          }
-        }
-      }
-    },
-    "comma separated": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "durch Komma getrennt"
-          }
-        }
-      }
-    },
-    "Connect an external display (AirPlay or HDMI): it shows the current song large – the chart or lyrics only (Screen 2 in perform mode). With section start times, the chart follows the backing track.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schließe einen externen Bildschirm an (AirPlay oder HDMI): Er zeigt den aktuellen Song groß – den Chart oder nur die Lyrics (Bildschirm 2 im Auftritt). Mit Startzeiten der Abschnitte folgt der Chart dem Backing-Track."
-          }
-        }
-      }
-    },
-    "connected": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "verbunden"
-          }
-        }
-      }
-    },
-    "connecting": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "verbinde"
-          }
-        }
-      }
-    },
-    "connecting…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "verbinde…"
-          }
-        }
-      }
-    },
-    "Copy link": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link kopieren"
-          }
-        }
-      }
-    },
-    "Could not load the playlist (HTTP %lld).": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playlist konnte nicht geladen werden (HTTP %lld)."
-          }
-        }
-      }
-    },
-    "Could not load the playlist: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playlist konnte nicht geladen werden: %@"
-          }
-        }
-      }
-    },
-    "Could not save": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speichern fehlgeschlagen"
-          }
-        }
-      }
-    },
-    "count-in": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorzähler"
-          }
-        }
-      }
-    },
-    "Count-in: %lld bars": {
-      "localizations": {
-        "de": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Vorzähler: %lld Takt"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Vorzähler: %lld Takte"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld Warnungen – siehe Notizen der Songs."
                 }
               }
             }
           }
         },
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Count-in: %lld bar"
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warning – see the songs' notes."
                 }
               },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "Count-in: %lld bars"
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld warnings – see the songs' notes."
                 }
               }
             }
@@ -1024,2648 +221,3552 @@
         }
       }
     },
-    "Cue": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cue"
+    "+ %lld other MIDI messages, kept as they are" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld weitere MIDI-Nachricht, bleibt unverändert"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld weitere MIDI-Nachrichten, bleiben unverändert"
+                }
+              }
+            }
           }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld other MIDI message, kept as it is"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "+ %lld other MIDI messages, kept as they are"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "− and + in the toolbar transpose the chart for viewing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "− und + in der Werkzeugleiste transponieren den Chart zum Ansehen."
+          }
+        }
+      }
+    },
+    "192.168.1.20:8787" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "192.168.1.20:8787"
+          }
+        }
+      }
+    },
+    "A song counts after 30 seconds on stage in perform mode." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Song zählt nach 30 Sekunden auf der Bühne (Auftrittsmodus)."
+          }
+        }
+      }
+    },
+    "A song counts as played after 30 seconds on stage: Library > History shows what was played when, the song view how often." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ein Song zählt als gespielt, wenn er 30 Sekunden auf der Bühne war: Bibliothek > Verlauf zeigt, was wann gespielt wurde, die Songansicht, wie oft."
+          }
+        }
+      }
+    },
+    "A web page for this song: a tab, a video, the original recording. Swipe to remove." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine Webseite zum Song: ein Tab, ein Video, die Originalaufnahme. Zum Entfernen wischen."
+          }
+        }
+      }
+    },
+    "Add" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hinzufügen"
+          }
+        }
+      }
+    },
+    "Add break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause hinzufügen"
+          }
+        }
+      }
+    },
+    "Add link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link hinzufügen"
+          }
+        }
+      }
+    },
+    "Add note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz hinzufügen"
+          }
+        }
+      }
+    },
+    "Add note…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz hinzufügen…"
+          }
+        }
+      }
+    },
+    "Add part" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil hinzufügen"
+          }
+        }
+      }
+    },
+    "Add program change" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Program Change hinzufügen"
+          }
+        }
+      }
+    },
+    "Add set" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Set hinzufügen"
+          }
+        }
+      }
+    },
+    "Add songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs hinzufügen"
+          }
+        }
+      }
+    },
+    "Add songs with + or import them (Import menu at the bottom)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs fügst du mit + hinzu oder importierst sie (Menü Import unten)."
+          }
+        }
+      }
+    },
+    "Add songs…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs hinzufügen…"
+          }
+        }
+      }
+    },
+    "Add track" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spur hinzufügen"
+          }
+        }
+      }
+    },
+    "added" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hinzugefügt"
+          }
+        }
+      }
+    },
+    "added ×%lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "hinzugefügt ×%lld"
+          }
+        }
+      }
+    },
+    "All my devices" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Alle meine Geräte"
+          }
+        }
+      }
+    },
+    "Also load chords and lyrics" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkorde und Text mitladen"
+          }
+        }
+      }
+    },
+    "Always, song tempo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Immer, Song-Tempo"
+          }
+        }
+      }
+    },
+    "Artist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Interpret"
+          }
+        }
+      }
+    },
+    "As long as the song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So lang wie der Song"
+          }
+        }
+      }
+    },
+    "Attach" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhängen"
+          }
+        }
+      }
+    },
+    "Attach a PDF to show it instead of a chart; long-press an attachment to remove it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häng ein PDF an, um es statt eines Charts zu zeigen; lange drücken entfernt einen Anhang."
+          }
+        }
+      }
+    },
+    "Attach an audio file to the song first (Attach in the song view)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Häng dem Song zuerst eine Audiodatei an (Anhängen in der Songansicht)."
+          }
+        }
+      }
+    },
+    "Audio interface: %lld outputs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audio-Interface: %lld Ausgänge"
+          }
+        }
+      }
+    },
+    "Audio output: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Audioausgabe: %@"
+          }
+        }
+      }
+    },
+    "Auto-scroll" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Scroll"
+          }
+        }
+      }
+    },
+    "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long. Tap the scroll time (or … > Scroll speed…) to make it slower or faster. Touch the chart to pause; it goes on from where you leave it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auto-Scroll (die Pfeiltaste, Taste S oder ein Fußschalter) bewegt das Chart so schnell, wie der Song lang ist. Tippe auf den Durchlauf (oder … > Scroll-Tempo…), um es langsamer oder schneller zu machen. Antippen hält es an; es geht dort weiter, wo du loslässt."
+          }
+        }
+      }
+    },
+    "Back up now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt sichern"
+          }
+        }
+      }
+    },
+    "Backing" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing"
+          }
+        }
+      }
+    },
+    "Backing track: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing-Track: %@"
+          }
+        }
+      }
+    },
+    "Backing tracks and click" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing-Tracks und Click"
+          }
+        }
+      }
+    },
+    "Backup failed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup fehlgeschlagen."
+          }
+        }
+      }
+    },
+    "Backup saved in Files → GigCraft → Backups." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backup gespeichert in Dateien → GigCraft → Backups."
+          }
+        }
+      }
+    },
+    "Backups" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backups"
+          }
+        }
+      }
+    },
+    "Band" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band"
+          }
+        }
+      }
+    },
+    "Band leader" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bandleader"
+          }
+        }
+      }
+    },
+    "Band mark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band-Marker"
+          }
+        }
+      }
+    },
+    "Band mark: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band-Marker: %@"
+          }
+        }
+      }
+    },
+    "Band members follow your setlist on their phones, tablets or computers – on the same Wi-Fi, no app needed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Band folgt deiner Setliste auf Handy, Tablet oder Computer – im selben WLAN, ohne App."
+          }
+        }
+      }
+    },
+    "Band members open this address on the same Wi-Fi:" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Band öffnet diese Adresse im selben WLAN:"
+          }
+        }
+      }
+    },
+    "Band note: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band-Notiz: %@"
+          }
+        }
+      }
+    },
+    "Band notes are kept with the song and shown to everyone in a live session." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band-Notizen werden beim Song gespeichert und in einer Live-Sitzung allen gezeigt."
+          }
+        }
+      }
+    },
+    "Bass, Drums, Vocals…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bass, Schlagzeug, Gesang…"
+          }
+        }
+      }
+    },
+    "Bluetooth page turners and keyboards work right away: arrow keys, space and page up/down." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bluetooth-Seitenwender und Tastaturen funktionieren sofort: Pfeiltasten, Leertaste und Bild auf/ab."
+          }
+        }
+      }
+    },
+    "BPM" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "BPM"
+          }
+        }
+      }
+    },
+    "Break" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause"
+          }
+        }
+      }
+    },
+    "Break ends in %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pause endet in %@"
+          }
+        }
+      }
+    },
+    "Cancel" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abbrechen"
+          }
+        }
+      }
+    },
+    "Capo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapo"
+          }
+        }
+      }
+    },
+    "Capo is not a number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kapo ist keine Zahl"
+          }
+        }
+      }
+    },
+    "Ch %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kanal %lld"
+          }
+        }
+      }
+    },
+    "Change the scroll speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll-Tempo ändern"
+          }
+        }
+      }
+    },
+    "Chart (ChordPro)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart (ChordPro)"
+          }
+        }
+      }
+    },
+    "Chart with chords (band)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart mit Akkorden (Band)"
+          }
+        }
+      }
+    },
+    "Charts are written in ChordPro: chords in square brackets right before the syllable, e.g. [G]Lanterns on the [C]water." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charts schreibst du in ChordPro: Akkorde in eckigen Klammern direkt vor der Silbe, z. B. [G]Lanterns on the [C]water."
+          }
+        }
+      }
+    },
+    "Choose a folder…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ordner wählen…"
+          }
+        }
+      }
+    },
+    "Chords and lyrics from the tab page, for your own use" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkorde und Text von der Tab-Seite, für deinen eigenen Gebrauch"
+          }
+        }
+      }
+    },
+    "Chords: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkorde: %@"
+          }
+        }
+      }
+    },
+    "Chorus again" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Refrain nochmal"
+          }
+        }
+      }
+    },
+    "Clear mark" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Marker löschen"
+          }
+        }
+      }
+    },
+    "Click" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click"
+          }
+        }
+      }
+    },
+    "Click output" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click-Ausgang"
+          }
+        }
+      }
+    },
+    "Click track" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click-Spur"
+          }
+        }
+      }
+    },
+    "Click volume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Click-Lautstärke"
+          }
+        }
+      }
+    },
+    "comma separated" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "durch Komma getrennt"
+          }
+        }
+      }
+    },
+    "Connect an external display (AirPlay or HDMI): it shows the current song large – the chart or lyrics only (Screen 2 in perform mode). With section start times, the chart follows the backing track." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schließe einen externen Bildschirm an (AirPlay oder HDMI): Er zeigt den aktuellen Song groß – den Chart oder nur die Lyrics (Bildschirm 2 im Auftritt). Mit Startzeiten der Abschnitte folgt der Chart dem Backing-Track."
+          }
+        }
+      }
+    },
+    "connected" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbunden"
+          }
+        }
+      }
+    },
+    "connecting" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbinde"
+          }
+        }
+      }
+    },
+    "connecting…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "verbinde…"
+          }
+        }
+      }
+    },
+    "Copy link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link kopieren"
+          }
+        }
+      }
+    },
+    "Could not load the playlist (HTTP %lld)." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist konnte nicht geladen werden (HTTP %lld)."
+          }
+        }
+      }
+    },
+    "Could not load the playlist: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist konnte nicht geladen werden: %@"
+          }
+        }
+      }
+    },
+    "Could not save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern fehlgeschlagen"
+          }
+        }
+      }
+    },
+    "count-in" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorzähler"
+          }
+        }
+      }
+    },
+    "Count-in: %lld bars" : {
+      "localizations" : {
+        "de" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vorzähler: %lld Takt"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Vorzähler: %lld Takte"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Count-in: %lld bar"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "Count-in: %lld bars"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Cue" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cue"
+          }
+        }
+      }
+    },
+    "Cue to the band" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nachricht an die Band"
+          }
+        }
+      }
+    },
+    "Delete note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz löschen"
+          }
+        }
+      }
+    },
+    "Deleted songs and setlists go to the library's trash; Undo brings back every change." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelöschte Songs und Setlisten landen im Papierkorb der Bibliothek; Widerrufen nimmt jede Änderung zurück."
+          }
+        }
+      }
+    },
+    "Device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerät"
+          }
         }
       }
     },
-    "Cue to the band": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nachricht an die Band"
+    "Disconnected – reconnecting…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Getrennt – verbinde neu…"
           }
         }
       }
     },
-    "Delete note": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz löschen"
+    "Done" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Fertig"
           }
         }
       }
     },
-    "Deleted songs and setlists go to the library's trash; Undo brings back every change.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gelöschte Songs und Setlisten landen im Papierkorb der Bibliothek; Widerrufen nimmt jede Änderung zurück."
+    "Duration (m:ss)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dauer (m:ss)"
           }
         }
       }
     },
-    "Device": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerät"
+    "e.g. watch the break, capo off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "z. B. auf den Break achten, Kapo ab"
           }
         }
       }
     },
-    "Disconnected – reconnecting…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Getrennt – verbinde neu…"
+    "Each part sends its presets when it starts. Program numbers are MIDI values 0–127." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jeder Teil sendet beim Start seine Presets. Programmnummern sind MIDI-Werte 0–127."
           }
         }
       }
     },
-    "Done": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fertig"
+    "Edit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bearbeiten"
           }
         }
       }
     },
-    "Duration (m:ss)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dauer (m:ss)"
+    "Edit note" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz bearbeiten"
           }
         }
       }
     },
-    "e.g. watch the break, capo off": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "z. B. auf den Break achten, Kapo ab"
+    "Edit note…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz bearbeiten…"
           }
         }
       }
     },
-    "Each part sends its presets when it starts. Program numbers are MIDI values 0–127.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeder Teil sendet beim Start seine Presets. Programmnummern sind MIDI-Werte 0–127."
+    "Edit song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song bearbeiten"
           }
         }
       }
     },
-    "Edit": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bearbeiten"
+    "End live session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Sitzung beenden"
           }
         }
       }
     },
-    "Edit note": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz bearbeiten"
+    "Entry" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag"
           }
         }
       }
     },
-    "Edit note…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz bearbeiten…"
+    "Everyone's chart scrolls with the leader's; switch it off in the … menu to scroll yourself. Mark here (… menu) puts a line with your name at the top of your chart on every screen – handy in rehearsal; Clear mark removes it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jedes Chart scrollt mit dem des Leaders mit; im …-Menü abschaltbar, dann scrollst du selbst. „Hier markieren“ (…-Menü) setzt oben in deinem Chart eine Linie mit deinem Namen – auf allen Bildschirmen, praktisch in der Probe; „Marker löschen“ entfernt sie."
           }
         }
       }
     },
-    "Edit song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Song bearbeiten"
+    "Exit" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beenden"
           }
         }
       }
     },
-    "End live session": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live-Sitzung beenden"
+    "Extend solo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solo verlängern"
           }
         }
       }
     },
-    "Entry": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eintrag"
+    "Faster" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller"
           }
         }
       }
     },
-    "Everyone's chart scrolls with the leader's; switch it off in the … menu to scroll yourself. Mark here (… menu) puts a line with your name at the top of your chart on every screen – handy in rehearsal; Clear mark removes it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jedes Chart scrollt mit dem des Leaders mit; im …-Menü abschaltbar, dann scrollst du selbst. „Hier markieren“ (…-Menü) setzt oben in deinem Chart eine Linie mit deinem Namen – auf allen Bildschirmen, praktisch in der Probe; „Marker löschen“ entfernt sie."
+    "Follow (antenna icon) lists the leaders on your network – or enter the address. You see the leader's song with your own chart, and your own presets go to your devices." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Folgen (Antennen-Symbol) listet die Leader in deinem Netzwerk – oder du gibst die Adresse ein. Du siehst den Song des Leaders mit deinem eigenen Chart, und deine eigenen Presets gehen an deine Geräte."
           }
         }
       }
     },
-    "Exit": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beenden"
+    "Follow a band leader's setlist on the same Wi-Fi" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Setliste eines Bandleaders im selben WLAN folgen"
           }
         }
       }
     },
-    "Extend solo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Solo verlängern"
+    "Follow a leader" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einem Leader folgen"
           }
         }
       }
     },
-    "Faster": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schneller"
+    "Follow this leader" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesem Leader folgen"
           }
         }
       }
     },
-    "Follow (antenna icon) lists the leaders on your network – or enter the address. You see the leader's song with your own chart, and your own presets go to your devices.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Folgen (Antennen-Symbol) listet die Leader in deinem Netzwerk – oder du gibst die Adresse ein. Du siehst den Song des Leaders mit deinem eigenen Chart, und deine eigenen Presets gehen an deine Geräte."
+    "From here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab hier"
           }
         }
       }
     },
-    "Follow a band leader's setlist on the same Wi-Fi": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Setliste eines Bandleaders im selben WLAN folgen"
+    "Getting started" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Erste Schritte"
           }
         }
       }
     },
-    "Follow a leader": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einem Leader folgen"
+    "GigCraft cannot read this file. It reads ChordPro, OnSong, OpenSong, plain text, BandHelper and CSV files, Cuebook libraries, web links and saved Ultimate Guitar pages." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Datei kann GigCraft nicht lesen. Es liest ChordPro, OnSong, OpenSong, Text, BandHelper- und CSV-Dateien, Cuebook-Bibliotheken, Web-Links und gespeicherte Ultimate-Guitar-Seiten."
           }
         }
       }
     },
-    "Follow this leader": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diesem Leader folgen"
+    "GigCraft follows the iPhone or iPad language; you can change it for GigCraft alone in the Settings app." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft folgt der Sprache von iPhone oder iPad; in der Einstellungen-App kannst du sie nur für GigCraft ändern."
           }
         }
       }
     },
-    "From here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab hier"
+    "GigCraft imports Ultimate Guitar tab and playlist links. Other links can be added to a song in its editor." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft importiert Ultimate-Guitar-Tab- und Playlist-Links. Andere Links kannst du im Editor eines Songs hinzufügen."
           }
         }
       }
     },
-    "Getting started": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erste Schritte"
+    "GigCraft keeps your songs and setlists in an ordinary folder – your library. There is no account and nothing is uploaded." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft speichert deine Songs und Setlisten in einem ganz normalen Ordner – deiner Bibliothek. Es gibt kein Konto, und nichts wird hochgeladen."
           }
         }
       }
     },
-    "GigCraft cannot read this file. It reads ChordPro, OnSong, OpenSong, plain text, BandHelper and CSV files, Cuebook libraries, web links and saved Ultimate Guitar pages.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Datei kann GigCraft nicht lesen. Es liest ChordPro, OnSong, OpenSong, Text, BandHelper- und CSV-Dateien, Cuebook-Bibliotheken, Web-Links und gespeicherte Ultimate-Guitar-Seiten."
+    "GigCraft saves the library once a day as a ZIP file in Files → GigCraft → Backups and keeps the last 14. To restore, unzip a backup and choose its folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft sichert die Bibliothek einmal am Tag als ZIP-Datei in Dateien → GigCraft → Backups und behält die letzten 14. Zum Wiederherstellen ein Backup entpacken und seinen Ordner wählen."
           }
         }
       }
     },
-    "GigCraft follows the iPhone or iPad language; you can change it for GigCraft alone in the Settings app.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GigCraft folgt der Sprache von iPhone oder iPad; in der Einstellungen-App kannst du sie nur für GigCraft ändern."
+    "Guide / cues" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Guide / Ansagen"
           }
         }
       }
     },
-    "GigCraft imports Ultimate Guitar tab and playlist links. Other links can be added to a song in its editor.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GigCraft importiert Ultimate-Guitar-Tab- und Playlist-Links. Andere Links kannst du im Editor eines Songs hinzufügen."
+    "Has its Ultimate Guitar link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hat seinen Ultimate-Guitar-Link"
           }
         }
       }
     },
-    "GigCraft keeps your songs and setlists in an ordinary folder – your library. There is no account and nothing is uploaded.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GigCraft speichert deine Songs und Setlisten in einem ganz normalen Ordner – deiner Bibliothek. Es gibt kein Konto, und nichts wird hochgeladen."
+    "Help" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hilfe"
           }
         }
       }
     },
-    "GigCraft saves the library once a day as a ZIP file in Files → GigCraft → Backups and keeps the last 14. To restore, unzip a backup and choose its folder.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "GigCraft sichert die Bibliothek einmal am Tag als ZIP-Datei in Dateien → GigCraft → Backups und behält die letzten 14. Zum Wiederherstellen ein Backup entpacken und seinen Ordner wählen."
+    "hidden" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ausgeblendet"
           }
         }
       }
     },
-    "Guide / cues": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guide / Ansagen"
+    "History" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlauf"
           }
         }
       }
     },
-    "Has its Ultimate Guitar link": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hat seinen Ultimate-Guitar-Link"
+    "https://…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "https://…"
           }
         }
       }
     },
-    "Help": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hilfe"
+    "Import" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importieren"
           }
         }
       }
     },
-    "https://…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "https://…"
+    "Import file…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Datei importieren…"
           }
         }
       }
     },
-    "Import": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importieren"
+    "Import from clipboard" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus der Zwischenablage importieren"
           }
         }
       }
     },
-    "Import file…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Datei importieren…"
+    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV and Cuebook libraries; paste takes a song or Ultimate Guitar links." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV und Cuebook-Bibliotheken; Einfügen nimmt einen Song oder Ultimate-Guitar-Links."
           }
         }
       }
     },
-    "Import from clipboard": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus der Zwischenablage importieren"
+    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen."
           }
         }
       }
     },
-    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV and Cuebook libraries; paste takes a song or Ultimate Guitar links.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV und Cuebook-Bibliotheken; Einfügen nimmt einen Song oder Ultimate-Guitar-Links."
+    "Import, sync and safety" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Import, Abgleich und Sicherheit"
           }
         }
       }
     },
-    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen."
+    "Imported tab links bring their chart from the tab page, for your own use. Off: only title, artist, key, capo and the link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importierte Tab-Links bringen ihr Chart von der Tab-Seite mit, für deinen eigenen Gebrauch. Aus: nur Titel, Interpret, Tonart, Kapo und Link."
           }
         }
       }
     },
-    "Import, sync and safety": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Import, Abgleich und Sicherheit"
+    "Imported: %lld new, %lld updated songs, %lld setlists." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importiert: %lld neue, %lld geänderte Songs, %lld Setlisten."
           }
         }
       }
     },
-    "Imported: %lld new, %lld updated songs, %lld setlists.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Importiert: %lld neue, %lld geänderte Songs, %lld Setlisten."
+    "In perform mode, Play starts the tracks and the click together (key P or a footswitch). With section start times, the chart follows the backing track. Outputs 3/4 and up need an audio interface (e.g. the click to the in-ears only)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im Auftritt startet Abspielen die Spuren und den Click gemeinsam (Taste P oder Fußschalter). Mit Startzeiten der Abschnitte folgt der Chart dem Backing-Track. Ausgänge ab 3/4 brauchen ein Audio-Interface (z. B. den Click nur auf die In-Ears)."
           }
         }
       }
     },
-    "In perform mode, Play starts the tracks and the click together (key P or a footswitch). With section start times, the chart follows the backing track. Outputs 3/4 and up need an audio interface (e.g. the click to the in-ears only).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im Auftritt startet Abspielen die Spuren und den Click gemeinsam (Taste P oder Fußschalter). Mit Startzeiten der Abschnitte folgt der Chart dem Backing-Track. Ausgänge ab 3/4 brauchen ein Audio-Interface (z. B. den Click nur auf die In-Ears)."
+    "Instrument" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Instrument"
           }
         }
       }
     },
-    "Instrument": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Instrument"
+    "Item %lld of %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eintrag %lld von %lld"
           }
         }
       }
     },
-    "Item %lld of %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eintrag %lld von %lld"
+    "Join" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beitreten"
           }
         }
       }
     },
-    "Join": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beitreten"
+    "Key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonart"
           }
         }
       }
     },
-    "Key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tonart"
+    "Key %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonart %@"
           }
         }
       }
     },
-    "Key %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tonart %@"
+    "Key for this gig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonart für diesen Gig"
           }
         }
       }
     },
-    "Key for this gig": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tonart für diesen Gig"
+    "Label" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bezeichnung"
           }
         }
       }
     },
-    "Label": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bezeichnung"
+    "Language and accessibility" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprache und Barrierefreiheit"
           }
         }
       }
     },
-    "Language and accessibility": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sprache und Barrierefreiheit"
+    "Larger text sizes in the system settings also enlarge the charts." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Größere Textgrößen in den Systemeinstellungen vergrößern auch die Charts."
           }
         }
       }
     },
-    "Larger text sizes in the system settings also enlarge the charts.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Größere Textgrößen in den Systemeinstellungen vergrößern auch die Charts."
+    "Last chorus" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Refrain"
           }
         }
       }
     },
-    "Last chorus": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzter Refrain"
+    "Last on stage: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zuletzt auf der Bühne: %@"
           }
         }
       }
     },
-    "Last song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Letzter Song"
+    "Last song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Letzter Song"
           }
         }
       }
     },
-    "Lead the band": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Band anführen"
+    "Lead the band" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Band anführen"
           }
         }
       }
     },
-    "Lead the band or follow a band leader on the same Wi-Fi": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Band anführen oder einem Bandleader im selben WLAN folgen"
+    "Lead the band or follow a band leader on the same Wi-Fi" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Band anführen oder einem Bandleader im selben WLAN folgen"
           }
         }
       }
     },
-    "Leader: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leader: %@"
+    "Leader: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader: %@"
           }
         }
       }
     },
-    "Leader's address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse des Leaders"
+    "Leader's address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse des Leaders"
           }
         }
       }
     },
-    "Leaders on this network": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leader in diesem Netzwerk"
+    "Leaders on this network" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leader in diesem Netzwerk"
           }
         }
       }
     },
-    "Learn: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lernen: %@"
+    "Learn: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernen: %@"
           }
         }
       }
     },
-    "Learn: tap an action, then press the footswitch.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lernen: Tippe auf eine Aktion und drücke dann den Fußschalter."
+    "Learn: tap an action, then press the footswitch." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lernen: Tippe auf eine Aktion und drücke dann den Fußschalter."
           }
         }
       }
     },
-    "Learned: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gelernt: %@"
+    "Learned: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gelernt: %@"
           }
         }
       }
     },
-    "Leave": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlassen"
+    "Leave" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verlassen"
           }
         }
       }
     },
-    "Length": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Länge"
+    "Length" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Länge"
           }
         }
       }
     },
-    "Library": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bibliothek"
+    "Library" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek"
           }
         }
       }
     },
-    "Links": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Links"
+    "Links" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Links"
           }
         }
       }
     },
-    "Live": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live"
+    "Live" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live"
           }
         }
       }
     },
-    "Loading backing tracks…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lade Backing-Tracks…"
+    "Load chart from Ultimate Guitar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart von Ultimate Guitar laden"
           }
         }
       }
     },
-    "Loading the playlist…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playlist wird geladen …"
+    "Loading backing tracks…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lade Backing-Tracks…"
           }
         }
       }
     },
-    "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
+    "Loading the chart from Ultimate Guitar…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chart wird von Ultimate Guitar geladen …"
           }
         }
       }
     },
-    "Long-press a song to start performing from there. Share sends the list as text.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lange auf einen Song drücken startet den Auftritt ab dort. Teilen schickt die Liste als Text."
+    "Loading the playlist…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Playlist wird geladen …"
           }
         }
       }
     },
-    "Looking for leaders on this network…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Suche Leader in diesem Netzwerk…"
+    "Long-press a line of the chart to add a note: only this device, all my devices or the band. Band notes show to everyone in a live session; band members can add them there too." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
           }
         }
       }
     },
-    "lost": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung verloren"
+    "Long-press a song to start performing from there. Share sends the list as text." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lange auf einen Song drücken startet den Auftritt ab dort. Teilen schickt die Liste als Text."
           }
         }
       }
     },
-    "Lyrics only (singers, audience)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur Lyrics (Gesang, Publikum)"
+    "Looking for leaders on this network…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche Leader in diesem Netzwerk…"
           }
         }
       }
     },
-    "m:ss": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "m:ss"
+    "lost" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Verbindung verloren"
           }
         }
       }
     },
-    "Make a setlist under Setlists and tap Perform (play icon) for the stage view.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Leg unter Setlisten eine Setliste an und tippe auf Auftritt (Play-Symbol) für die Bühnenansicht."
+    "Lyrics only (singers, audience)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur Lyrics (Gesang, Publikum)"
           }
         }
       }
     },
-    "Mark here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hier markieren"
+    "m:ss" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "m:ss"
           }
         }
       }
     },
-    "Mark the place at the top of your chart for the whole band, e.g. where a rehearsal goes on": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Markiert die Stelle oben in deinem Chart für die ganze Band, z. B. wo es in der Probe weitergeht"
+    "Make a setlist under Setlists and tap Perform (play icon) for the stage view." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leg unter Setlisten eine Setliste an und tippe auf Auftritt (Play-Symbol) für die Bühnenansicht."
           }
         }
       }
     },
-    "MIDI clock": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI-Clock"
+    "Mark here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hier markieren"
           }
         }
       }
     },
-    "MIDI clock: always at the song's tempo (delays), or only while backing tracks play, with Start and Stop (drum machines, loopers).": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI-Clock: immer im Tempo des Songs (Delays) oder nur während Backing-Tracks laufen, mit Start und Stopp (Drumcomputer, Looper)."
+    "Mark the place at the top of your chart for the whole band, e.g. where a rehearsal goes on" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Markiert die Stelle oben in deinem Chart für die ganze Band, z. B. wo es in der Probe weitergeht"
           }
         }
       }
     },
-    "MIDI devices and pedals": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "MIDI-Geräte und Pedale"
+    "MIDI clock" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI-Clock"
           }
         }
       }
     },
-    "More": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mehr"
+    "MIDI clock: always at the song's tempo (delays), or only while backing tracks play, with Start and Stop (drum machines, loopers)." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI-Clock: immer im Tempo des Songs (Delays) oder nur während Backing-Tracks laufen, mit Start und Stopp (Drumcomputer, Looper)."
           }
         }
       }
     },
-    "Move to trash": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In den Papierkorb"
+    "MIDI devices and pedals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "MIDI-Geräte und Pedale"
           }
         }
       }
     },
-    "Mute": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stumm"
+    "More" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mehr"
           }
         }
       }
     },
-    "Name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name"
+    "Move to trash" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In den Papierkorb"
           }
         }
       }
     },
-    "New": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neu"
+    "Mute" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stumm"
           }
         }
       }
     },
-    "New setlist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Setliste"
+    "Name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name"
           }
         }
       }
     },
-    "New song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Song"
+    "New" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neu"
           }
         }
       }
     },
-    "Next": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weiter"
+    "New setlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neue Setliste"
           }
         }
       }
     },
-    "Next goes part by part, then to the next song; each part sends its presets.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Weiter geht Teil für Teil, dann zum nächsten Song; jeder Teil sendet seine Presets."
+    "New song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neuer Song"
           }
         }
       }
     },
-    "Next song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nächster Song"
+    "Next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter"
           }
         }
       }
     },
-    "No access to that folder.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Zugriff auf diesen Ordner."
+    "Next goes part by part, then to the next song; each part sends its presets." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Weiter geht Teil für Teil, dann zum nächsten Song; jeder Teil sendet seine Presets."
           }
         }
       }
     },
-    "No chart. Edit the song to add one, or attach a PDF.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Chart. Bearbeite den Song, um einen anzulegen, oder hänge ein PDF an."
+    "Next song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nächster Song"
           }
         }
       }
     },
-    "no device with this name in the rig settings": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kein Gerät mit diesem Namen in den Rig-Einstellungen"
+    "No access to that folder." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Zugriff auf diesen Ordner."
           }
         }
       }
     },
-    "no MIDI port; preset not sent": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kein MIDI-Port; Preset nicht gesendet"
+    "No chart found on that page." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf dieser Seite wurde kein Chart gefunden."
           }
         }
       }
     },
-    "No network found. Connect to a Wi-Fi or a router.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kein Netzwerk gefunden. Verbinde dich mit einem WLAN oder Router."
+    "No chart. Edit the song to add one, or attach a PDF." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Chart. Bearbeite den Song, um einen anzulegen, oder hänge ein PDF an."
           }
         }
       }
     },
-    "no port": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kein Port"
+    "no device with this name in the rig settings" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Gerät mit diesem Namen in den Rig-Einstellungen"
           }
         }
       }
     },
-    "No songs found in that playlist.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In dieser Playlist wurden keine Songs gefunden."
+    "no MIDI port; preset not sent" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein MIDI-Port; Preset nicht gesendet"
           }
         }
       }
     },
-    "not a Play Acoustic": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "kein Play Acoustic"
+    "No network found. Connect to a Wi-Fi or a router." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kein Netzwerk gefunden. Verbinde dich mit einem WLAN oder Router."
           }
         }
       }
     },
-    "not connected": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "nicht verbunden"
+    "no port" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Port"
           }
         }
       }
     },
-    "not ready": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "nicht bereit"
+    "No songs found in that playlist." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "In dieser Playlist wurden keine Songs gefunden."
           }
         }
       }
     },
-    "Note for this gig": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz für diesen Gig"
+    "not a Play Acoustic" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "kein Play Acoustic"
           }
         }
       }
     },
-    "Note: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notiz: %@"
+    "not connected" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht verbunden"
           }
         }
       }
     },
-    "Notes": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notizen"
+    "not ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "nicht bereit"
           }
         }
       }
     },
-    "Off": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aus"
+    "Note for this gig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz für diesen Gig"
           }
         }
       }
     },
-    "OK": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "OK"
+    "Note: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notiz: %@"
           }
         }
       }
     },
-    "On a shared venue Wi-Fi, better use the band's own router or a phone hotspot – no internet needed.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Im geteilten WLAN einer Location nutzt ihr besser einen eigenen Router oder einen Handy-Hotspot – Internet braucht es nicht."
+    "Notes" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen"
           }
         }
       }
     },
-    "On first start you get a demo library to look around. Library (folder icon) lets you pick your own folder, also one in iCloud Drive or Nextcloud.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Beim ersten Start gibt es eine Demo-Bibliothek zum Umsehen. Unter Bibliothek (Ordner-Symbol) wählst du deinen eigenen Ordner, auch einen in iCloud Drive oder Nextcloud."
+    "Notes (%lld)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen (%lld)"
           }
         }
       }
     },
-    "On stage": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf der Bühne"
+    "Nothing played yet" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noch nichts gespielt"
           }
         }
       }
     },
-    "on stage %@": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "auf der Bühne %@"
+    "Off" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aus"
           }
         }
       }
     },
-    "On the leader's computer: Live… → Start live session shows the address. You see the leader's song with your own chart, and your own presets are sent to your devices. Without GigCraft, band members can open the address in Safari instead.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Am Computer des Leaders zeigt Live… → Live-Sitzung starten die Adresse. Du siehst den Song des Leaders mit deinem eigenen Chart, und deine eigenen Presets gehen an deine Geräte. Ohne GigCraft öffnet die Band die Adresse einfach in Safari."
+    "OK" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
     },
-    "only preset changes are supported for this device": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "für dieses Gerät werden nur Presetwechsel unterstützt"
+    "On a shared venue Wi-Fi, better use the band's own router or a phone hotspot – no internet needed." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Im geteilten WLAN einer Location nutzt ihr besser einen eigenen Router oder einen Handy-Hotspot – Internet braucht es nicht."
           }
         }
       }
     },
-    "Only this device": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nur dieses Gerät"
+    "On first start you get a demo library to look around. Library (folder icon) lets you pick your own folder, also one in iCloud Drive or Nextcloud." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Beim ersten Start gibt es eine Demo-Bibliothek zum Umsehen. Unter Bibliothek (Ordner-Symbol) wählst du deinen eigenen Ordner, auch einen in iCloud Drive oder Nextcloud."
           }
         }
       }
     },
-    "Open on Ultimate Guitar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf Ultimate Guitar öffnen"
+    "On stage" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf der Bühne"
           }
         }
       }
     },
-    "optional": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "optional"
+    "on stage %@" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "auf der Bühne %@"
           }
         }
       }
     },
-    "Optional": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional"
+    "On the leader's computer: Live… → Start live session shows the address. You see the leader's song with your own chart, and your own presets are sent to your devices. Without GigCraft, band members can open the address in Safari instead." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Am Computer des Leaders zeigt Live… → Live-Sitzung starten die Adresse. Du siehst den Song des Leaders mit deinem eigenen Chart, und deine eigenen Presets gehen an deine Geräte. Ohne GigCraft öffnet die Band die Adresse einfach in Safari."
           }
         }
       }
     },
-    "Or enter the address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Oder Adresse eingeben"
+    "only preset changes are supported for this device" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "für dieses Gerät werden nur Presetwechsel unterstützt"
           }
         }
       }
     },
-    "original key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Originaltonart"
+    "Only this device" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nur dieses Gerät"
           }
         }
       }
     },
-    "Original key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Originaltonart"
+    "Open on Ultimate Guitar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auf Ultimate Guitar öffnen"
           }
         }
       }
     },
-    "Other…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere…"
+    "optional" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "optional"
           }
         }
       }
     },
-    "Output": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgang"
+    "Optional" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Optional"
           }
         }
       }
     },
-    "Panic": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Panik"
+    "Or enter the address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oder Adresse eingeben"
           }
         }
       }
     },
-    "Panic: all notes off, stop": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Panik: alle Noten aus, Stopp"
+    "original key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaltonart"
           }
         }
       }
     },
-    "Part %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teil %lld"
+    "Original key" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Originaltonart"
           }
         }
       }
     },
-    "Part name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Name des Teils"
+    "Other…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Andere…"
           }
         }
       }
     },
-    "Parts (intro, verse, solo…) can send presets to your MIDI devices when they start.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teile (Intro, Strophe, Solo…) können beim Start Presets an deine MIDI-Geräte senden."
+    "Output" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ausgang"
           }
         }
       }
     },
-    "Parts and presets": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teile und Presets"
+    "Panic" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panik"
           }
         }
       }
     },
-    "Paste a song or links": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Song oder Links einfügen"
+    "Panic: all notes off, stop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Panik: alle Noten aus, Stopp"
           }
         }
       }
     },
-    "Paste song or links…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Song oder Links einfügen…"
+    "Part %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teil %lld"
           }
         }
       }
     },
-    "Perform": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auftritt"
+    "Part name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Name des Teils"
           }
         }
       }
     },
-    "Perform from here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ab hier auftreten"
+    "Parts (intro, verse, solo…) can send presets to your MIDI devices when they start." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile (Intro, Strophe, Solo…) können beim Start Presets an deine MIDI-Geräte senden."
           }
         }
       }
     },
-    "Pick a setlist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setliste wählen"
+    "Parts and presets" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teile und Presets"
           }
         }
       }
     },
-    "Pick a song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Song wählen"
+    "Paste a song or links" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song oder Links einfügen"
           }
         }
       }
     },
-    "Play": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abspielen"
+    "Paste song or links…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song oder Links einfügen…"
           }
         }
       }
     },
-    "Playing together": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zusammen spielen"
+    "Perform" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Auftritt"
           }
         }
       }
     },
-    "preset %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Preset %@"
+    "Perform from here" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ab hier auftreten"
           }
         }
       }
     },
-    "Presets: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Presets: %@"
+    "Pick a setlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setliste wählen"
           }
         }
       }
     },
-    "Press the switch…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schalter drücken…"
+    "Pick a song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song wählen"
           }
         }
       }
     },
-    "Preview": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorschau"
+    "Play" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abspielen"
           }
         }
       }
     },
-    "Previous": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zurück"
+    "Play a song that is not in the setlist (a request)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Einen Song spielen, der nicht in der Setlist steht (Wunsch)"
           }
         }
       }
     },
-    "Previous song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Vorheriger Song"
+    "Play another song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Song spielen"
           }
         }
       }
     },
-    "Program %lld": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Programm %lld"
+    "Play another song…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anderen Song spielen…"
           }
         }
       }
     },
-    "QR code of the address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "QR-Code der Adresse"
+    "Play it next" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes spielen"
           }
         }
       }
     },
-    "ready": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bereit"
+    "Play it now" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jetzt spielen"
           }
         }
       }
     },
-    "Ready": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereit"
+    "Played" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gespielt"
           }
         }
       }
     },
-    "Ready tells the leader you are ready for this song; Cue sends a short message to every screen.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereit meldet dem Leader, dass du für diesen Song bereit bist; Cue schickt eine kurze Nachricht auf alle Bildschirme."
+    "Playing together" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zusammen spielen"
           }
         }
       }
     },
-    "Remove attachment": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anhang entfernen"
+    "preset %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preset %@"
           }
         }
       }
     },
-    "Rename setlist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setliste umbenennen"
+    "Presets: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Presets: %@"
           }
         }
       }
     },
-    "Rename…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Umbenennen…"
+    "Press the switch…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schalter drücken…"
           }
         }
       }
     },
-    "Rig": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rig"
+    "Preview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorschau"
           }
         }
       }
     },
-    "Role": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Rolle"
+    "Previous" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zurück"
           }
         }
       }
     },
-    "Save": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Speichern"
+    "Previous song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Vorheriger Song"
           }
         }
       }
     },
-    "Screen 2": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bildschirm 2"
+    "Program %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Programm %lld"
           }
         }
       }
     },
-    "Scroll": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scrollen"
+    "QR code of the address" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-Code der Adresse"
           }
         }
       }
     },
-    "Scroll faster": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schneller scrollen"
+    "ready" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bereit"
           }
         }
       }
     },
-    "Scroll slower": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langsamer scrollen"
+    "Ready" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit"
           }
         }
       }
     },
-    "Scroll speed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scroll-Tempo"
+    "Ready tells the leader you are ready for this song; Cue sends a short message to every screen." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereit meldet dem Leader, dass du für diesen Song bereit bist; Cue schickt eine kurze Nachricht auf alle Bildschirme."
           }
         }
       }
     },
-    "Scroll speed…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scroll-Tempo…"
+    "Remove attachment" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anhang entfernen"
           }
         }
       }
     },
-    "Scroll time": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Durchlauf"
+    "Rename setlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setliste umbenennen"
           }
         }
       }
     },
-    "Scroll with the leader": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mit dem Leader scrollen"
+    "Rename…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umbenennen…"
           }
         }
       }
     },
-    "Search songs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs suchen"
+    "Request" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wunsch"
           }
         }
       }
     },
-    "Section": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bereich"
+    "Request – not in the setlist" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wunsch – nicht in der Setlist"
           }
         }
       }
     },
-    "Section start times": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Startzeiten der Abschnitte"
+    "Rig" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rig"
           }
         }
       }
     },
-    "Sections: {start_of_chorus} … {end_of_chorus}; repeat the chorus with {chorus}; a remark with {comment: Solo}.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abschnitte: {start_of_chorus} … {end_of_chorus}; den Refrain wiederholst du mit {chorus}, eine Anmerkung mit {comment: Solo}."
+    "Role" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rolle"
           }
         }
       }
     },
-    "Send": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Senden"
+    "Save" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Speichern"
           }
         }
       }
     },
-    "Session ended: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Sitzung beendet: %@"
+    "Screen 2" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bildschirm 2"
           }
         }
       }
     },
-    "Setlist “%@”: %lld songs, %lld new in the library.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setliste „%@“: %lld Songs, %lld neu in der Bibliothek."
+    "Scroll" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrollen"
           }
         }
       }
     },
-    "Setlist not found": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setliste nicht gefunden"
+    "Scroll faster" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Schneller scrollen"
           }
         }
       }
     },
-    "Setlists": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Setlisten"
+    "Scroll slower" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsamer scrollen"
           }
         }
       }
     },
-    "Share": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Teilen"
+    "Scroll speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll-Tempo"
           }
         }
       }
     },
-    "Share link": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Link teilen"
+    "Scroll speed…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scroll-Tempo…"
           }
         }
       }
     },
-    "Show a short message on every band member's screen": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eine kurze Nachricht auf allen Bildschirmen der Band zeigen"
+    "Scroll time" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durchlauf"
           }
         }
       }
     },
-    "simulated": {
-      "comment": "Text from the GigCraft core (rig state or notice); looked up at run time.",
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "simuliert"
+    "Scroll with the leader" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mit dem Leader scrollen"
           }
         }
       }
     },
-    "Simulated Play Acoustic (no hardware)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Simuliertes Play Acoustic (ohne Hardware)"
+    "Search songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs suchen"
           }
         }
       }
     },
-    "Slower": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Langsamer"
+    "Section" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bereich"
           }
         }
       }
     },
-    "Song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Song"
+    "Section start times" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Startzeiten der Abschnitte"
           }
         }
       }
     },
-    "Songs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs"
+    "Sections: {start_of_chorus} … {end_of_chorus}; repeat the chorus with {chorus}; a remark with {comment: Solo}." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abschnitte: {start_of_chorus} … {end_of_chorus}; den Refrain wiederholst du mit {chorus}, eine Anmerkung mit {comment: Solo}."
           }
         }
       }
     },
-    "Songs and charts": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs und Charts"
+    "Send" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Senden"
           }
         }
       }
     },
-    "Songs with backing tracks or a click show Play at the top; P or a footswitch also starts and stops them. Set them up in the song editor under Backing tracks and click.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs mit Backing-Tracks oder Click zeigen oben Abspielen; auch P oder ein Fußschalter starten und stoppen sie. Eingerichtet werden sie im Song-Editor unter Backing-Tracks und Click."
+    "Session ended: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sitzung beendet: %@"
           }
         }
       }
     },
-    "Songs, Ultimate Guitar links and playlists, files": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Songs, Ultimate-Guitar-Links und -Playlists, Dateien"
+    "Setlist “%@”: %lld songs, %lld new in the library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setliste „%@“: %lld Songs, %lld neu in der Bibliothek."
           }
         }
       }
     },
-    "Speed": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo"
+    "Setlist not found" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setliste nicht gefunden"
           }
         }
       }
     },
-    "Start live session": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Live-Sitzung starten"
+    "Setlists" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Setlisten"
           }
         }
       }
     },
-    "Start or stop the backing tracks and click (key P)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Backing-Tracks und Click starten oder stoppen (Taste P)"
+    "Share" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen"
           }
         }
       }
     },
-    "Stem": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stem"
+    "Share link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Link teilen"
           }
         }
       }
     },
-    "Stop": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopp"
+    "Show a short message on every band member's screen" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eine kurze Nachricht auf allen Bildschirmen der Band zeigen"
           }
         }
       }
     },
-    "Stop after this bar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopp nach dem Takt"
+    "Show or hide the notes (also those at chart lines)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Notizen ein- oder ausblenden (auch die an Chart-Zeilen)"
           }
         }
       }
     },
-    "Stop scrolling": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Scrollen stoppen"
+    "shown" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "eingeblendet"
           }
         }
       }
     },
-    "Tags": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tags"
+    "simulated" : {
+      "comment" : "Text from the GigCraft core (rig state or notice); looked up at run time.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "simuliert"
           }
         }
       }
     },
-    "Tap a song while editing to set its key and a note for this gig, or mark it optional.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe beim Bearbeiten auf einen Song, um Tonart und Notiz für diesen Gig festzulegen oder ihn als optional zu markieren."
+    "Simulated Play Acoustic (no hardware)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Simuliertes Play Acoustic (ohne Hardware)"
           }
         }
       }
     },
-    "Tap Edit to add songs, breaks and sets, drag to reorder, swipe to remove.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf Bearbeiten, um Songs, Pausen und Sets hinzuzufügen; ziehen ordnet um, wischen entfernt."
+    "Slower" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Langsamer"
           }
         }
       }
     },
-    "Tap the right third of the screen for next, the left third for previous; or use the buttons at the bottom.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe ins rechte Drittel für weiter, ins linke für zurück – oder nutze die Knöpfe unten."
+    "Song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Song"
           }
         }
       }
     },
-    "Tap to close": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippen zum Schließen"
+    "Songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs"
           }
         }
       }
     },
-    "Tell the band you are ready for this song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Band melden, dass du für diesen Song bereit bist"
+    "Songs and charts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs und Charts"
           }
         }
       }
     },
-    "Tempo (BPM)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo (BPM)"
+    "Songs with backing tracks or a click show Play at the top; P or a footswitch also starts and stops them. Set them up in the song editor under Backing tracks and click." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs mit Backing-Tracks oder Click zeigen oben Abspielen; auch P oder ein Fußschalter starten und stoppen sie. Eingerichtet werden sie im Song-Editor unter Backing-Tracks und Click."
           }
         }
       }
     },
-    "Tempo is not a number": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo ist keine Zahl"
+    "Songs, Ultimate Guitar links and playlists, files" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Songs, Ultimate-Guitar-Links und -Playlists, Dateien"
           }
         }
       }
     },
-    "Tempo sync for delays and loopers": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tempo-Sync für Delays und Looper"
+    "Speed" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo"
           }
         }
       }
     },
-    "That is not a link.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist kein Link."
+    "Start live session" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Live-Sitzung starten"
           }
         }
       }
     },
-    "That is not an address. Example: 192.168.1.20:8787": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das ist keine Adresse. Beispiel: 192.168.1.20:8787"
+    "Start or stop the backing tracks and click (key P)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Backing-Tracks und Click starten oder stoppen (Taste P)"
           }
         }
       }
     },
-    "The band": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Band"
+    "Stem" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stem"
           }
         }
       }
     },
-    "The band leader starts Live → Start live session – on a computer, iPad or iPhone – and gets an address and a QR code.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Bandleader startet Live → Live-Sitzung starten – am Computer, iPad oder iPhone – und bekommt eine Adresse und einen QR-Code."
+    "Stop" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp"
           }
         }
       }
     },
-    "The chart is on Ultimate Guitar (button above). To have it here too, paste its text in the editor.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Chart liegt auf Ultimate Guitar (Knopf oben). Um es auch hier zu haben, füge seinen Text im Editor ein."
+    "Stop after this bar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stopp nach dem Takt"
           }
         }
       }
     },
-    "The chart is on Ultimate Guitar.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Chart liegt auf Ultimate Guitar."
+    "Stop scrolling" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scrollen stoppen"
           }
         }
       }
     },
-    "The chart scrolls by itself, as fast as the song is long (key S). Touch the chart to pause.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Chart scrollt von selbst, passend zur Songlänge (Taste S). Antippen hält es an."
+    "Tags" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tags"
           }
         }
       }
     },
-    "The chart scrolls by itself, as fast as the song is long. Touch the chart to pause.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Chart scrollt von selbst, passend zur Songlänge. Antippen hält es an."
+    "Tap a song to play it now, or the arrow to play it next. The setlist stays as it is." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf einen Song, um ihn jetzt zu spielen, oder auf den Pfeil, um ihn als Nächstes zu spielen. Die Setlist bleibt, wie sie ist."
           }
         }
       }
     },
-    "The chart stays on Ultimate Guitar; GigCraft keeps the link": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das Chart bleibt auf Ultimate Guitar; GigCraft behält den Link"
+    "Tap a song while editing to set its key and a note for this gig, or mark it optional." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe beim Bearbeiten auf einen Song, um Tonart und Notiz für diesen Gig festzulegen oder ihn als optional zu markieren."
           }
         }
       }
     },
-    "The click needs a tempo (BPM) above.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Click braucht oben ein Tempo (BPM)."
+    "Tap Edit to add songs, breaks and sets, drag to reorder, swipe to remove." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf Bearbeiten, um Songs, Pausen und Sets hinzuzufügen; ziehen ordnet um, wischen entfernt."
           }
         }
       }
     },
-    "The link “%@” must start with https:// or http://": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Link „%@“ muss mit https:// oder http:// beginnen"
+    "Tap the right third of the screen for next, the left third for previous; or use the buttons at the bottom." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe ins rechte Drittel für weiter, ins linke für zurück – oder nutze die Knöpfe unten."
           }
         }
       }
     },
-    "The screen stays on while you perform. Panic sends all notes off.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Während des Auftritts bleibt der Bildschirm an. Panik schickt „Alle Noten aus“."
+    "Tap to close" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippen zum Schließen"
           }
         }
       }
     },
-    "The TC-Helicon Play Acoustic is switched with its own buttons, so GigCraft never changes its settings. Turn off the simulated pedal to use the real one.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Das TC-Helicon Play Acoustic wird über seine eigenen Tasten geschaltet, GigCraft ändert also nie seine Einstellungen. Schalte das simulierte Pedal aus, um das echte zu nutzen."
+    "Tell the band you are ready for this song" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Band melden, dass du für diesen Song bereit bist"
           }
         }
       }
     },
-    "The time the chart takes to go by. Touch the chart to pause.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "So lange braucht das Chart zum Durchlaufen. Antippen hält es an."
+    "Tempo (BPM)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo (BPM)"
           }
         }
       }
     },
-    "This setlist is empty.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Setliste ist leer."
+    "Tempo is not a number" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo ist keine Zahl"
           }
         }
       }
     },
-    "This song has no length, so the speed is in percent. Enter its length in the editor to set the time.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Song hat keine Länge, darum steht das Tempo in Prozent. Trag im Editor die Länge ein, dann siehst du die Zeit."
+    "Tempo sync for delays and loopers" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tempo-Sync für Delays und Looper"
           }
         }
       }
     },
-    "This song is no longer in the library.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Song ist nicht mehr in der Bibliothek."
+    "That is not a link." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist kein Link."
           }
         }
       }
     },
-    "This song was changed on another device. The library has been reloaded; save again to replace that version with yours, or cancel to keep it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Song wurde auf einem anderen Gerät geändert. Die Bibliothek ist neu geladen; speichere erneut, um jene Fassung durch deine zu ersetzen, oder brich ab, um sie zu behalten."
+    "That is not an address. Example: 192.168.1.20:8787" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das ist keine Adresse. Beispiel: 192.168.1.20:8787"
           }
         }
       }
     },
-    "This web page has no Ultimate Guitar playlist or tab. Copy its link and paste it instead.": {
-      "extractionState": "manual",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Webseite enthält keine Ultimate-Guitar-Playlist und keinen Tab. Kopiere stattdessen ihren Link und füge ihn ein."
+    "The band" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Die Band"
           }
         }
       }
     },
-    "Time signature": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Taktart"
+    "The band leader starts Live → Start live session – on a computer, iPad or iPhone – and gets an address and a QR code." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Bandleader startet Live → Live-Sitzung starten – am Computer, iPad oder iPhone – und bekommt eine Adresse und einen QR-Code."
           }
         }
       }
     },
-    "Title": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Titel"
+    "The chart is on Ultimate Guitar (button above). To have it here too, paste its text in the editor." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Chart liegt auf Ultimate Guitar (Knopf oben). Um es auch hier zu haben, füge seinen Text im Editor ein."
           }
         }
       }
     },
-    "To use the same songs on iPhone, iPad and computer, pick the same folder in iCloud Drive, Nextcloud or another Files provider on each device. An empty folder becomes a new library. Changes from other devices appear within a few seconds; if both change the same song, the second save asks first.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Um dieselben Songs auf iPhone, iPad und Computer zu nutzen, wähle auf jedem Gerät denselben Ordner in iCloud Drive, Nextcloud oder einem anderen Dateien-Anbieter. Ein leerer Ordner wird zu einer neuen Bibliothek. Änderungen von anderen Geräten erscheinen nach wenigen Sekunden; ändern beide denselben Song, fragt das zweite Speichern nach."
+    "The chart is on Ultimate Guitar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Chart liegt auf Ultimate Guitar."
           }
         }
       }
     },
-    "Total %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gesamt %@"
+    "The chart scrolls by itself, as fast as the song is long (key S). Touch the chart to pause." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Chart scrollt von selbst, passend zur Songlänge (Taste S). Antippen hält es an."
           }
         }
       }
     },
-    "Track": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Spur"
+    "The chart scrolls by itself, as fast as the song is long. Touch the chart to pause." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Chart scrollt von selbst, passend zur Songlänge. Antippen hält es an."
           }
         }
       }
     },
-    "Transpose": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transponieren"
+    "The chart stays on Ultimate Guitar; GigCraft keeps the link" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das Chart bleibt auf Ultimate Guitar; GigCraft behält den Link"
           }
         }
       }
     },
-    "Transpose down": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halbton tiefer"
+    "The click needs a tempo (BPM) above." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Click braucht oben ein Tempo (BPM)."
           }
         }
       }
     },
-    "Transpose up": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Halbton höher"
+    "The link “%@” must start with https:// or http://" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Link „%@“ muss mit https:// oder http:// beginnen"
           }
         }
       }
     },
-    "Transposition": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Transposition"
+    "The screen stays on while you perform. Panic sends all notes off." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während des Auftritts bleibt der Bildschirm an. Panik schickt „Alle Noten aus“."
           }
         }
       }
     },
-    "Ultimate Guitar": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ultimate Guitar"
+    "The TC-Helicon Play Acoustic is switched with its own buttons, so GigCraft never changes its settings. Turn off the simulated pedal to use the real one." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Das TC-Helicon Play Acoustic wird über seine eigenen Tasten geschaltet, GigCraft ändert also nie seine Einstellungen. Schalte das simulierte Pedal aus, um das echte zu nutzen."
           }
         }
       }
     },
-    "Ultimate Guitar playlists: share the playlist (in the UG app: My Tabs > Playlists > Share > Copy Link), paste the link with Paste… – GigCraft loads the page once and makes a setlist in that order, with title, artist and link per song. The charts stay on Ultimate Guitar: open the link, or paste a chart's text to keep it in GigCraft.": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ultimate-Guitar-Playlists: Playlist teilen (in der UG-App: My Tabs > Playlists > Teilen > Link kopieren), den Link über Einfügen… einfügen – GigCraft lädt die Seite einmal und legt eine Setliste in dieser Reihenfolge an, mit Titel, Interpret und Link pro Song. Die Charts bleiben bei Ultimate Guitar: Link öffnen, oder den Text eines Charts einfügen, um ihn in GigCraft zu haben."
+    "The time the chart takes to go by. Touch the chart to pause." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "So lange braucht das Chart zum Durchlaufen. Antippen hält es an."
           }
         }
       }
     },
-    "Ultimate Guitar: in the UG app or Safari, share a tab or playlist and copy the link, then Import > Import from clipboard. Each tab becomes a song with title, artist, key, capo and the link; a playlist becomes a setlist in its order. The charts stay on Ultimate Guitar – Open on Ultimate Guitar is in the song view – or paste a chart's text to keep it in GigCraft.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ultimate Guitar: In der UG-App oder in Safari einen Tab oder eine Playlist teilen und den Link kopieren, dann Importieren > Aus der Zwischenablage importieren. Jeder Tab wird ein Song mit Titel, Interpret, Tonart, Kapo und Link; eine Playlist wird eine Setlist in ihrer Reihenfolge. Die Charts bleiben auf Ultimate Guitar – „Auf Ultimate Guitar öffnen“ steht in der Songansicht – oder füge den Text eines Charts ein, um ihn in GigCraft zu behalten."
+    "This setlist is empty." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Setliste ist leer."
           }
         }
       }
     },
-    "Under Library you find the rig: the status of your devices and MIDI Learn for footswitches.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unter Bibliothek findest du das Rig: den Status deiner Geräte und MIDI-Lernen für Fußschalter."
+    "This song has no length, so the speed is in percent. Enter its length in the editor to set the time." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Song hat keine Länge, darum steht das Tempo in Prozent. Trag im Editor die Länge ein, dann siehst du die Zeit."
           }
         }
       }
     },
-    "Undo": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Widerrufen"
+    "This song is no longer in the library." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Song ist nicht mehr in der Bibliothek."
           }
         }
       }
     },
-    "Up next: (missing song)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Nächstes: (fehlender Song)"
+    "This song was changed on another device. The library has been reloaded; save again to replace that version with yours, or cancel to keep it." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dieser Song wurde auf einem anderen Gerät geändert. Die Bibliothek ist neu geladen; speichere erneut, um jene Fassung durch deine zu ersetzen, oder brich ab, um sie zu behalten."
           }
         }
       }
     },
-    "Up next: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Nächstes: %@"
+    "This web page has no Ultimate Guitar playlist or tab. Copy its link and paste it instead." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diese Webseite enthält keine Ultimate-Guitar-Playlist und keinen Tab. Kopiere stattdessen ihren Link und füge ihn ein."
           }
         }
       }
     },
-    "Up next: break %lld min": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Nächstes: Pause %lld min"
+    "Time signature" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Taktart"
           }
         }
       }
     },
-    "Use the app's own folder": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Eigenen Ordner der App verwenden"
+    "Title" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Titel"
           }
         }
       }
     },
-    "Use the same folder in iCloud Drive or Nextcloud on every device: changes appear within seconds, and GigCraft asks before overwriting a song changed elsewhere.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nutze auf jedem Gerät denselben Ordner in iCloud Drive oder Nextcloud: Änderungen erscheinen nach Sekunden, und GigCraft fragt, bevor ein anderswo geänderter Song überschrieben wird."
+    "To use the same songs on iPhone, iPad and computer, pick the same folder in iCloud Drive, Nextcloud or another Files provider on each device. An empty folder becomes a new library. Changes from other devices appear within a few seconds; if both change the same song, the second save asks first." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Um dieselben Songs auf iPhone, iPad und Computer zu nutzen, wähle auf jedem Gerät denselben Ordner in iCloud Drive, Nextcloud oder einem anderen Dateien-Anbieter. Ein leerer Ordner wird zu einer neuen Bibliothek. Änderungen von anderen Geräten erscheinen nach wenigen Sekunden; ändern beide denselben Song, fragt das zweite Speichern nach."
           }
         }
       }
     },
-    "VoiceOver reads each chart line as a sentence with its chords after it. In perform mode, the Actions rotor offers Next and Previous.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "VoiceOver liest jede Chart-Zeile als Satz und danach die Akkorde. Im Auftritt bietet der Rotor unter Aktionen Weiter und Zurück."
+    "Total %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt %@"
           }
         }
       }
     },
-    "Volume": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lautstärke"
+    "Track" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Spur"
           }
         }
       }
     },
-    "Waiting for the show to start…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Warte auf den Start der Show…"
+    "Transpose" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transponieren"
           }
         }
       }
     },
-    "What the external display shows": {
-      "extractionState": "stale",
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was der externe Bildschirm zeigt"
+    "Transpose down" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halbton tiefer"
           }
         }
       }
     },
-    "When a part has the name of a section (Chorus, or Verse for Verse: 2), it starts with its presets as the backing track reaches that section.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Heißt ein Teil wie ein Abschnitt (Chorus, oder Verse für Verse: 2), startet er samt Presets, sobald der Backing-Track diesen Abschnitt erreicht."
+    "Transpose up" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halbton höher"
           }
         }
       }
     },
-    "While tracks play": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Während Spuren laufen"
+    "Transposition" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Transposition"
           }
         }
       }
     },
-    "Who sees it": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wer sieht sie"
+    "Ultimate Guitar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimate Guitar"
           }
         }
       }
     },
-    "Without the app, band members can open the address in Safari.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ohne App öffnet die Band die Adresse einfach in Safari."
+    "Ultimate Guitar playlists: share the playlist (in the UG app: My Tabs > Playlists > Share > Copy Link), paste the link with Paste… – GigCraft loads the page once and makes a setlist in that order, with title, artist and link per song. The charts stay on Ultimate Guitar: open the link, or paste a chart's text to keep it in GigCraft." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimate-Guitar-Playlists: Playlist teilen (in der UG-App: My Tabs > Playlists > Teilen > Link kopieren), den Link über Einfügen… einfügen – GigCraft lädt die Seite einmal und legt eine Setliste in dieser Reihenfolge an, mit Titel, Interpret und Link pro Song. Die Charts bleiben bei Ultimate Guitar: Link öffnen, oder den Text eines Charts einfügen, um ihn in GigCraft zu haben."
           }
         }
       }
     },
-    "You": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Du"
+    "Ultimate Guitar: in the UG app or Safari, share a tab or playlist and copy the link, then Import > Import from clipboard. Each tab becomes a song with title, artist, key, capo, the link and its chart (switch off in Library > Ultimate Guitar); a playlist becomes a setlist in its order. A song without a chart has Load chart from Ultimate Guitar." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ultimate Guitar: In der UG-App oder in Safari einen Tab oder eine Playlist teilen und den Link kopieren, dann Importieren > Aus der Zwischenablage importieren. Jeder Tab wird ein Song mit Titel, Interpret, Tonart, Kapo, Link und Chart (abschaltbar unter Bibliothek > Ultimate Guitar); eine Playlist wird eine Setlist in ihrer Reihenfolge. Ein Song ohne Chart hat „Chart von Ultimate Guitar laden“."
           }
         }
       }
     },
-    "Your name": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Name"
+    "Under Library you find the rig: the status of your devices and MIDI Learn for footswitches." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unter Bibliothek findest du das Rig: den Status deiner Geräte und MIDI-Lernen für Fußschalter."
           }
         }
       }
     },
-    "Auto-scroll (the arrow button, key S or a footswitch) moves the chart as fast as the song is long. Tap the scroll time (or … > Scroll speed…) to make it slower or faster. Touch the chart to pause; it goes on from where you leave it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-Scroll (die Pfeiltaste, Taste S oder ein Fußschalter) bewegt das Chart so schnell, wie der Song lang ist. Tippe auf den Durchlauf (oder … > Scroll-Tempo…), um es langsamer oder schneller zu machen. Antippen hält es an; es geht dort weiter, wo du loslässt."
+    "Undo" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Widerrufen"
           }
         }
       }
     },
-    "Play another song…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anderen Song spielen…"
+    "Up next: (missing song)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: (fehlender Song)"
           }
         }
       }
     },
-    "Play another song": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anderen Song spielen"
+    "Up next: %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: %@"
           }
         }
       }
     },
-    "Play a song that is not in the setlist (a request)": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Einen Song spielen, der nicht in der Setlist steht (Wunsch)"
+    "Up next: break %lld min" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Als Nächstes: Pause %lld min"
           }
         }
       }
     },
-    "Request": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wunsch"
+    "Use the app's own folder" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eigenen Ordner der App verwenden"
           }
         }
       }
     },
-    "Request – not in the setlist": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wunsch – nicht in der Setlist"
+    "Use the same folder in iCloud Drive or Nextcloud on every device: changes appear within seconds, and GigCraft asks before overwriting a song changed elsewhere." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nutze auf jedem Gerät denselben Ordner in iCloud Drive oder Nextcloud: Änderungen erscheinen nach Sekunden, und GigCraft fragt, bevor ein anderswo geänderter Song überschrieben wird."
           }
         }
       }
     },
-    "Play it now": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt spielen"
+    "VoiceOver reads each chart line as a sentence with its chords after it. In perform mode, the Actions rotor offers Next and Previous." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VoiceOver liest jede Chart-Zeile als Satz und danach die Akkorde. Im Auftritt bietet der Rotor unter Aktionen Weiter und Zurück."
           }
         }
       }
     },
-    "Play it next": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Als Nächstes spielen"
+    "Volume" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lautstärke"
           }
         }
       }
     },
-    "Tap a song to play it now, or the arrow to play it next. The setlist stays as it is.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tippe auf einen Song, um ihn jetzt zu spielen, oder auf den Pfeil, um ihn als Nächstes zu spielen. Die Setlist bleibt, wie sie ist."
+    "Waiting for the show to start…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Warte auf den Start der Show…"
           }
         }
       }
     },
-    "Played": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gespielt"
+    "What the external display shows" : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was der externe Bildschirm zeigt"
           }
         }
       }
     },
-    "Last on stage: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zuletzt auf der Bühne: %@"
+    "What was played when. A song counts after 30 seconds on stage." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Was wann gespielt wurde. Ein Song zählt nach 30 Sekunden auf der Bühne."
           }
         }
       }
     },
-    "History": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verlauf"
+    "When a part has the name of a section (Chorus, or Verse for Verse: 2), it starts with its presets as the backing track reaches that section." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Heißt ein Teil wie ein Abschnitt (Chorus, oder Verse für Verse: 2), startet er samt Presets, sobald der Backing-Track diesen Abschnitt erreicht."
           }
         }
       }
     },
-    "Nothing played yet": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch nichts gespielt"
+    "While tracks play" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Während Spuren laufen"
           }
         }
       }
     },
-    "A song counts after 30 seconds on stage in perform mode.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Song zählt nach 30 Sekunden auf der Bühne (Auftrittsmodus)."
+    "Who sees it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Wer sieht sie"
           }
         }
       }
     },
-    "What was played when. A song counts after 30 seconds on stage.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Was wann gespielt wurde. Ein Song zählt nach 30 Sekunden auf der Bühne."
+    "Without the app, band members can open the address in Safari." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ohne App öffnet die Band die Adresse einfach in Safari."
           }
         }
       }
     },
-    "… > Play another song… plays a song that is not in the setlist (a request), now or next; the setlist goes on afterwards.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "… > Anderen Song spielen… spielt einen Song, der nicht in der Setlist steht (Wunsch), jetzt oder als Nächstes; danach geht die Setlist weiter."
+    "You" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Du"
           }
         }
       }
     },
-    "A song counts as played after 30 seconds on stage: Library > History shows what was played when, the song view how often.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Song zählt als gespielt, wenn er 30 Sekunden auf der Bühne war: Bibliothek > Verlauf zeigt, was wann gespielt wurde, die Songansicht, wie oft."
+    "Your name" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dein Name"
           }
         }
       }
     }
   },
-  "version": "1.0"
+  "version" : "1.0"
 }
