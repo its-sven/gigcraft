@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 const PREFIX: &str = "GigCraft-";
 
 /// Year, month, day, hour, minute (UTC) of a Unix time.
-fn civil(unix: u64) -> (i64, u32, u32, u32, u32) {
+pub(crate) fn civil(unix: u64) -> (i64, u32, u32, u32, u32) {
     let days = (unix / 86_400) as i64;
     let secs = unix % 86_400;
     // Howard Hinnant's days-to-civil algorithm.

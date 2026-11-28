@@ -31,6 +31,11 @@ struct SongDetailView: View {
                             if let c = song.capo { Readout(label: "Capo", value: "\(c)", size: 15) }
                             if let t = song.tempoBpm { Readout(label: "BPM", value: "\(Int(t))", size: 15) }
                             if let d = song.duration { Readout(label: "Length", value: d, size: 15) }
+                            let played = model.playCount(songId)
+                            if played.count > 0, let last = played.last {
+                                Readout(label: "Played", value: "\(played.count)×", size: 15)
+                                    .accessibilityHint(Text("Last on stage: \(last.formatted(date: .abbreviated, time: .omitted))"))
+                            }
                             if model.autoScrolling {
                                 Button { showingSpeed = true } label: {
                                     ScrollSpeedReadout(lengthSecs: AutoScrollSpeed.seconds(song.duration))

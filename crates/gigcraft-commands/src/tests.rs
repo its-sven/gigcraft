@@ -756,3 +756,52 @@ fn a_request_is_played_without_changing_the_setlist() {
         .is_err()
     );
 }
+
+static FAKE_NOW: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(1_795_000_000);
+fn fake_now() -> u64 {
+    FAKE_NOW.load(std::sync::atomic::Ordering::SeqCst)
+}
+fn wait(secs: u64) {
+    FAKE_NOW.fetch_add(secs, std::sync::atomic::Ordering::SeqCst);
+}
+
+#[test]
+fn songs_on_stage_long_enough_count_as_played() {
+    let (d, mut e) = engine();
+    e.set_clock(fake_now);
+    let a = run(&mut e, "song.create", json!({"title": "Opener"})).result["id"].clone();
+    let b = run(&mut e, "song.create", json!({"title": "Second"})).result["id"].clone();
+    let c = run(&mut e, "song.create", json!({"title": "Third"})).result["id"].clone();
+    let list = run(&mut e, "setlist.create", json!({"name": "Friday"})).result["id"].clone();
+    for s in [&a, &b, &c] {
+        run(&mut e, "setlist.add_song", json!({"id": list, "song": s}));
+    }
+    run(&mut e, "perform.start", json!({"setlist": list}));
+    wait(200);
+    run(&mut e, "perform.action", json!({"action": "next"})); // Opener played
+    wait(5);
+    run(&mut e, "perform.action", json!({"action": "next"})); // Second skipped
+    wait(40);
+    run(&mut e, "perform.stop", Value::Null); // Third played
+    let h = run(&mut e, "history.list", Value::Null).result;
+    let titles: Vec<&str> = h
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|r| r["title"].as_str().unwrap())
+        .collect();
+    assert_eq!(titles, ["Third", "Opener"]);
+    assert_eq!(h[0]["setlist_name"], "Friday");
+    let got = run(&mut e, "song.get", json!({"id": a})).result;
+    assert_eq!(got["played"]["count"], 1);
+    assert!(got["played"]["last"].as_u64().is_some());
+    // The log lives in the library and is read again on open.
+    drop(e);
+    let lib = gigcraft_store::Library::open(d.path().join("lib")).unwrap();
+    assert_eq!(lib.history().len(), 2);
+    let only = {
+        let mut e = Engine::new(lib);
+        run(&mut e, "history.list", json!({"song": a})).result
+    };
+    assert_eq!(only.as_array().map(Vec::len), Some(1));
+}

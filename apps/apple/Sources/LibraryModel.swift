@@ -192,6 +192,23 @@ final class LibraryModel {
         }
     }
 
+    /// How often a song was played on stage, and when last.
+    func playCount(_ id: String) -> (count: Int, last: Date?) {
+        guard let out = run("song.get", ["id": id]), let r = out["result"] as? [String: Any],
+              let p = r["played"] as? [String: Any] else { return (0, nil) }
+        return (p["count"] as? Int ?? 0, (p["last"] as? Double).map { Date(timeIntervalSince1970: $0) })
+    }
+
+    /// What was played, newest first.
+    func history(limit: Int = 500) -> [PlayedEntry] {
+        guard let out = run("history.list", ["limit": limit]), let rows = out["result"] as? [[String: Any]] else { return [] }
+        return rows.compactMap { r in
+            guard let at = r["at"] as? Double, let song = r["song"] as? String else { return nil }
+            return PlayedEntry(at: Date(timeIntervalSince1970: at), song: song, title: r["title"] as? String ?? "",
+                               setlist: r["setlist_name"] as? String ?? "", inLibrary: r["in_library"] as? Bool ?? false)
+        }
+    }
+
     /// Every song, whatever the search field says.
     func allSongs() -> [SongSummary] { core?.songs(query: "") ?? [] }
 

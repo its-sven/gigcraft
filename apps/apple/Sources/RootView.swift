@@ -250,6 +250,15 @@ struct LibrarySettingsView: View {
                     Text("To use the same songs on iPhone, iPad and computer, pick the same folder in iCloud Drive, Nextcloud or another Files provider on each device. An empty folder becomes a new library. Changes from other devices appear within a few seconds; if both change the same song, the second save asks first.")
                 }
                 Section {
+                    NavigationLink {
+                        HistoryView(onOpen: { dismiss() })
+                    } label: {
+                        Label("History", systemImage: "clock.arrow.circlepath")
+                    }
+                } footer: {
+                    Text("What was played when. A song counts after 30 seconds on stage.")
+                }
+                Section {
                     Button("Back up now") {
                         model.backUp(auto: false) { path in
                             backupMessage = path.map { _ in String(localized: "Backup saved in Files → GigCraft → Backups.") }
@@ -262,8 +271,8 @@ struct LibrarySettingsView: View {
                 } footer: {
                     Text("GigCraft saves the library once a day as a ZIP file in Files → GigCraft → Backups and keeps the last 14. To restore, unzip a backup and choose its folder.")
                 }
+                Section { RigSection() }
             }
-            .safeAreaInset(edge: .bottom) { RigSection().padding() }
             .navigationTitle("Library")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
             .fileImporter(isPresented: $picking, allowedContentTypes: [.folder]) { result in
@@ -281,12 +290,16 @@ struct RigSection: View {
         let rig = model.rig
         VStack(alignment: .leading, spacing: 8) {
             Text("Rig").font(.headline).accessibilityAddTraits(.isHeader)
+                .padding(.top, 4)
             ForEach(rig.status, id: \.self) { Text($0).font(.callout) }
             Toggle("Simulated Play Acoustic (no hardware)", isOn: Binding(get: { rig.usesSimulatedPedal }, set: { rig.setSimulated($0) }))
-            Picker("MIDI clock", selection: Binding(get: { rig.clockMode }, set: { rig.setClockMode($0) })) {
-                Text("Off").tag("off")
-                Text("Always, song tempo").tag("always")
-                Text("While tracks play").tag("while_playing")
+            LabeledContent("MIDI clock") {
+                Picker("MIDI clock", selection: Binding(get: { rig.clockMode }, set: { rig.setClockMode($0) })) {
+                    Text("Off").tag("off")
+                    Text("Always, song tempo").tag("always")
+                    Text("While tracks play").tag("while_playing")
+                }
+                .labelsHidden()
             }
             .accessibilityHint("Tempo sync for delays and loopers")
             // Wraps on narrow screens (iPhone).
@@ -311,7 +324,6 @@ struct RigSection: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding()
-        .background(.background.secondary, in: .rect(cornerRadius: 12))
+        .padding(.vertical, 4)
     }
 }

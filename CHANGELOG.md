@@ -2,6 +2,13 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.6
+
+- **Scroll speed you can read:** instead of a percentage the stage and song views show the scroll time – how long the chart takes to go by ("Scroll time 3:40") – with a slider: on the desktop next to it, on iPad/iPhone in a small sheet (tap the readout or … > Scroll speed…).
+- **Requests on stage:** play a song that is not in the setlist, now or next ("Song…" on the desktop, … > Play another song… on iOS). The setlist stays as it is and goes on afterwards; the band in a live session gets it at once; requests are marked.
+- **History:** a song counts as played after 30 seconds on stage. Library > History shows what was played when (by day, with the setlist), the song view how often. Each device writes its own small log in the library folder, so synced devices never clash.
+- iPhone: the stage title gets its own line; the library sheet no longer hides History and Backups behind the rig section; the MIDI clock picker has its label again.
+
 ## 0.2.5
 
 - **Notes at chart lines:** right-click a line (long-press on iPad/iPhone) > "Add note…" and choose who sees it: only this device, all my devices (kept with the song, synced with the library) or the band. Notes stay at their line when the chart is edited (found again by its words) and in any key.

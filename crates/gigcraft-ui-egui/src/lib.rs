@@ -174,6 +174,8 @@ pub struct GigCraftApp {
     live: live_ui::LiveUi,
     help: help::HelpUi,
     notes: notes_ui::NotesUi,
+    /// The history window is open.
+    show_history: bool,
     audio: audio_ui::AudioUi,
     stage: stage_display::StageUi,
     /// Backups running in the background: (manual?, result).
@@ -218,6 +220,7 @@ impl GigCraftApp {
             live: live_ui::LiveUi::default(),
             help: help::HelpUi::default(),
             notes: notes_ui::NotesUi::default(),
+            show_history: false,
             audio: audio_ui::AudioUi::default(),
             stage: stage_display::StageUi::default(),
             backups: Vec::new(),
@@ -552,6 +555,14 @@ impl GigCraftApp {
                         ui.close();
                     }
                     ui.separator();
+                    if ui
+                        .add_enabled(self.engine.is_some(), egui::Button::new(tr!("History…")))
+                        .on_hover_text(tr!("What was played when (a song counts after 30 seconds on stage)"))
+                        .clicked()
+                    {
+                        self.show_history = true;
+                        ui.close();
+                    }
                     let open = self.engine.as_ref().map(|e| e.library().root().to_path_buf());
                     if ui
                         .add_enabled(open.is_some(), egui::Button::new(tr!("Back up now…")))
@@ -854,6 +865,67 @@ impl GigCraftApp {
                     self.setlist_ui = setlist_view::State::editing();
                 }
             }
+        }
+    }
+
+    /// What was played when, grouped by day; a click opens the song.
+    fn history_window(&mut self, ctx: &egui::Context) {
+        if !self.show_history {
+            return;
+        }
+        let Some(engine) = &self.engine else { return };
+        let lib = engine.library();
+        let rows: Vec<(String, gigcraft_model::SongId, String, String, bool)> = lib
+            .history()
+            .iter()
+            .take(1000)
+            .map(|h| {
+                (
+                    gigcraft_store::format_date(h.at),
+                    h.song,
+                    h.title.clone(),
+                    h.setlist_name.clone(),
+                    lib.song(h.song).is_some(),
+                )
+            })
+            .collect();
+        let mut open = true;
+        let mut pick = None;
+        egui::Window::new(tr!("History"))
+            .open(&mut open)
+            .default_width(420.0)
+            .default_height(480.0)
+            .show(ctx, |ui| {
+                if rows.is_empty() {
+                    ui.label(tr!(
+                        "Nothing played yet. A song counts after 30 seconds on stage in perform mode."
+                    ));
+                    return;
+                }
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    let mut day = String::new();
+                    for (date, song, title, setlist, known) in &rows {
+                        if *date != day {
+                            day.clone_from(date);
+                            ui.add_space(6.0);
+                            crate::theme::section(ui, date);
+                        }
+                        ui.horizontal(|ui| {
+                            let r = ui.add_enabled(*known, egui::Button::new(title).frame(false));
+                            if r.on_hover_text(tr!("Open the song")).clicked() {
+                                pick = Some(*song);
+                            }
+                            if !setlist.is_empty() {
+                                ui.label(egui::RichText::new(setlist).weak().small());
+                            }
+                        });
+                    }
+                });
+            });
+        self.show_history = open && pick.is_none();
+        if let Some(id) = pick {
+            self.song = Some(id);
+            self.view = View::Songs;
         }
     }
 
@@ -1170,6 +1242,7 @@ impl eframe::App for GigCraftApp {
         live_ui::window(self, ui.ctx(), time);
         help::window(self, ui.ctx());
         notes_ui::window(self, ui.ctx());
+        self.history_window(ui.ctx());
         stage_display::show(self, ui.ctx());
         self.paste_window(ui.ctx());
         if self.live.following() {

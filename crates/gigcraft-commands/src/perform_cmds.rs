@@ -6,6 +6,24 @@ use gigcraft_perform::{Action, Effect, Item, Show};
 use serde_json::{Value, json};
 
 pub(crate) fn run(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, CommandError> {
+    let out = run_show(e, id, p);
+    // Note which song is on stage now (for the play log).
+    let now = e.now();
+    let on_stage = e.show.as_ref().and_then(|s| match s.current() {
+        Some(Item::Song { song, title, .. }) => Some(gigcraft_store::Played {
+            at: now,
+            song: *song,
+            title: title.clone(),
+            setlist: Some(s.setlist),
+            setlist_name: s.name.clone(),
+        }),
+        _ => None,
+    });
+    e.on_stage(on_stage);
+    out
+}
+
+fn run_show(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, CommandError> {
     match id {
         "perform.start" => {
             let sid: SetlistId = p.id("setlist")?;

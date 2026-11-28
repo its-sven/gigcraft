@@ -523,3 +523,12 @@
 	Request	Wunsch
 	Request – not in the setlist	Wunsch – nicht in der Setlist
 	Song…	Song…
+	History	Verlauf
+	History…	Verlauf…
+	Last on stage: {date}	Zuletzt auf der Bühne: {date}
+	Nothing played yet. A song counts after 30 seconds on stage in perform mode.	Noch nichts gespielt. Ein Song zählt nach 30 Sekunden auf der Bühne (Auftrittsmodus).
+	Open the song	Song öffnen
+	Played	Gespielt
+	What was played when (a song counts after 30 seconds on stage)	Was wann gespielt wurde (ein Song zählt nach 30 Sekunden auf der Bühne)
+	Song… plays a song that is not in the setlist (a request), now or next; the setlist stays as it is and goes on afterwards.	Song… spielt einen Song, der nicht in der Setlist steht (Wunsch), jetzt oder als Nächstes; die Setlist bleibt, wie sie ist, und geht danach weiter.
+	A song counts as played after 30 seconds on stage. Library > History… shows what was played when; the song view shows how often.	Ein Song zählt als gespielt, wenn er 30 Sekunden auf der Bühne war. Bibliothek > Verlauf… zeigt, was wann gespielt wurde; die Songansicht zeigt, wie oft.

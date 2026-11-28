@@ -3585,6 +3585,86 @@
           }
         }
       }
+    },
+    "Played": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gespielt"
+          }
+        }
+      }
+    },
+    "Last on stage: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt auf der Bühne: %@"
+          }
+        }
+      }
+    },
+    "History": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verlauf"
+          }
+        }
+      }
+    },
+    "Nothing played yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nichts gespielt"
+          }
+        }
+      }
+    },
+    "A song counts after 30 seconds on stage in perform mode.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Song zählt nach 30 Sekunden auf der Bühne (Auftrittsmodus)."
+          }
+        }
+      }
+    },
+    "What was played when. A song counts after 30 seconds on stage.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was wann gespielt wurde. Ein Song zählt nach 30 Sekunden auf der Bühne."
+          }
+        }
+      }
+    },
+    "… > Play another song… plays a song that is not in the setlist (a request), now or next; the setlist goes on afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "… > Anderen Song spielen… spielt einen Song, der nicht in der Setlist steht (Wunsch), jetzt oder als Nächstes; danach geht die Setlist weiter."
+          }
+        }
+      }
+    },
+    "A song counts as played after 30 seconds on stage: Library > History shows what was played when, the song view how often.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Song zählt als gespielt, wenn er 30 Sekunden auf der Bühne war: Bibliothek > Verlauf zeigt, was wann gespielt wurde, die Songansicht, wie oft."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

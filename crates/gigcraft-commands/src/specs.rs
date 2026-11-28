@@ -429,6 +429,15 @@ static SPECS: &[CommandSpec] = &[
         ],
     },
     CommandSpec {
+        id: "history.list",
+        summary: "What was played on stage, newest first (a song counts after 30 s on stage)",
+        mutates: false,
+        params: &[
+            p("limit", "integer", false, "how many, default 200"),
+            p("song", "string", false, "only this song"),
+        ],
+    },
+    CommandSpec {
         id: "perform.insert",
         summary: "Play a song from the library that is not in the setlist: now, or next (the setlist does not change)",
         mutates: false,

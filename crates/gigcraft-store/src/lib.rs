@@ -22,6 +22,8 @@ pub use search::normalize;
 pub use slug::slugify;
 
 mod backup;
+mod history;
+pub use history::{HISTORY_DIR, PlayCount, Played, format_date};
 
 use gigcraft_model::{LibraryInfo, Setlist, SetlistId, Song, SongId};
 use std::collections::{BTreeMap, BTreeSet};
@@ -98,6 +100,10 @@ pub struct Library {
     songs: BTreeMap<SongId, StoredSong>,
     setlists: BTreeMap<SetlistId, StoredSetlist>,
     problems: Vec<Problem>,
+    /// What was played, newest first (`history/`).
+    history: Vec<history::Played>,
+    /// This session's log file name part.
+    session: String,
 }
 
 fn io(path: &Path) -> impl FnOnce(std::io::Error) -> StoreError + '_ {
@@ -177,6 +183,8 @@ impl Library {
             songs: BTreeMap::new(),
             setlists: BTreeMap::new(),
             problems: Vec::new(),
+            history: Vec::new(),
+            session: SongId::new().to_string()[..8].to_string(),
         })
     }
 
@@ -194,6 +202,8 @@ impl Library {
             songs: BTreeMap::new(),
             setlists: BTreeMap::new(),
             problems: Vec::new(),
+            history: Vec::new(),
+            session: SongId::new().to_string()[..8].to_string(),
         };
         lib.load_all();
         Ok(lib)
@@ -207,6 +217,7 @@ impl Library {
     }
 
     fn load_all(&mut self) {
+        self.load_history();
         self.songs.clear();
         self.setlists.clear();
         self.problems.clear();

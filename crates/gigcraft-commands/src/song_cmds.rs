@@ -30,6 +30,10 @@ pub(crate) fn run(
                     "path": e.lib.attachment_path(sid, &a.file).map(|pa| pa.display().to_string()),
                 })).collect::<Vec<_>>(),
                 "issues": issues(song),
+                "played": {
+                    "count": e.lib.play_count(sid).count,
+                    "last": e.lib.play_count(sid).last,
+                },
             }))
         }
         "song.create" => {

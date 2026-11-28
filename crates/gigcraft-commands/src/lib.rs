@@ -105,6 +105,21 @@ pub struct Engine {
     show: Option<gigcraft_perform::Show>,
     /// Counts every change (commands, undo, redo, reloads).
     revision: u64,
+    /// The song on stage and since when; it counts as played after
+    /// [`PLAYED_AFTER_SECS`].
+    on_stage: Option<(gigcraft_store::Played, bool)>,
+    /// Seconds since 1970 (replaceable for tests).
+    clock: fn() -> u64,
+}
+
+/// A song shown this long on stage counts as played (not when skipping through).
+pub const PLAYED_AFTER_SECS: u64 = 30;
+
+fn system_clock() -> u64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|d| d.as_secs())
+        .unwrap_or(0)
 }
 
 impl Engine {
@@ -116,6 +131,8 @@ impl Engine {
             redo: Vec::new(),
             show: None,
             revision: 0,
+            on_stage: None,
+            clock: system_clock,
         }
     }
 
@@ -155,8 +172,48 @@ impl Engine {
         self.revision
     }
 
+    /// Use another clock (tests).
+    #[doc(hidden)]
+    pub fn set_clock(&mut self, clock: fn() -> u64) {
+        self.clock = clock;
+    }
+
+    /// The song on stage changed (or the show stopped: `None`): remember it,
+    /// and log the one before if it was on long enough.
+    pub(crate) fn on_stage(&mut self, now_playing: Option<gigcraft_store::Played>) {
+        self.log_played();
+        if let (Some(a), Some((b, _))) = (&now_playing, &self.on_stage)
+            && a.song == b.song
+            && a.setlist == b.setlist
+        {
+            // Same song (another part): keep counting.
+            return;
+        }
+        self.on_stage = now_playing.map(|p| (p, false));
+    }
+
+    /// Log the song on stage once it was there long enough.
+    fn log_played(&mut self) {
+        let now = (self.clock)();
+        if let Some((p, logged)) = &mut self.on_stage
+            && !*logged
+            && now.saturating_sub(p.at) >= PLAYED_AFTER_SECS
+        {
+            *logged = true;
+            let played = p.clone();
+            // A log that cannot be written must not stop the show.
+            let _ = self.lib.record_play(played);
+        }
+    }
+
+    pub(crate) fn now(&self) -> u64 {
+        (self.clock)()
+    }
+
     pub fn run(&mut self, id: &str, params: &Value) -> Result<Outcome, CommandError> {
         let p = params::Params::new(params)?;
+        // Any call is a chance to log the song on stage.
+        self.log_played();
         if matches!(id, "edit.undo" | "edit.redo" | "library.reload") {
             // Undo, redo and changes loaded from disk count too.
             self.revision += 1;
@@ -212,6 +269,31 @@ impl Engine {
                     self.lib.auto_backup(&dir, now, keep)?
                 };
                 Ok(serde_json::json!({ "path": path.map(|p| p.display().to_string()) }))
+            }
+            "history.list" => {
+                // What was played, newest first; optionally one song only.
+                let limit = p.opt_usize("limit")?.unwrap_or(200).min(5000);
+                let song: Option<SongId> = match p.opt_str("song")? {
+                    Some(s) => Some(s.parse().map_err(|_| {
+                        CommandError::InvalidParams("`song` must be an id (UUID)".into())
+                    })?),
+                    None => None,
+                };
+                let rows: Vec<Value> = self
+                    .lib
+                    .history()
+                    .iter()
+                    .filter(|h| song.is_none_or(|s| h.song == s))
+                    .take(limit)
+                    .map(|h| {
+                        serde_json::json!({
+                            "at": h.at, "song": h.song.to_string(), "title": h.title,
+                            "setlist": h.setlist.map(|s| s.to_string()), "setlist_name": h.setlist_name,
+                            "in_library": self.lib.song(h.song).is_some(),
+                        })
+                    })
+                    .collect();
+                Ok(Value::Array(rows))
             }
             "library.reload" => {
                 self.lib.reload()?;

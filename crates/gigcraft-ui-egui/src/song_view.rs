@@ -275,11 +275,19 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         if let Some(t) = song.custom.get("Tuning") {
             facts.push((tr!("Tuning"), t.clone()));
         }
+        let played = lib.play_count(id);
         if let Some(d) = song.duration_secs {
             facts.push((tr!("Length"), format_duration(d)));
         }
         for (label, value) in &facts {
             crate::theme::readout(ui, label, value, 15.0);
+        }
+        if let Some(last) = played.last {
+            crate::theme::readout(ui, tr!("Played"), &format!("{}×", played.count), 15.0)
+                .on_hover_text(tr!(
+                    "Last on stage: {date}",
+                    date = gigcraft_store::format_date(last)
+                ));
         }
         ui.separator();
         if crate::named(ui.button("−"), tr!("Transpose down"))
