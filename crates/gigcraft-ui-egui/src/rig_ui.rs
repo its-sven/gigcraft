@@ -177,7 +177,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                                         .changed();
                                 }
                             });
-                        if ui.small_button(tr!("Remove")).on_hover_text(tr!("Remove this device from the rig; songs keep their presets")).clicked() {
+                        if crate::named(ui.small_button(crate::icons::with(crate::icons::X, tr!("Remove"))), tr!("Remove")).on_hover_text(tr!("Remove this device from the rig; songs keep their presets")).clicked() {
                             remove = Some(i);
                         }
                     });
@@ -232,10 +232,10 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                                     .map(|c| format!(" · {}", tr!("preset {number}", number = c)))
                                     .unwrap_or_default()
                             ));
-                            if ui.small_button(tr!("Test: program 0")).on_hover_text(tr!("Send program change 0, to check the connection and whether the device counts from 0 or 1")).clicked() {
+                            if crate::named(ui.small_button(crate::icons::with(crate::icons::PLAY, tr!("Test: program 0"))), tr!("Test: program 0")).on_hover_text(tr!("Send program change 0, to check the connection and whether the device counts from 0 or 1")).clicked() {
                                 test_preset = Some((d.name.clone(), 0));
                             }
-                            if ui.small_button(tr!("program 1")).on_hover_text(tr!("Send program change 1")).clicked() {
+                            if crate::named(ui.small_button(crate::icons::with(crate::icons::PLAY, tr!("program 1"))), tr!("program 1")).on_hover_text(tr!("Send program change 1")).clicked() {
                                 test_preset = Some((d.name.clone(), 1));
                             }
                         });
@@ -247,7 +247,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                 changed = true;
             }
             ui.horizontal(|ui| {
-                if ui.button(tr!("Add device")).on_hover_text(tr!("A MIDI device songs can send presets to, matched by its name")).clicked() {
+                if crate::icons::button(ui, crate::icons::PLUS, tr!("Add device")).on_hover_text(tr!("A MIDI device songs can send presets to, matched by its name")).clicked() {
                     cfg.devices.push(DeviceConfig {
                         name: tr!("Device {number}", number = cfg.devices.len() + 1),
                         port: None,
@@ -259,7 +259,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                     });
                     changed = true;
                 }
-                if ui.button(tr!("Add simulated Play Acoustic")).on_hover_text(tr!("A pretend Play Acoustic for rehearsing without the pedal")).clicked() {
+                if crate::icons::button(ui, crate::icons::PLUS, tr!("Add simulated Play Acoustic")).on_hover_text(tr!("A pretend Play Acoustic for rehearsing without the pedal")).clicked() {
                     cfg.devices.extend(RigConfig::demo().devices);
                     changed = true;
                 }
@@ -267,16 +267,14 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
             ui.separator();
             ui.horizontal(|ui| {
                 if app.hooks.save_file.is_some()
-                    && ui
-                        .small_button(tr!("Export settings…"))
+                    && crate::named(ui.small_button(crate::icons::with(crate::icons::EXPORT, tr!("Export settings…"))), tr!("Export settings…"))
                         .on_hover_text(tr!("Rig, footswitches, keys, language and text size as one file, for another computer"))
                         .clicked()
                 {
                     settings_action = Some(true);
                 }
                 if app.hooks.pick_file.is_some()
-                    && ui
-                        .small_button(tr!("Import settings…"))
+                    && crate::named(ui.small_button(crate::icons::with(crate::icons::DOWNLOAD_SIMPLE, tr!("Import settings…"))), tr!("Import settings…"))
                         .on_hover_text(tr!("Load settings saved on another computer"))
                         .clicked()
                 {
@@ -296,7 +294,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                         m.trigger,
                         crate::i18n::t(m.action.label())
                     ));
-                    if ui.small_button(tr!("Remove")).on_hover_text(tr!("Forget this footswitch")).clicked() {
+                    if crate::named(ui.small_button(crate::icons::with(crate::icons::X, tr!("Remove"))), tr!("Remove")).on_hover_text(tr!("Forget this footswitch")).clicked() {
                         remove_map = Some(i);
                     }
                 });
@@ -314,7 +312,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                     } else {
                         tr!("Learn {action}", action = label)
                     };
-                    if ui.selectable_label(waiting, text).on_hover_text(tr!("Click, then press the footswitch or move the controller that should do this")).clicked() {
+                    if crate::named(ui.selectable_label(waiting, crate::icons::with(crate::icons::HAND_POINTING, &text)), &text).on_hover_text(tr!("Click, then press the footswitch or move the controller that should do this")).clicked() {
                         learn = Some(if waiting { None } else { Some(a) });
                     }
                 }

@@ -246,14 +246,12 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             ui.label(egui::RichText::new(&song.artist).size(size));
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            trash = ui
-                .button(tr!("Move to trash"))
+            trash = crate::icons::button(ui, crate::icons::TRASH, tr!("Move to trash"))
                 .on_hover_text(tr!(
                     "Move this song to the library's trash; Undo brings it back"
                 ))
                 .clicked();
-            edit = ui
-                .button(tr!("Edit"))
+            edit = crate::icons::button(ui, crate::icons::PENCIL_SIMPLE, tr!("Edit"))
                 .on_hover_text(tr!("Change fields, parts, presets and the chart"))
                 .clicked();
         });
@@ -329,9 +327,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             tr!("Auto-scroll")
         };
         let button = if running {
-            crate::theme::primary(label)
+            crate::theme::primary(&crate::icons::with(crate::icons::PAUSE, label))
         } else {
-            egui::Button::new(label)
+            egui::Button::new(crate::icons::with(crate::icons::ARROW_LINE_DOWN, label))
         };
         scroll_toggle = crate::named(ui.add(button), tr!("Auto-scroll"))
             .on_hover_text(tr!(
@@ -357,8 +355,16 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let note_count = line_notes.len() + usize::from(!song.notes.is_empty());
     if note_count > 0 {
         let label = tr!("Notes ({count})", count = note_count);
-        crate::named(ui.toggle_value(&mut app.show_notes, label), tr!("Notes"))
-            .on_hover_text(tr!("Show or hide the notes (also those at chart lines)"));
+        let caret = if app.show_notes {
+            crate::icons::CARET_DOWN
+        } else {
+            crate::icons::CARET_RIGHT
+        };
+        crate::named(
+            ui.toggle_value(&mut app.show_notes, crate::icons::with(caret, &label)),
+            tr!("Notes"),
+        )
+        .on_hover_text(tr!("Show or hide the notes (also those at chart lines)"));
     }
     if app.show_notes && !song.notes.is_empty() {
         ui.label(egui::RichText::new(&song.notes).italics());
@@ -368,13 +374,16 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             for l in &song.links {
                 let label = l.label.clone().unwrap_or_else(|| l.url.clone());
                 let r = ui
-                    .button(tr!("Open {label}", label = label))
+                    .button(crate::icons::with(
+                        crate::icons::ARROW_SQUARE_OUT,
+                        &tr!("Open {label}", label = label),
+                    ))
                     .on_hover_text(&l.url);
                 if r.clicked() {
                     ui.ctx().open_url(egui::OpenUrl::new_tab(&l.url));
                 }
                 r.context_menu(|ui| {
-                    if ui.button(tr!("Copy link")).clicked() {
+                    if crate::icons::button(ui, crate::icons::COPY, tr!("Copy link")).clicked() {
                         ui.ctx().copy_text(l.url.clone());
                         ui.close();
                     }
@@ -404,17 +413,23 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                     .open_url(egui::OpenUrl::new_tab(format!("file://{}", path.display())));
             }
             r.context_menu(|ui| {
-                if ui.button(tr!("Remove attachment")).clicked() {
+                if crate::icons::button(ui, crate::icons::TRASH, tr!("Remove attachment")).clicked()
+                {
                     detach = Some(a.file.clone());
                     ui.close();
                 }
             });
         }
         if app.hooks.pick_file.is_some()
-            && ui
-                .small_button(tr!("Attach file…"))
-                .on_hover_text(tr!("PDF chart, image, recording – copied into the library"))
-                .clicked()
+            && crate::named(
+                ui.small_button(crate::icons::with(
+                    crate::icons::PAPERCLIP,
+                    tr!("Attach file…"),
+                )),
+                tr!("Attach file…"),
+            )
+            .on_hover_text(tr!("PDF chart, image, recording – copied into the library"))
+            .clicked()
         {
             attach = true;
         }
@@ -451,8 +466,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         if chart.chart.blocks.is_empty() {
             if has_ug {
                 load_chart = ui
-                    .add(crate::theme::primary(tr!(
-                        "Load chart from Ultimate Guitar"
+                    .add(crate::theme::primary(&crate::icons::with(
+                        crate::icons::FILE_ARROW_DOWN,
+                        tr!("Load chart from Ultimate Guitar"),
                     )))
                     .on_hover_text(tr!("Chords and lyrics from the tab page, for your own use"))
                     .clicked();
@@ -531,14 +547,18 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     ui.horizontal(|ui| {
         ui.heading(tr!("Edit song"));
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            cancel = ui
-                .button(tr!("Cancel"))
+            cancel = crate::icons::button(ui, crate::icons::X, tr!("Cancel"))
                 .on_hover_text(tr!("Discard the changes"))
                 .clicked();
-            save = ui
-                .add(crate::theme::primary(tr!("Save")))
-                .on_hover_text(tr!("Save the changes (Cmd+S or Ctrl+S)"))
-                .clicked();
+            save = crate::named(
+                ui.add(crate::theme::primary(&crate::icons::with(
+                    crate::icons::FLOPPY_DISK,
+                    tr!("Save"),
+                ))),
+                tr!("Save"),
+            )
+            .on_hover_text(tr!("Save the changes (Cmd+S or Ctrl+S)"))
+            .clicked();
         });
     });
     let save_key = ui.input(|i| i.modifiers.command && i.key_pressed(egui::Key::S));
@@ -567,8 +587,7 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             crate::theme::section(ui, tr!("Links"));
-            if ui
-                .small_button(tr!("Add link"))
+            if crate::named(ui.small_button(crate::icons::with(crate::icons::LINK, tr!("Add link"))), tr!("Add link"))
                 .on_hover_text(tr!("A web page for this song: a tab, a video, the original recording"))
                 .clicked()
             {
@@ -580,7 +599,7 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             ui.horizontal(|ui| {
                 ui.add(egui::TextEdit::singleline(label).desired_width(180.0).hint_text(tr!("Label")));
                 ui.add(egui::TextEdit::singleline(url).desired_width(380.0).hint_text("https://…"));
-                if ui.small_button(tr!("Remove")).on_hover_text(tr!("Remove this link")).clicked() {
+                if crate::named(ui.small_button(crate::icons::with(crate::icons::X, tr!("Remove"))), tr!("Remove")).on_hover_text(tr!("Remove this link")).clicked() {
                     remove_link = Some(i);
                 }
             });
@@ -592,7 +611,7 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         ui.add_space(8.0);
         ui.horizontal(|ui| {
             crate::theme::section(ui, tr!("Parts and presets"));
-            if ui.small_button(tr!("Add part")).on_hover_text(tr!("A part (intro, verse, solo…) can switch presets when it starts")).clicked() {
+            if crate::named(ui.small_button(crate::icons::with(crate::icons::PLUS, tr!("Add part"))), tr!("Add part")).on_hover_text(tr!("A part (intro, verse, solo…) can switch presets when it starts")).clicked() {
                 let name = tr!("Part {number}", number = draft.parts.len() + 1);
                 draft.parts.push(PartDraft { name, ..Default::default() });
             }
@@ -605,10 +624,10 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 ui.horizontal(|ui| {
                     ui.add(egui::TextEdit::singleline(&mut part.name).desired_width(140.0).hint_text(tr!("Part name")));
                     ui.add(egui::TextEdit::singleline(&mut part.notes).desired_width(220.0).hint_text(tr!("Notes")));
-                    if pi > 0 && ui.small_button(tr!("Up")).on_hover_text(tr!("Move this part up")).clicked() {
+                    if pi > 0 && crate::named(ui.small_button(crate::icons::with(crate::icons::ARROW_UP, tr!("Up"))), tr!("Up")).on_hover_text(tr!("Move this part up")).clicked() {
                         move_up = Some(pi);
                     }
-                    if ui.small_button(tr!("Remove part")).on_hover_text(tr!("Delete this part")).clicked() {
+                    if crate::named(ui.small_button(crate::icons::with(crate::icons::TRASH, tr!("Remove part"))), tr!("Remove part")).on_hover_text(tr!("Delete this part")).clicked() {
                         remove_part = Some(pi);
                     }
                 });
@@ -621,7 +640,7 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                         ui.add(egui::TextEdit::singleline(&mut pr.channel).desired_width(30.0));
                         ui.label(tr!("Program"));
                         ui.add(egui::TextEdit::singleline(&mut pr.program).desired_width(40.0));
-                        if ui.small_button(tr!("Remove")).on_hover_text(tr!("Remove this program change")).clicked() {
+                        if crate::named(ui.small_button(crate::icons::with(crate::icons::X, tr!("Remove"))), tr!("Remove")).on_hover_text(tr!("Remove this program change")).clicked() {
                             remove_preset = Some(ri);
                         }
                     });
@@ -636,7 +655,7 @@ pub(crate) fn editor(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                         "+ {n} other MIDI messages, kept as they are"
                     ));
                 }
-                if ui.small_button(tr!("Add program change")).on_hover_text(tr!("Send a preset to a device when this part starts")).clicked() {
+                if crate::named(ui.small_button(crate::icons::with(crate::icons::PLUS, tr!("Add program change"))), tr!("Add program change")).on_hover_text(tr!("Send a preset to a device when this part starts")).clicked() {
                     let device = part.presets.last().map(|p| p.device.clone()).unwrap_or_else(|| "Play Acoustic".into());
                     part.presets.push(PresetDraft { device, channel: "1".into(), program: "0".into() });
                 }
@@ -814,14 +833,17 @@ fn tracks_editor(ui: &mut egui::Ui, draft: &mut Draft) {
             .cloned()
             .collect();
         ui.add_enabled_ui(!unused.is_empty(), |ui| {
-            ui.menu_button(tr!("Add track"), |ui| {
-                for f in &unused {
-                    if ui.button(f).clicked() {
-                        draft.tracks.push(Track::new(f.clone()));
-                        ui.close();
+            ui.menu_button(
+                crate::icons::with(crate::icons::PLUS, tr!("Add track")),
+                |ui| {
+                    for f in &unused {
+                        if ui.button(f).clicked() {
+                            draft.tracks.push(Track::new(f.clone()));
+                            ui.close();
+                        }
                     }
-                }
-            })
+                },
+            )
             .response
             .on_hover_text(tr!(
                 "Play one of this song's audio attachments in perform mode"
@@ -873,10 +895,12 @@ fn tracks_editor(ui: &mut egui::Ui, draft: &mut Draft) {
                 bus_picker(ui, ("track-bus", i), &mut t.bus);
                 ui.checkbox(&mut t.mute, tr!("Mute"))
                     .on_hover_text(tr!("Keep the track but do not play it"));
-                if ui
-                    .small_button(tr!("Remove"))
-                    .on_hover_text(tr!("Remove the track (the file stays attached)"))
-                    .clicked()
+                if crate::named(
+                    ui.small_button(crate::icons::with(crate::icons::X, tr!("Remove"))),
+                    tr!("Remove"),
+                )
+                .on_hover_text(tr!("Remove the track (the file stays attached)"))
+                .clicked()
                 {
                     remove = Some(i);
                 }

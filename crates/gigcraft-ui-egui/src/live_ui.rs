@@ -268,8 +268,7 @@ pub(crate) fn mark_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) 
     if matches!(app.live.mode, Mode::Off) {
         return;
     }
-    if ui
-        .button(tr!("Mark here"))
+    if crate::icons::button(ui, crate::icons::MAP_PIN, tr!("Mark here"))
         .on_hover_text(tr!(
             "Mark the place at the top of your chart for the whole band, e.g. where a rehearsal goes on"
         ))
@@ -283,8 +282,7 @@ pub(crate) fn mark_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) 
         Mode::Off => false,
     };
     if has_mark
-        && ui
-            .button(tr!("Clear mark"))
+        && crate::icons::button(ui, crate::icons::X, tr!("Clear mark"))
             .on_hover_text(tr!("Remove the mark for everyone"))
             .clicked()
     {
@@ -688,8 +686,7 @@ fn cue_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
                 .desired_width(260.0),
         );
         let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
-        if (ui
-            .button(tr!("Send"))
+        if (crate::icons::button(ui, crate::icons::MEGAPHONE, tr!("Send"))
             .on_hover_text(tr!("Send the text to every band member (Enter)"))
             .clicked()
             || enter)
@@ -757,7 +754,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                 Mode::Off => {
                     crate::theme::section(ui, tr!("Lead the band"));
                     ui.label(tr!("Band members follow your setlist on their phones, tablets or computers – on the same Wi-Fi, no app needed."));
-                    if ui.add(crate::theme::primary(tr!("Start live session"))).on_hover_text(tr!("Serve the band viewer on this network and show its address and QR code")).clicked() {
+                    if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::BROADCAST, tr!("Start live session")))), tr!("Start live session")).on_hover_text(tr!("Serve the band viewer on this network and show its address and QR code")).clicked() {
                         action = Some("host");
                     }
                     ui.add_space(8.0);
@@ -780,8 +777,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                             crate::theme::led(ui, p.ok, name);
                             ui.label(egui::RichText::new(name).strong());
                             ui.small(address);
-                            if ui
-                                .add(crate::theme::primary(tr!("Join")))
+                            if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::USERS_THREE, tr!("Join")))), tr!("Join"))
                                 .on_hover_text(tr!("Follow this leader"))
                                 .clicked()
                             {
@@ -797,7 +793,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                                 .hint_text("192.168.1.20:8787")
                                 .desired_width(220.0),
                         );
-                        if ui.button(tr!("Join")).on_hover_text(tr!("Follow the leader at this address")).clicked() {
+                        if crate::icons::button(ui, crate::icons::USERS_THREE, tr!("Join")).on_hover_text(tr!("Follow the leader at this address")).clicked() {
                             action = Some("join");
                         }
                     });
@@ -846,7 +842,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                         });
                     }
                     ui.separator();
-                    if ui.button(tr!("End live session")).on_hover_text(tr!("Tell everyone the session is over and stop serving")).clicked() {
+                    if crate::icons::button(ui, crate::icons::STOP, tr!("End live session")).on_hover_text(tr!("Tell everyone the session is over and stop serving")).clicked() {
                         action = Some("stop");
                     }
                 }
@@ -855,7 +851,7 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
                 } => {
                     ui.label(tr!("Following {address}", address = address));
                     ui.label(status.as_str());
-                    if ui.button(tr!("Leave")).on_hover_text(tr!("Stop following the leader")).clicked() {
+                    if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Leave")).on_hover_text(tr!("Stop following the leader")).clicked() {
                         action = Some("stop");
                     }
                 }
@@ -953,8 +949,7 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 ui.label(status.as_str());
             }
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui
-                    .button(tr!("Leave"))
+                if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Leave"))
                     .on_hover_text(tr!("Stop following the leader"))
                     .clicked()
                 {

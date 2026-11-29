@@ -1,5 +1,6 @@
 //! Setlist view and editor.
 
+use crate::icons;
 use crate::{GigCraftApp, View, perform};
 use gigcraft_model::SetlistId;
 use serde_json::{Value, json};
@@ -77,16 +78,24 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
             );
         }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if ui
-                .add(crate::theme::primary(tr!("Perform")))
-                .on_hover_text(tr!("Stage view for this setlist"))
-                .clicked()
+            if crate::named(
+                ui.add(crate::theme::primary(&icons::with(
+                    icons::PLAY,
+                    tr!("Perform"),
+                ))),
+                tr!("Perform"),
+            )
+            .on_hover_text(tr!("Stage view for this setlist"))
+            .clicked()
             {
                 cmds.push(("__perform", Value::Null));
             }
-            let label = if editing { tr!("Done") } else { tr!("Edit") };
-            if ui
-                .button(label)
+            let (icon, label) = if editing {
+                (icons::CHECK, tr!("Done"))
+            } else {
+                (icons::PENCIL_SIMPLE, tr!("Edit"))
+            };
+            if icons::button(ui, icon, label)
                 .on_hover_text(tr!(
                     "Add, move and remove songs and breaks; set the key and a note for this gig"
                 ))
@@ -94,16 +103,14 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
             {
                 cmds.push(("__toggle_edit", Value::Null));
             }
-            if ui
-                .button(tr!("Copy as text"))
+            if icons::button(ui, icons::COPY, tr!("Copy as text"))
                 .on_hover_text(tr!("For mail, chat or printing"))
                 .clicked()
             {
                 cmds.push(("__copy", Value::Null));
             }
             if editing
-                && ui
-                    .button(tr!("Move to trash"))
+                && icons::button(ui, icons::TRASH, tr!("Move to trash"))
                     .on_hover_text(tr!(
                         "Move this setlist to the library's trash; Undo brings it back"
                     ))
@@ -139,22 +146,21 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
     let mut item_index = 0usize;
     egui::ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
         for (si, set) in sets.iter().enumerate() {
-            ui.add_space(8.0);
+            ui.add_space(10.0);
             ui.horizontal(|ui| {
+                crate::theme::section(ui, set["name"].as_str().unwrap_or_default());
                 ui.label(
-                    egui::RichText::new(format!(
-                        "{}  ({})",
-                        set["name"].as_str().unwrap_or_default(),
-                        set["duration"].as_str().unwrap_or_default()
+                    egui::RichText::new(icons::with(
+                        icons::TIMER,
+                        set["duration"].as_str().unwrap_or_default(),
                     ))
-                    .size(size * 1.1)
-                    .strong(),
+                    .weak(),
                 );
                 if editing {
-                    if ui.small_button(tr!("Add break")).on_hover_text(tr!("Add a break with a countdown at the end of this set")).clicked() {
+                    if crate::named(ui.small_button(icons::with(icons::COFFEE, tr!("Add break"))), tr!("Add break")).on_hover_text(tr!("Add a break with a countdown at the end of this set")).clicked() {
                         cmds.push(("setlist.add_break", json!({"id": sid, "set": si, "minutes": 15})));
                     }
-                    if set_count > 1 && ui.small_button(tr!("Remove set")).on_hover_text(tr!("Remove this set and its entries")).clicked() {
+                    if set_count > 1 && crate::named(ui.small_button(icons::with(icons::TRASH, tr!("Remove set"))), tr!("Remove set")).on_hover_text(tr!("Remove this set and its entries")).clicked() {
                         cmds.push(("setlist.remove_set", json!({"id": sid, "set": si})));
                     }
                 }
@@ -167,16 +173,16 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
                 item_index += 1;
                 ui.horizontal(|ui| {
                     if editing {
-                        if ui.add_enabled(ei > 0, egui::Button::new(tr!("Up")).small()).on_hover_text(tr!("Move up")).clicked() {
+                        if crate::named(ui.add_enabled(ei > 0, egui::Button::new(icons::ARROW_UP).small()), tr!("Move up")).on_hover_text(tr!("Move up")).clicked() {
                             cmds.push(("setlist.move_entry", json!({"id": sid, "from_set": si, "from": ei, "to": ei - 1})));
                         }
-                        if ui.add_enabled(ei + 1 < len, egui::Button::new(tr!("Down")).small()).on_hover_text(tr!("Move down")).clicked() {
+                        if crate::named(ui.add_enabled(ei + 1 < len, egui::Button::new(icons::ARROW_DOWN).small()), tr!("Move down")).on_hover_text(tr!("Move down")).clicked() {
                             cmds.push(("setlist.move_entry", json!({"id": sid, "from_set": si, "from": ei, "to": ei + 1})));
                         }
-                        if si + 1 < set_count && ui.small_button(tr!("To next set")).on_hover_text(tr!("Move to the start of the next set")).clicked() {
+                        if si + 1 < set_count && crate::named(ui.small_button(icons::ARROW_BEND_DOWN_RIGHT), tr!("To next set")).on_hover_text(tr!("Move to the start of the next set")).clicked() {
                             cmds.push(("setlist.move_entry", json!({"id": sid, "from_set": si, "from": ei, "to_set": si + 1, "to": 0})));
                         }
-                        if ui.small_button(tr!("Remove")).on_hover_text(tr!("Remove from this setlist – the song stays in the library")).clicked() {
+                        if crate::named(ui.small_button(icons::X), tr!("Remove")).on_hover_text(tr!("Remove from this setlist – the song stays in the library")).clicked() {
                             cmds.push(("setlist.remove_entry", json!({"id": sid, "set": si, "index": ei})));
                         }
                     }
@@ -189,14 +195,21 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
                                 cmds.push(("setlist.update_entry", json!({"id": sid, "set": si, "index": ei, "fields": {"minutes": minutes}})));
                             }
                         } else {
-                            ui.label(egui::RichText::new(format!("— {label} {} min —", e["minutes"])).size(size * 0.8).weak());
+                            ui.add_space(26.0);
+                            ui.label(egui::RichText::new(icons::with(icons::COFFEE, &format!("{label} · {} min", e["minutes"]))).size(size * 0.8).weak());
                         }
                         return;
                     }
                     n += 1;
                     let missing = e["missing"] == true;
                     let title = e["title"].as_str().unwrap_or(tr!("(missing song)"));
-                    let mut text = egui::RichText::new(format!("{n}. {title}")).size(size);
+                    if !editing {
+                        ui.add_sized(
+                            [22.0, size],
+                            egui::Label::new(egui::RichText::new(n.to_string()).size(size * 0.8).weak()),
+                        );
+                    }
+                    let mut text = egui::RichText::new(if editing { format!("{n}. {title}") } else { title.to_string() }).size(size);
                     if missing {
                         text = text.strikethrough().weak();
                     }
@@ -233,40 +246,45 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
                         if r.lost_focus() && notes.as_str() != e["notes"].as_str().unwrap_or_default() {
                             cmds.push(("setlist.update_entry", json!({"id": sid, "set": si, "index": ei, "fields": {"notes": notes.clone()}})));
                         }
-                        let mut optional = e[tr!("optional")] == true;
+                        let mut optional = e["optional"] == true;
                         if ui.checkbox(&mut optional, tr!("optional")).on_hover_text(tr!("Play only if there is time")).changed() {
                             cmds.push(("setlist.update_entry", json!({"id": sid, "set": si, "index": ei, "fields": {"optional": optional}})));
                         }
                     } else {
-                        if let Some(k) = e["key"].as_str() {
-                            ui.label(egui::RichText::new(format!("[{k}]")).size(size));
-                        }
-                        if e[tr!("optional")] == true {
+                        if e["optional"] == true {
                             ui.label(egui::RichText::new(tr!("(optional)")).size(size * 0.8).weak());
+                        }
+                        // The key at the right edge.
+                        if let Some(k) = e["key"].as_str() {
+                            ui.add_space((ui.available_width() - 64.0).max(8.0));
+                            crate::theme::readout(ui, tr!("Key"), k, 13.0);
                         }
                     }
                 });
                 if !editing
                     && let Some(note) = e["notes"].as_str().filter(|x| !x.is_empty())
                 {
-                    ui.label(egui::RichText::new(format!("    {note}")).size(size * 0.75).italics());
+                    ui.horizontal(|ui| {
+                        ui.add_space(30.0);
+                        ui.label(egui::RichText::new(note).size(size * 0.75).italics().color(crate::theme::pal(ui).note));
+                    });
                 }
             }
         }
         if editing {
             ui.add_space(12.0);
             ui.horizontal(|ui| {
-                if ui.button(tr!("Add set")).on_hover_text(tr!("Add another set, e.g. an encore")).clicked() {
+                if icons::button(ui, icons::PLUS, tr!("Add set")).on_hover_text(tr!("Add another set, e.g. an encore")).clicked() {
                     cmds.push(("setlist.add_set", json!({"id": sid})));
                 }
             });
             ui.add_space(8.0);
             crate::theme::section(ui, tr!("Add songs"));
-            ui.add(egui::TextEdit::singleline(&mut app.setlist_ui.add_query).hint_text(tr!("Search the library")));
+            ui.add(egui::TextEdit::singleline(&mut app.setlist_ui.add_query).hint_text(icons::with(icons::MAGNIFYING_GLASS, tr!("Search the library"))));
             if let Some(engine) = &app.engine {
                 for song in engine.library().search(&app.setlist_ui.add_query).into_iter().take(12) {
                     ui.horizontal(|ui| {
-                        if ui.small_button(tr!("Add")).on_hover_text(tr!("Add to the end of this setlist")).clicked() {
+                        if crate::named(ui.small_button(icons::with(icons::PLUS, tr!("Add"))), tr!("Add")).on_hover_text(tr!("Add to the end of this setlist")).clicked() {
                             cmds.push(("setlist.add_song", json!({"id": sid, "song": song.id.to_string()})));
                         }
                         ui.label(song.display_name());
@@ -353,7 +371,7 @@ fn setlist_text(d: &Value) -> String {
             if let Some(k) = e["key"].as_str() {
                 out.push_str(&format!("  [{k}]"));
             }
-            if e[tr!("optional")] == true {
+            if e["optional"] == true {
                 out.push_str("  (optional)");
             }
             if let Some(note) = e["notes"].as_str().filter(|x| !x.is_empty()) {

@@ -151,6 +151,22 @@ pub(crate) fn visuals(dark: bool) -> Visuals {
 
 /// Install both themes; egui follows the system setting.
 pub(crate) fn install(ctx: &egui::Context) {
+    // The icon font comes after the text fonts: icons in any label.
+    let mut fonts = egui::FontDefinitions::default();
+    fonts.font_data.insert(
+        "phosphor".into(),
+        std::sync::Arc::new(egui::FontData::from_static(include_bytes!(
+            "../assets/fonts/Phosphor.ttf"
+        ))),
+    );
+    for family in [egui::FontFamily::Proportional, egui::FontFamily::Monospace] {
+        fonts
+            .families
+            .entry(family)
+            .or_default()
+            .push("phosphor".into());
+    }
+    ctx.set_fonts(fonts);
     for (theme, dark) in [(Theme::Dark, true), (Theme::Light, false)] {
         ctx.set_visuals_of(theme, visuals(dark));
         ctx.style_mut_of(theme, |s| {
@@ -233,6 +249,84 @@ pub(crate) fn card<R>(ui: &mut egui::Ui, add: impl FnOnce(&mut egui::Ui) -> R) -
 }
 
 /// The primary action of a screen (Save, Perform, Start live session).
+/// A row of a list (songs, setlists, history): the whole width is the target,
+/// selected rows get the accent bar and a raised background.
+pub(crate) fn list_row(
+    ui: &mut egui::Ui,
+    selected: bool,
+    title: &str,
+    sub: &str,
+    badge: Option<&str>,
+) -> egui::Response {
+    let p = pal(ui);
+    let width = ui.available_width();
+    let height = if sub.is_empty() { 30.0 } else { 42.0 };
+    let (rect, r) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::click());
+    let painter = ui.painter();
+    if selected || r.hovered() {
+        painter.rect_filled(
+            rect,
+            CornerRadius::same(6),
+            if selected { p.raised } else { p.panel },
+        );
+    }
+    if selected {
+        painter.rect_filled(
+            egui::Rect::from_min_size(
+                rect.min + egui::vec2(0.0, 6.0),
+                egui::vec2(3.0, height - 12.0),
+            ),
+            CornerRadius::same(2),
+            p.accent,
+        );
+    }
+    let x = rect.left() + 12.0;
+    let title_font = egui::FontId::proportional(14.0);
+    let title_y = if sub.is_empty() {
+        rect.center().y
+    } else {
+        rect.top() + 14.0
+    };
+    let mut right = rect.right() - 8.0;
+    if let Some(b) = badge {
+        let g = painter.layout_no_wrap(b.to_string(), egui::FontId::proportional(13.0), p.chord);
+        right -= g.size().x;
+        painter.galley(egui::pos2(right, title_y - g.size().y / 2.0), g, p.chord);
+        right -= 6.0;
+    }
+    let title_g = painter.layout(
+        title.to_string(),
+        title_font,
+        if selected {
+            p.text
+        } else {
+            ui.visuals().text_color()
+        },
+        (right - x).max(10.0),
+    );
+    painter.galley(
+        egui::pos2(x, title_y - title_g.size().y.min(18.0) / 2.0),
+        title_g,
+        p.text,
+    );
+    if !sub.is_empty() {
+        let g = painter.layout(
+            sub.to_string(),
+            egui::FontId::proportional(11.5),
+            p.dim,
+            (rect.right() - x - 8.0).max(10.0),
+        );
+        painter.galley(egui::pos2(x, rect.top() + 25.0), g, p.dim);
+    }
+    let label = if sub.is_empty() {
+        title.to_string()
+    } else {
+        format!("{title}, {sub}")
+    };
+    r.widget_info(|| egui::WidgetInfo::selected(egui::Role::ListItem, true, selected, &label));
+    r
+}
+
 pub(crate) fn primary(text: &str) -> egui::Button<'static> {
     let p = palette(true);
     egui::Button::new(

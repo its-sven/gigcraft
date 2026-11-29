@@ -11,6 +11,7 @@ mod audio_ui;
 mod auto_scroll;
 mod chart_view;
 mod help;
+mod icons;
 mod live_ui;
 mod notes_ui;
 mod perform;
@@ -563,13 +564,20 @@ impl GigCraftApp {
         ui.horizontal(|ui| {
             let mut want_demo = None;
             if self.hooks.pick_folder.is_some() {
-                ui.menu_button(tr!("Library"), |ui| {
-                    if ui.button(tr!("Open library…")).on_hover_text(tr!("Open a folder with GigCraft songs and setlists – also one shared through iCloud Drive, Nextcloud or Syncthing")).clicked() {
+                // The library menu carries the library's name.
+                let name = self
+                    .engine
+                    .as_ref()
+                    .map_or_else(|| tr!("Library").to_string(), |e| e.library().info().name.clone());
+                ui.menu_button(icons::with(icons::FOLDER_OPEN, &name), |ui| {
+                    if icons::button(ui, icons::FOLDER, tr!("Open library…"))
+                        .on_hover_text(tr!("Open a folder with GigCraft songs and setlists – also one shared through iCloud Drive, Nextcloud or Syncthing"))
+                        .clicked()
+                    {
                         want_demo = Some(false);
                         ui.close();
                     }
-                    if ui
-                        .button(tr!("New demo library…"))
+                    if icons::button(ui, icons::STAR, tr!("New demo library…"))
                         .on_hover_text(tr!(
                             "Creates a folder “GigCraft Demo” in the folder you pick"
                         ))
@@ -580,7 +588,10 @@ impl GigCraftApp {
                     }
                     ui.separator();
                     if ui
-                        .add_enabled(self.engine.is_some(), egui::Button::new(tr!("History…")))
+                        .add_enabled(
+                            self.engine.is_some(),
+                            egui::Button::new(icons::with(icons::CLOCK_COUNTER_CLOCKWISE, tr!("History…"))),
+                        )
                         .on_hover_text(tr!("What was played when (a song counts after 30 seconds on stage)"))
                         .clicked()
                     {
@@ -589,7 +600,10 @@ impl GigCraftApp {
                     }
                     let open = self.engine.as_ref().map(|e| e.library().root().to_path_buf());
                     if ui
-                        .add_enabled(open.is_some(), egui::Button::new(tr!("Back up now…")))
+                        .add_enabled(
+                            open.is_some(),
+                            egui::Button::new(icons::with(icons::ARCHIVE, tr!("Back up now…"))),
+                        )
                         .on_hover_text(tr!("Save the whole library as one ZIP file in a folder you pick"))
                         .clicked()
                     {
@@ -601,8 +615,7 @@ impl GigCraftApp {
                         ui.close();
                     }
                     if let Some(dir) = self.hooks.backup_dir.clone()
-                        && ui
-                            .button(tr!("Open backups folder"))
+                        && icons::button(ui, icons::FOLDER_OPEN, tr!("Open backups folder"))
                             .on_hover_text(tr!("GigCraft saves each library once a day there and keeps the last 14"))
                             .clicked()
                     {
@@ -628,55 +641,63 @@ impl GigCraftApp {
                     e.redo_label().map(str::to_string),
                 )
             });
-            if ui
-                .add_enabled(undo.is_some(), egui::Button::new(tr!("Undo")))
-                .on_hover_text(undo.unwrap_or_default())
-                .clicked()
+            let undo_tip = undo
+                .as_ref()
+                .map_or_else(|| tr!("Undo").to_string(), |l| format!("{}: {l}", tr!("Undo")));
+            if crate::named(
+                ui.add_enabled(undo.is_some(), egui::Button::new(egui::RichText::new(icons::ARROW_COUNTER_CLOCKWISE).size(16.0))),
+                tr!("Undo"),
+            )
+            .on_hover_text(undo_tip)
+            .on_disabled_hover_text(tr!("Undo"))
+            .clicked()
             {
                 self.run("edit.undo", Value::Null);
                 self.song_draft = None;
             }
-            if ui
-                .add_enabled(redo.is_some(), egui::Button::new(tr!("Redo")))
-                .on_hover_text(redo.unwrap_or_default())
-                .clicked()
+            let redo_tip = redo
+                .as_ref()
+                .map_or_else(|| tr!("Redo").to_string(), |l| format!("{}: {l}", tr!("Redo")));
+            if crate::named(
+                ui.add_enabled(redo.is_some(), egui::Button::new(egui::RichText::new(icons::ARROW_CLOCKWISE).size(16.0))),
+                tr!("Redo"),
+            )
+            .on_hover_text(redo_tip)
+            .on_disabled_hover_text(tr!("Redo"))
+            .clicked()
             {
                 self.run("edit.redo", Value::Null);
                 self.song_draft = None;
             }
-            if ui
-                .button(tr!("Live…"))
+            ui.separator();
+            if icons::button(ui, icons::BROADCAST, tr!("Live"))
                 .on_hover_text(tr!("Play together: the band follows your setlist"))
                 .clicked()
             {
                 self.live.open = !self.live.open;
             }
-            if ui
-                .button(tr!("Rig…"))
+            if icons::button(ui, icons::SLIDERS_HORIZONTAL, tr!("Rig"))
                 .on_hover_text(tr!("MIDI devices, pedals, footswitches and the audio output"))
                 .clicked()
             {
                 self.rig_ui.open = !self.rig_ui.open;
             }
-            if ui
-                .button(tr!("Help"))
-                .on_hover_text(tr!("How GigCraft works, and keyboard shortcuts (F1)"))
-                .clicked()
-            {
-                self.help.open = !self.help.open;
-            }
-            ui.separator();
-            ui.label(tr!("Text size"));
-            ui.add(egui::Slider::new(&mut self.font_size, 12.0..=48.0).show_value(false))
-                .widget_info(|| {
-                    egui::WidgetInfo::slider(true, f64::from(self.font_size), tr!("Text size"))
-                });
-            self.language_picker(ui);
-            if let Some(e) = &self.engine {
-                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                    ui.label(egui::RichText::new(&e.library().info().name).strong());
-                });
-            }
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if icons::icon_button(ui, icons::QUESTION, tr!("Help"))
+                    .on_hover_text(tr!("How GigCraft works, and keyboard shortcuts (F1)"))
+                    .clicked()
+                {
+                    self.help.open = !self.help.open;
+                }
+                self.language_picker(ui);
+                ui.add(egui::Slider::new(&mut self.font_size, 12.0..=48.0).show_value(false))
+                    .on_hover_text(tr!("Text size"))
+                    .widget_info(|| {
+                        egui::WidgetInfo::slider(true, f64::from(self.font_size), tr!("Text size"))
+                    });
+                ui.label(egui::RichText::new(icons::TEXT_AA).size(16.0))
+                    .on_hover_text(tr!("Text size"));
+            });
         });
     }
 
@@ -690,7 +711,7 @@ impl GigCraftApp {
         };
         let mut pick = None;
         egui::ComboBox::from_id_salt("language")
-            .selected_text(current)
+            .selected_text(icons::with(icons::GLOBE, &current))
             .show_ui(ui, |ui| {
                 if ui
                     .selectable_label(
@@ -722,46 +743,63 @@ impl GigCraftApp {
 
     fn sidebar(&mut self, ui: &mut egui::Ui) {
         ui.horizontal(|ui| {
-            ui.selectable_value(&mut self.view, View::Songs, tr!("Songs"))
-                .on_hover_text(tr!("All songs in the library"));
-            ui.selectable_value(&mut self.view, View::Setlists, tr!("Setlists"))
-                .on_hover_text(tr!("Running orders for gigs and rehearsals"));
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                let (label, cmd) = match self.view {
-                    View::Songs => (tr!("New song"), "song"),
-                    View::Setlists => (tr!("New setlist"), "setlist"),
-                };
-                if ui
-                    .small_button(label)
-                    .on_hover_text(tr!("Create one and open the editor"))
-                    .clicked()
-                {
-                    self.create(cmd);
-                }
-            });
+            ui.selectable_value(
+                &mut self.view,
+                View::Songs,
+                icons::with(icons::MUSIC_NOTES, tr!("Songs")),
+            )
+            .on_hover_text(tr!("All songs in the library"));
+            ui.selectable_value(
+                &mut self.view,
+                View::Setlists,
+                icons::with(icons::LIST_NUMBERS, tr!("Setlists")),
+            )
+            .on_hover_text(tr!("Running orders for gigs and rehearsals"));
         });
-        if self.view == View::Songs {
-            ui.horizontal(|ui| {
-                if self.hooks.pick_file.is_some()
-                    && ui
-                        .small_button(tr!("Import file…"))
-                        .on_hover_text(tr!(
-                            "ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window."
-                        ))
+        ui.add_space(2.0);
+        ui.horizontal(|ui| {
+            let (label, cmd) = match self.view {
+                View::Songs => (tr!("New song"), "song"),
+                View::Setlists => (tr!("New setlist"), "setlist"),
+            };
+            if crate::named(ui.add(theme::primary(&icons::with(icons::PLUS, label))), label)
+                .on_hover_text(tr!("Create one and open the editor"))
+                .clicked()
+            {
+                self.create(cmd);
+            }
+            if self.view == View::Songs {
+                let mut pick = false;
+                let mut paste = false;
+                ui.menu_button(icons::with(icons::DOWNLOAD_SIMPLE, tr!("Import")), |ui| {
+                    if self.hooks.pick_file.is_some()
+                        && icons::button(ui, icons::FILE_ARROW_DOWN, tr!("Import file…"))
+                            .on_hover_text(tr!(
+                                "ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window."
+                            ))
+                            .clicked()
+                    {
+                        pick = true;
+                        ui.close();
+                    }
+                    if icons::button(ui, icons::CLIPBOARD_TEXT, tr!("Paste…"))
+                        .on_hover_text(tr!("A song, Ultimate Guitar links or a shared playlist link"))
                         .clicked()
-                    && let Some(path) = self.hooks.pick_file.as_ref().and_then(|p| p())
-                {
+                    {
+                        paste = true;
+                        ui.close();
+                    }
+                    ui.separator();
+                    ui.label(egui::RichText::new(tr!("Or drop files on the window.")).small().weak());
+                });
+                if pick && let Some(path) = self.hooks.pick_file.as_ref().and_then(|p| p()) {
                     self.import_path(path);
                 }
-                if ui
-                    .small_button(tr!("Paste…"))
-                    .on_hover_text(tr!("A song, Ultimate Guitar links or a shared playlist link"))
-                    .clicked()
-                {
+                if paste {
                     self.paste = Some(String::new());
                 }
-            });
-        }
+            }
+        });
         ui.separator();
         let Some(engine) = &self.engine else { return };
         let mut pick_song = None;
@@ -770,42 +808,22 @@ impl GigCraftApp {
             View::Songs => {
                 ui.add(
                     egui::TextEdit::singleline(&mut self.query)
-                        .hint_text(tr!("Search: words, \"phrase\", -not")),
+                        .hint_text(icons::with(
+                            icons::MAGNIFYING_GLASS,
+                            tr!("Search: words, \"phrase\", -not"),
+                        ))
+                        .desired_width(f32::INFINITY),
                 );
                 ui.add_space(4.0);
                 egui::ScrollArea::vertical()
                     .auto_shrink(false)
                     .show(ui, |ui| {
-                        let p = theme::pal(ui);
+                        ui.spacing_mut().item_spacing.y = 2.0;
                         for song in engine.library().search(&self.query) {
                             let selected = self.song == Some(song.id);
-                            // Title, then artist and key small; "UG" when the
-                            // song has its Ultimate Guitar link.
-                            let mut job = egui::text::LayoutJob::default();
-                            let body = egui::TextStyle::Body.resolve(ui.style());
-                            let small = egui::TextStyle::Small.resolve(ui.style());
-                            job.append(
-                                &song.title,
-                                0.0,
-                                egui::TextFormat::simple(
-                                    body,
-                                    if selected {
-                                        p.text
-                                    } else {
-                                        ui.visuals().text_color()
-                                    },
-                                ),
-                            );
                             let has_ug = song.links.iter().any(|l| {
                                 gigcraft_formats::ultimate_guitar::is_ultimate_guitar(&l.url)
                             });
-                            if has_ug {
-                                job.append(
-                                    "  UG",
-                                    0.0,
-                                    egui::TextFormat::simple(small.clone(), p.chord),
-                                );
-                            }
                             let sub: Vec<String> = [
                                 song.artist.clone(),
                                 song.key
@@ -816,14 +834,13 @@ impl GigCraftApp {
                             .into_iter()
                             .filter(|s| !s.is_empty())
                             .collect();
-                            if !sub.is_empty() {
-                                job.append(
-                                    &format!("\n{}", sub.join(" · ")),
-                                    0.0,
-                                    egui::TextFormat::simple(small, ui.visuals().weak_text_color()),
-                                );
-                            }
-                            let r = ui.selectable_label(selected, job);
+                            let r = theme::list_row(
+                                ui,
+                                selected,
+                                &song.title,
+                                &sub.join(" · "),
+                                has_ug.then_some(icons::LINK),
+                            );
                             let r = if has_ug {
                                 r.on_hover_text(tr!("Has its Ultimate Guitar link"))
                             } else {
@@ -839,14 +856,26 @@ impl GigCraftApp {
                 egui::ScrollArea::vertical()
                     .auto_shrink(false)
                     .show(ui, |ui| {
+                        ui.spacing_mut().item_spacing.y = 2.0;
                         for list in engine.library().setlists() {
-                            let label = match &list.date {
-                                Some(d) => format!("{d}  {}", list.name),
-                                None => list.name.clone(),
-                            };
-                            if ui
-                                .selectable_label(self.setlist == Some(list.id), label)
-                                .clicked()
+                            let songs: usize = list
+                                .sets
+                                .iter()
+                                .flat_map(|s| &s.entries)
+                                .filter(|e| matches!(e, gigcraft_model::Entry::Song(_)))
+                                .count();
+                            let mut sub = trn!(songs, "{n} song", "{n} songs");
+                            if let Some(d) = &list.date {
+                                sub = format!("{d} · {sub}");
+                            }
+                            if theme::list_row(
+                                ui,
+                                self.setlist == Some(list.id),
+                                &list.name,
+                                &sub,
+                                None,
+                            )
+                            .clicked()
                             {
                                 pick_list = Some(list.id);
                             }
@@ -1165,8 +1194,7 @@ impl GigCraftApp {
                         .desired_width(f32::INFINITY),
                 );
                 ui.horizontal(|ui| {
-                    if ui
-                        .add(theme::primary(tr!("Import")))
+                    if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::DOWNLOAD_SIMPLE, tr!("Import")))), tr!("Import"))
                         .on_hover_text(tr!(
                             "GigCraft sees what it is: a song, tab links (one song each, with title, artist, key and capo) or a playlist (a setlist)"
                         ))
@@ -1319,7 +1347,12 @@ impl eframe::App for GigCraftApp {
                         ui.visuals().text_color()
                     };
                     ui.colored_label(color, msg);
-                    if ui.small_button(tr!("Close")).clicked() {
+                    if crate::named(
+                        ui.small_button(crate::icons::with(crate::icons::X, tr!("Close"))),
+                        tr!("Close"),
+                    )
+                    .clicked()
+                    {
                         self.message = None;
                     }
                 });

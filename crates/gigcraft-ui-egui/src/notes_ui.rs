@@ -295,10 +295,13 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context) {
                 save = ui
                     .add_enabled(
                         !ed.text.trim().is_empty(),
-                        crate::theme::primary(tr!("Save")),
+                        crate::theme::primary(&crate::icons::with(
+                            crate::icons::FLOPPY_DISK,
+                            tr!("Save"),
+                        )),
                     )
                     .clicked();
-                cancel = ui.button(tr!("Cancel")).clicked();
+                cancel = crate::icons::button(ui, crate::icons::X, tr!("Cancel")).clicked();
             });
         });
     if save {

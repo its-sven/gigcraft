@@ -417,11 +417,15 @@ pub(crate) fn transport(app: &mut GigCraftApp, ui: &mut egui::Ui, song: Option<S
         tr!("Start the backing tracks and click (key P)")
     };
     let button = if playing {
-        egui::Button::new(egui::RichText::new(label).strong())
+        egui::Button::new(
+            egui::RichText::new(crate::icons::with(crate::icons::STOP, label)).strong(),
+        )
     } else {
-        crate::theme::primary(label)
+        crate::theme::primary(&crate::icons::with(crate::icons::PLAY, label))
     };
-    if ui.add(button).on_hover_text(tip).clicked()
+    if crate::named(ui.add(button), label)
+        .on_hover_text(tip)
+        .clicked()
         && let Some(c) = app.hooks.audio.as_mut().and_then(|h| h.controller())
     {
         let _ = if playing {
@@ -481,8 +485,7 @@ pub(crate) fn settings(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             })
             .response
             .on_hover_text(tr!("Where backing tracks and the click play; an audio interface with more outputs can send the click to in-ears only"));
-        if ui
-            .small_button(tr!("Refresh"))
+        if crate::named(ui.small_button(crate::icons::with(crate::icons::ARROW_CLOCKWISE, tr!("Refresh"))), tr!("Refresh"))
             .on_hover_text(tr!("Look for audio devices again"))
             .clicked()
         {
@@ -521,8 +524,12 @@ pub(crate) fn settings(app: &mut GigCraftApp, ui: &mut egui::Ui) {
         } else {
             tr!("Test click")
         };
-        if ui
-            .small_button(label)
+        let icon = if app.audio.testing {
+            crate::icons::STOP
+        } else {
+            crate::icons::PLAY
+        };
+        if crate::named(ui.small_button(crate::icons::with(icon, label)), label)
             .on_hover_text(tr!("Play a click at 120 BPM to check the output"))
             .clicked()
         {

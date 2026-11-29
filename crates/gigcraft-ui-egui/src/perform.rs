@@ -163,8 +163,7 @@ fn request_window(app: &mut GigCraftApp, ctx: &egui::Context, now: f64) {
             egui::ScrollArea::vertical().show(ui, |ui| {
                 for (id, title, artist, key) in &songs {
                     ui.horizontal(|ui| {
-                        if ui
-                            .add(crate::theme::primary(tr!("Play now")))
+                        if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::PLAY, tr!("Play now")))), tr!("Play now"))
                             .on_hover_text(tr!("Go to this song now"))
                             .clicked()
                         {
@@ -387,9 +386,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 tr!("Auto-scroll")
             };
             let button = if running {
-                crate::theme::primary(label)
+                crate::theme::primary(&crate::icons::with(crate::icons::PAUSE, label))
             } else {
-                egui::Button::new(label)
+                egui::Button::new(crate::icons::with(crate::icons::ARROW_LINE_DOWN, label))
             };
             if crate::named(ui.add(button), tr!("Auto-scroll"))
                 .on_hover_text(tr!(
@@ -408,8 +407,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             crate::auto_scroll::speed_control(ui, &mut f, length, 13.0);
             app.scroll_factor = f;
             ui.separator();
-            if ui
-                .button(tr!("Song…"))
+            if crate::icons::button(ui, crate::icons::PLAYLIST, tr!("Song…"))
                 .on_hover_text(tr!("Play a song that is not in the setlist (a request)"))
                 .clicked()
                 && let Some(p) = app.perform.as_mut()
@@ -419,16 +417,20 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             crate::live_ui::mark_buttons(app, ui, now);
             crate::stage_display::picker(app, ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                if ui
-                    .button(tr!("Exit"))
+                if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Exit"))
                     .on_hover_text(tr!("Escape key"))
                     .clicked()
                 {
                     clicked = Some(Action::Exit);
                 }
-                if ui
-                    .button(egui::RichText::new(tr!("PANIC")).color(ui.visuals().error_fg_color))
-                    .on_hover_text(tr!("All notes off, stop"))
+                if crate::named(
+                    ui.button(
+                        egui::RichText::new(crate::icons::with(crate::icons::WARNING_OCTAGON, tr!("PANIC")))
+                            .color(ui.visuals().error_fg_color),
+                    ),
+                    tr!("PANIC"),
+                )
+                .on_hover_text(tr!("All notes off, stop"))
                     .clicked()
                 {
                     clicked = Some(Action::Panic);
@@ -447,23 +449,27 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 egui::Button::new(egui::RichText::new(t).size(size))
                     .min_size(egui::vec2(160.0, size * 2.0))
             };
-            if ui
-                .add(big(tr!("Previous")))
-                .on_hover_text(tr!("Previous part or song (Left arrow)"))
-                .clicked()
+            if crate::named(
+                ui.add(big(&crate::icons::with(
+                    crate::icons::CARET_LEFT,
+                    tr!("Previous"),
+                ))),
+                tr!("Previous"),
+            )
+            .on_hover_text(tr!("Previous part or song (Left arrow)"))
+            .clicked()
             {
                 clicked = Some(Action::Previous);
             }
             let pal = crate::theme::palette(true);
             let next_button = egui::Button::new(
-                egui::RichText::new(tr!("Next"))
+                egui::RichText::new(crate::icons::with(tr!("Next"), crate::icons::CARET_RIGHT))
                     .size(size)
                     .color(pal.on_accent),
             )
             .fill(pal.accent)
             .min_size(egui::vec2(160.0, size * 2.0));
-            if ui
-                .add(next_button)
+            if crate::named(ui.add(next_button), tr!("Next"))
                 .on_hover_text(tr!(
                     "Next part or song (Right arrow or Space; hold for the next song)"
                 ))
@@ -654,8 +660,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                         );
                         ui.horizontal(|ui| {
                             if ui
-                                .add(crate::theme::primary(tr!(
-                                    "Load chart from Ultimate Guitar"
+                                .add(crate::theme::primary(&crate::icons::with(
+                                    crate::icons::FILE_ARROW_DOWN,
+                                    tr!("Load chart from Ultimate Guitar"),
                                 )))
                                 .on_hover_text(tr!(
                                     "Chords and lyrics from the tab page, for your own use"
@@ -664,10 +671,13 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                             {
                                 load_ug = Some((id, url.clone()));
                             }
-                            if ui
-                                .button(tr!("Open on Ultimate Guitar"))
-                                .on_hover_text(url.as_str())
-                                .clicked()
+                            if crate::icons::button(
+                                ui,
+                                crate::icons::ARROW_SQUARE_OUT,
+                                tr!("Open on Ultimate Guitar"),
+                            )
+                            .on_hover_text(url.as_str())
+                            .clicked()
                             {
                                 ui.ctx().open_url(egui::OpenUrl::new_tab(&url));
                             }

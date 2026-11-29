@@ -27,7 +27,7 @@ pub(crate) fn picker(app: &mut GigCraftApp, ui: &mut egui::Ui) {
         Mode::Chart => tr!("Screen 2: chart"),
         Mode::Lyrics => tr!("Screen 2: lyrics"),
     };
-    ui.menu_button(label, |ui| {
+    ui.menu_button(crate::icons::with(crate::icons::MONITOR, label), |ui| {
         for (mode, text) in [
             (Mode::Off, tr!("Off")),
             (Mode::Chart, tr!("Chart with chords (band)")),

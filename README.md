@@ -167,3 +167,5 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for the clean-room and licence rules.
 ## License
 
 Dual-licensed under [MIT](LICENSE-MIT) or [Apache-2.0](LICENSE-APACHE), at your option.
+
+The desktop app's icons are [Phosphor Icons](https://phosphoricons.com) (MIT, see `crates/gigcraft-ui-egui/assets/fonts/LICENSE-Phosphor.txt`).
