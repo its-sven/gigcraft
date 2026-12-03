@@ -858,15 +858,22 @@ impl GigCraftApp {
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = 2.0;
                         for list in engine.library().setlists() {
-                            let songs: usize = list
-                                .sets
-                                .iter()
-                                .flat_map(|s| &s.entries)
-                                .filter(|e| matches!(e, gigcraft_model::Entry::Song(_)))
-                                .count();
+                            let songs = list.song_entries().count();
                             let mut sub = trn!(songs, "{n} song", "{n} songs");
                             if let Some(d) = &list.date {
                                 sub = format!("{d} · {sub}");
+                            }
+                            let total = list
+                                .timing(|id| {
+                                    engine.library().song(id).and_then(|s| s.duration_secs)
+                                })
+                                .total;
+                            if total > 0 {
+                                sub.push_str(" · ");
+                                sub.push_str(&tr!(
+                                    "{total} total",
+                                    total = gigcraft_model::format_duration(total)
+                                ));
                             }
                             if theme::list_row(
                                 ui,

@@ -49,7 +49,9 @@ struct RootView: View {
                     List(model.setlists, selection: $model.selectedSetlist) { row in
                         VStack(alignment: .leading, spacing: 2) {
                             Text(row.name).font(.headline)
-                            Text([row.date ?? "", row.total].filter { !$0.isEmpty }.joined(separator: " · "))
+                            Text([row.date ?? "", String(localized: "\(row.songs) songs"),
+                                  row.total.isEmpty ? "" : String(localized: "\(row.total) total")]
+                                .filter { !$0.isEmpty }.joined(separator: " · "))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                         .tag(row.id)

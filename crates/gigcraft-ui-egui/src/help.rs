@@ -159,7 +159,9 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                     tr!(
                         "Or open your own folder with Library > Open library…. An empty folder becomes a new library."
                     ),
-                    tr!("Add songs with New song, Import file… or Paste…."),
+                    tr!(
+                        "Add songs with New song or Import: a file, a pasted song, or Ultimate Guitar links and playlists."
+                    ),
                     tr!("Make a setlist under Setlists and press Perform for the stage view."),
                 ],
             );

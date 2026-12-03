@@ -8,7 +8,7 @@
 
 ## Screenshots
 
-*Current state (2026-11-26). Demo content: songs written for GigCraft.*
+*Current state (2026-11-29). Demo content: songs written for GigCraft.*
 
 | Perform mode on iPad | Setlist editing on iPad |
 |---|---|
@@ -30,9 +30,9 @@
 |---|---|
 | <img src="docs/img/desktop-perform.png" alt="Desktop perform mode: big chart, gig note, Previous/Next, up next, presets sent" width="480"> | <img src="docs/img/desktop-song-editor.png" alt="Desktop song editor: fields, parts with program changes, ChordPro text and rendered preview side by side" width="480"> |
 
-| Setlist editor on the desktop | Song editor on iPad |
+| Setlist on the desktop | Song editor on iPad |
 |---|---|
-| <img src="docs/img/desktop-setlist-editor.png" alt="Desktop setlist editor: sets, breaks, key and note per gig, optional songs, add songs" width="480"> | <img src="docs/img/ipad-song-editor.png" alt="iPad song editor sheet: title, artist, key, tempo, parts and presets" width="400"> |
+| <img src="docs/img/desktop-setlist.png" alt="Desktop setlist: numbered songs with their key, set headers with running time, a break, gig notes; Copy as text, Edit and Perform with icons" width="480"> | <img src="docs/img/ipad-song-editor.png" alt="iPad song editor sheet: title, artist, key, tempo, parts and presets" width="400"> |
 
 | Rig: MIDI devices, pedal status, MIDI Learn | |
 |---|---|
@@ -50,7 +50,7 @@
 
 | Auftritt auf dem iPad | Setliste bearbeiten (Desktop) |
 |---|---|
-| <img src="docs/img/ipad-perform-de.png" alt="Perform mode on iPad in German: Tonart G, auf der Bühne, Zurück/Weiter, Als Nächstes" width="400"> | <img src="docs/img/desktop-setlist-editor-de.png" alt="Desktop setlist editor in German: Hoch, Runter, Ins nächste Set, Notiz für diesen Gig" width="480"> |
+| <img src="docs/img/ipad-perform-de.png" alt="Perform mode on iPad in German: Tonart G, auf der Bühne, Zurück/Weiter, Als Nächstes" width="400"> | <img src="docs/img/desktop-setlist-de.png" alt="Desktop setlist in German: Tonart readouts, Als Text kopieren, Bearbeiten, Auftritt" width="480"> |
 
 | iPad folgt dem Bandleader | Hilfe |
 |---|---|

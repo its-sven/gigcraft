@@ -34,6 +34,7 @@ struct SetlistRow: Identifiable, Hashable {
     let name: String
     let date: String?
     let total: String
+    var songs: Int = 0
 }
 
 /// The app's view of one GigCraft library, backed by the Rust core.
@@ -188,7 +189,8 @@ final class LibraryModel {
         guard let json = run("setlist.list"), let rows = json["result"] as? [[String: Any]] else { return }
         setlists = rows.compactMap { r in
             guard let id = r["id"] as? String, let name = r["name"] as? String else { return nil }
-            return SetlistRow(id: id, name: name, date: r["date"] as? String, total: r["total"] as? String ?? "")
+            return SetlistRow(id: id, name: name, date: r["date"] as? String, total: r["total"] as? String ?? "",
+                              songs: r["songs"] as? Int ?? 0)
         }
     }
 

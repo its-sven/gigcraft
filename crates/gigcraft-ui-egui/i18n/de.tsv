@@ -301,7 +301,7 @@
 	GigCraft keeps your songs and setlists in an ordinary folder on your computer – your library. There is no account and nothing is uploaded.	GigCraft speichert deine Songs und Setlisten in einem ganz normalen Ordner auf deinem Computer – deiner Bibliothek. Es gibt kein Konto, und nichts wird hochgeladen.
 	Look around: Library > New demo library… creates a library with example songs and a setlist.	Zum Umsehen: Bibliothek > Neue Demo-Bibliothek… legt eine Bibliothek mit Beispielsongs und einer Setliste an.
 	Or open your own folder with Library > Open library…. An empty folder becomes a new library.	Oder öffne deinen eigenen Ordner mit Bibliothek > Bibliothek öffnen…. Ein leerer Ordner wird zur neuen Bibliothek.
-	Add songs with New song, Import file… or Paste….	Songs fügst du mit Neuer Song, Datei importieren… oder Einfügen… hinzu.
+	Add songs with New song or Import: a file, a pasted song, or Ultimate Guitar links and playlists.	Songs fügst du mit Neuer Song oder Importieren hinzu: eine Datei, ein eingefügter Song oder Ultimate-Guitar-Links und -Playlists.
 	Make a setlist under Setlists and press Perform for the stage view.	Leg unter Setlisten eine Setliste an und drücke Auftritt für die Bühnenansicht.
 	Tip: rest the mouse on any button to see what it does.	Tipp: Halte die Maus über einen Knopf, um zu sehen, was er tut.
 	A song has its details (key, tempo, time signature, duration, capo, tags, notes), a chart, attachments and parts.	Ein Song hat Angaben (Tonart, Tempo, Taktart, Dauer, Kapo, Tags, Notizen), einen Chart, Anhänge und Teile.
@@ -542,3 +542,4 @@
 	Live	Live
 	Or drop files on the window.	Oder Dateien aufs Fenster ziehen.
 	Rig	Rig
+	{total} total	{total} gesamt

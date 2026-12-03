@@ -46,7 +46,10 @@ struct SetlistDetailView: View {
                             Button("Add break") { model.setlistCommand("setlist.add_break", ["id": setlistId, "set": set.id, "minutes": 15]) }
                         }
                     } header: {
-                        Text(verbatim: "\(set.name) (\(set.duration))")
+                        HStack(spacing: 8) {
+                            Text(verbatim: set.name)
+                            Label(set.duration, systemImage: "timer").labelStyle(.titleAndIcon).font(.caption)
+                        }
                     }
                 }
                 if editMode.isEditing {
@@ -96,7 +99,10 @@ struct SetlistDetailView: View {
     private func row(_ e: SetlistEntry, number: Int?, set: Int) -> some View {
         if e.isBreak {
             Button { if editMode.isEditing { editingEntry = EntryRef(set: set, index: e.id) } } label: {
-                Text("— \(e.title) \(e.minutes) min —").font(.footnote).foregroundStyle(.secondary).frame(maxWidth: .infinity)
+                Label("\(e.title) · \(e.minutes) min", systemImage: "cup.and.saucer")
+                    .font(.footnote).foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.leading, 30)
             }
             .buttonStyle(.plain)
         } else {
@@ -108,18 +114,21 @@ struct SetlistDetailView: View {
                     model.section = .songs
                 }
             } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack {
-                        Text(verbatim: "\(number ?? 0). \(e.title)").font(.system(size: model.fontSize)).strikethrough(e.missing)
-                        Spacer()
-                        if e.optional { Text("optional").font(.caption).foregroundStyle(.secondary) }
-                        if let k = e.key {
-                            Text(k).font(.headline.monospaced()).foregroundStyle(.tint)
-                                .accessibilityLabel("Key \(k)")
-                        }
+                HStack(alignment: .center, spacing: 10) {
+                    // Number in its own column, as on the desktop.
+                    Text(verbatim: "\(number ?? 0)").font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                        .frame(minWidth: 20, alignment: .trailing)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: e.title).font(.system(size: model.fontSize)).strikethrough(e.missing)
+                        if !e.notes.isEmpty { Text(e.notes).font(.caption).italic().foregroundStyle(.orange) }
                     }
-                    if !e.notes.isEmpty { Text(e.notes).font(.caption).italic().foregroundStyle(.secondary) }
+                    Spacer(minLength: 4)
+                    if e.optional { Text("optional").font(.caption).foregroundStyle(.secondary) }
+                    if let k = e.key {
+                        Readout(label: "Key", value: k, size: 14)
+                    }
                 }
+                .accessibilityElement(children: .combine)
             }
             .buttonStyle(.plain)
             .contextMenu {
