@@ -2,6 +2,13 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.10
+
+- **Web viewer made for phones** (band members without the app): a clear top bar (connection, setlist, song number, Follow, display settings) and a bottom bar with four big buttons – Note, Mark, Cue, Ready – with icons; cues, notes, display settings and the band list open as sheets instead of browser pop-ups; "Band 2/4 ready" at a glance; a band mark can be cleared right on its label.
+- **Simple chords in the browser too:** Display > Simple chords, with the same rules as the apps (Cmaj7 → C, D/F# → D); text size moved there as well.
+- **Smooth following:** the viewer glides along at the leader's pace instead of jumping from step to step; touching the screen pauses following for a moment.
+- Chart lines in the browser break between words, never inside one.
+
 ## 0.2.9
 
 - **Fix: Exit on the desktop stage view works again** (button and Escape key); backing tracks stop when you leave.

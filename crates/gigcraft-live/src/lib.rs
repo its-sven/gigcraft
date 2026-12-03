@@ -125,6 +125,9 @@ pub struct SongSlot {
     /// The chart already parsed and transposed (`gigcraft_chordpro::Chart` as
     /// JSON), for viewers that cannot parse ChordPro (the web viewer).
     pub chart: Option<Value>,
+    /// Chords of `chart` that read differently when simplified ("Cmaj7" →
+    /// "C"), for viewers that offer simple chords.
+    pub simple: std::collections::BTreeMap<String, String>,
     /// The band's notes at places in the chart.
     pub notes: Vec<ChartNote>,
 }

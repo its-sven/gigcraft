@@ -180,6 +180,27 @@ fn report(e: &Engine, effects: &[Effect]) -> Value {
 
 /// The show for band members (`gigcraft-live`): position, current and next
 /// item; the current song with its chart (source and parsed, in the gig key).
+/// The chart's chords that read differently when simplified, so a viewer
+/// can offer "Simple chords" with the same rules as the apps.
+pub(crate) fn simple_chords(
+    chart: &gigcraft_chordpro::Chart,
+) -> std::collections::BTreeMap<String, String> {
+    let mut out = std::collections::BTreeMap::new();
+    for block in &chart.blocks {
+        for line in &block.lines {
+            if let gigcraft_chordpro::ChartLine::Lyrics { segments } = line {
+                for chord in segments.iter().filter_map(|s| s.chord.as_deref()) {
+                    let simple = gigcraft_chordpro::simplify_chord(chord);
+                    if simple != chord {
+                        out.insert(chord.to_string(), simple);
+                    }
+                }
+            }
+        }
+    }
+    out
+}
+
 pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
     let show = e.show.as_ref()?;
     let slot = |item: &Item, with_chart: bool| match item {
@@ -207,10 +228,11 @@ pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
             } else {
                 None
             };
-            let chart = source
+            let parsed = source
                 .as_deref()
-                .map(|src| gigcraft_chordpro::parse(src, semitones).chart)
-                .and_then(|c| serde_json::to_value(c).ok());
+                .map(|src| gigcraft_chordpro::parse(src, semitones).chart);
+            let simple = parsed.as_ref().map(simple_chords).unwrap_or_default();
+            let chart = parsed.and_then(|c| serde_json::to_value(c).ok());
             Slot::Song(SongSlot {
                 song: *song,
                 title: title.clone(),
@@ -224,6 +246,7 @@ pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
                 chart_source: source,
                 semitones,
                 chart,
+                simple,
                 // The band's notes travel with the song; "mine" stay home.
                 notes: if with_chart {
                     stored

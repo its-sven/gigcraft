@@ -878,3 +878,14 @@ fn exit_ends_the_show() {
     assert_eq!(r["effects"][0]["type"], "exit");
     assert!(e.run("perform.action", &json!({"action": "next"})).is_err());
 }
+
+#[test]
+fn live_songs_carry_their_simple_chords() {
+    let chart = gigcraft_chordpro::parse("[Gmaj7]Lan[D/F#]terns [Am7]on [C]the water", 0).chart;
+    let simple = crate::perform_cmds::simple_chords(&chart);
+    assert_eq!(simple.get("Gmaj7").map(String::as_str), Some("G"));
+    assert_eq!(simple.get("D/F#").map(String::as_str), Some("D"));
+    assert_eq!(simple.get("Am7").map(String::as_str), Some("Am"));
+    // Chords that are already simple are left out.
+    assert!(!simple.contains_key("C"));
+}

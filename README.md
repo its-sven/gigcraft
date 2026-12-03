@@ -40,7 +40,7 @@
 
 | Live: the band follows on a phone (browser, no app) | Live: another GigCraft follows with its own chart |
 |---|---|
-| <img src="docs/img/phone-live-viewer.png" alt="Phone browser following the leader: song, key, gig note, chords, up next, Cue and Ready buttons" width="300"> | <img src="docs/img/desktop-live-follower.png" alt="Desktop app following a leader: current song with chart, Ready, quick cues, leave" width="480"> |
+| <img src="docs/img/phone-live-viewer.png" alt="Phone browser following the leader: Follow toggle and display settings at the top, song with key, tempo and time readouts, gig note, chords above lyrics, a band mark From here – Sam, and a bar with Note, Mark, Cue and Ready" width="300"> | <img src="docs/img/desktop-live-follower.png" alt="Desktop app following a leader: current song with chart, Ready, quick cues, leave" width="480"> |
 
 | Help (F1) and tooltips everywhere | Second screen: the chart follows the backing track |
 |---|---|
@@ -70,7 +70,7 @@
 - **Requests and history**: play a song that is not in the setlist without changing it; see what was played when and how often.
 - **Notes at chart lines**: only for this device, for all my devices, or for the band – band notes reach everyone in a live session, and band members can add them from their phone.
 - **Sync** through any shared folder (iCloud Drive, Nextcloud, Syncthing): changes from other devices appear within seconds; conflicting saves are caught instead of overwriting.
-- **Live sessions**: one device – computer, iPad or iPhone – leads the show; band members follow on the same Wi-Fi – in any browser via QR code, or in GigCraft (desktop, iPad, iPhone) with their own chart and their own pedal presets. Ready status and cues ("last chorus") for everyone. Nothing leaves the local network.
+- **Live sessions**: one device – computer, iPad or iPhone – leads the show; band members follow on the same Wi-Fi – in any browser via QR code, or in GigCraft (desktop, iPad, iPhone) with their own chart and their own pedal presets. Ready status and cues ("last chorus") for everyone. The browser viewer is made for phones: big buttons, simple chords, text size, and it glides along smoothly with the leader. Nothing leaves the local network.
 - **Backing tracks and click** (desktop, iPad, iPhone): audio files per song with volume, pan, mute and output pair (click to the in-ears on outputs 3/4), click with count-in, Play/Stop in perform mode; the next song loads in the background.
 - **Look**: calm, modern surfaces with a light touch of stage gear – an amber LED accent, values like key, tempo and position in small display readouts, status lights; light and dark follow the system, the stage views are dark.
 - **Second screen and following the track**: a window for a monitor or projector (desktop) or an external display (iPad, AirPlay/HDMI) shows the current song large, chart or lyrics only; with section start times the chart follows the backing track.

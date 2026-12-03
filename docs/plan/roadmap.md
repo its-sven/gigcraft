@@ -103,6 +103,7 @@ Order matters: each step is usable on its own.
 | 8 From rehearsals (0.2.3) | done: one import for text, links, web shortcuts and saved pages; Ultimate Guitar details (title, artist, key, capo, tuning, never the chart) and the link kept and shown; auto-scroll (stage view everywhere, song view on iOS; key S, footswitch); iPhone layouts for the song and stage views; readable, closable error messages |
 | 9 Rehearse together (0.2.4) | done: scroll sync in live sessions (by section, any screen size; switchable per member), band mark "from here" for everyone, link editing, desktop song-view auto-scroll; notes at chart places done in 0.2.5 |
 | 10 Notes at chart lines (0.2.5) | done: this device / all my devices / band; anchored by section, line and its words; band notes in live sessions, added by members too; complete command catalog with a guard test |
+| 11 Web viewer for phones (0.2.10) | done: phone layout with icon bar (note, mark, cue, ready), sheets instead of pop-ups, simple chords (same rules as the apps, sent by the leader), text size, lines break between words, smooth following (glides at the leader's pace instead of jumping), band list with ready state |
 
 Also done along the way: help window (F1) and tooltips on every control (desktop), help sheet (iOS); the design pass (amber LED accent, display readouts, status LEDs, app icon).
 
@@ -131,6 +132,12 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 - Chord diagrams like on tab sites, right at the song: guitar (with capo), ukulele, piano keyboard; tap a chord in the chart to see it.
 - A reference page in the main menu (desktop and phone): keys and the circle of fifths, scales and modes, intervals, chord construction (triads to extensions), notation basics, tunings – a real cheat sheet, sorted sensibly and searchable.
 - Everything offline and built from our own data (no copied diagrams).
+
+## Wanted later: a server you run the band from in the browser (Sven, 2026-12-03)
+
+- GigCraft as a headless service on a Linux server (Docker), with the web viewer as its face: lead a show, manage the library and setlists, and start live sessions from any browser, with no app installed.
+- An admin login for that panel (users and roles: admin, band leader, member, guest viewer), so the server can sit on the internet safely; members still join a show with just a name, or with a band link.
+- Builds on Phase 3's `gigcraft-server` and the web build (Phase 2 item 7); the leader logic stays the same Rust code that the apps run.
 
 ## Phase 3: Band organisation
 

@@ -3,82 +3,161 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#131417">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>GigCraft Live</title>
 <style>
   /* GigCraft palette: charcoal surfaces, amber LED accent, cool chords. */
   :root {
-    --bg: #131417; --fg: #ececee; --dim: #9c9fa7; --line: #34373e; --chord: #6cc8ff;
+    --bg: #131417; --fg: #ececee; --dim: #9c9fa7; --line: #2e3137; --chord: #6cc8ff;
     --accent: #ffb03a; --on-accent: #1a1202; --note: #ffa05c; --ok: #3dd67a; --bad: #ff5f57;
-    --panel: #1a1c20; --raised: #26282e; --screen: #0b0c0e; --screen-text: #ffc25e; --screen-label: #8a8d94;
+    --panel: #1b1d21; --raised: #25272d; --screen: #0b0c0e; --screen-text: #ffc25e; --screen-label: #8a8d94;
+    --bar: rgba(19, 20, 23, .92);
     --size: 22px;
   }
   @media (prefers-color-scheme: light) {
-    :root:not([data-theme="dark"]) { --bg: #eeedea; --fg: #17181b; --dim: #5e6168; --line: #d3d1cb; --chord: #005fb8; --note: #b44d00; --panel: #f6f5f2; --raised: #fff; --screen: #1c1d21; }
+    :root:not([data-theme="dark"]) {
+      --bg: #f2f1ee; --fg: #17181b; --dim: #5e6168; --line: #d8d6d0; --chord: #005fb8; --note: #b44d00;
+      --panel: #fbfaf8; --raised: #fff; --screen: #1c1d21; --bar: rgba(242, 241, 238, .92);
+    }
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-  body { min-height: 100vh; display: flex; flex-direction: column; padding: env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-  button, input { font: inherit; color: inherit; }
-  button { background: var(--raised); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; min-height: 44px; cursor: pointer; }
-  button:active { border-color: var(--accent); }
-  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-  button.on { background: var(--raised); color: var(--fg); border-color: var(--ok); font-weight: 600; box-shadow: inset 0 0 0 1px var(--ok); }
-  .readout { display: inline-flex; flex-direction: column; background: var(--screen); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 2px 8px; vertical-align: middle; line-height: 1.1; }
+  body { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; overflow-x: hidden; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; min-height: 44px; cursor: pointer; touch-action: manipulation; }
+  button:active { transform: scale(.97); }
+  button.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
+  svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .readout { display: inline-flex; flex-direction: column; background: var(--screen); border: 1px solid rgba(255,255,255,.12); border-radius: 6px; padding: 2px 8px; line-height: 1.1; }
   .readout small { font-size: 9px; letter-spacing: .06em; text-transform: uppercase; color: var(--screen-label); }
-  .readout b { font: 600 calc(var(--size) * .8)/1.1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--screen-text); }
-  .led { width: 8px; height: 8px; border-radius: 50%; background: var(--bad); display: inline-block; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); }
+  .readout b { font: 600 15px/1.15 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--screen-text); }
+  .led { width: 9px; height: 9px; border-radius: 50%; background: var(--bad); flex: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--bad) 25%, transparent); }
   .led.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
-  input { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; }
-  header { display: flex; gap: 10px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--line); font-size: 14px; color: var(--dim); flex-wrap: wrap; }
-  header strong { color: var(--fg); }
-
-  .grow { flex: 1; }
-  main { flex: 1; padding: 12px 16px 24px; overflow-x: hidden; }
-  h1 { font-size: calc(var(--size) * 1.5); margin: 0 0 4px; line-height: 1.15; }
-  .facts { color: var(--dim); font-size: calc(var(--size) * 0.7); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
-  .note { color: var(--note); font-size: var(--size); margin: 8px 0; }
-  .parts { display: flex; gap: 6px; flex-wrap: wrap; margin: 10px 0; }
-  .parts span { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; font-size: calc(var(--size) * 0.65); color: var(--dim); }
-  .parts span.now { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
-  .chart { font-size: var(--size); margin-top: 12px; position: relative; }
-  .bnote { color: var(--accent); font-size: calc(var(--size) * 0.7); border-left: 3px solid var(--accent); padding: 1px 0 1px 8px; margin: 2px 0 4px; }
-  .mark { position: absolute; left: -8px; right: 0; border-top: 2px solid var(--accent); pointer-events: none; }
-  .mark span { position: absolute; right: 0; bottom: 2px; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; padding: 2px 8px; border-radius: 6px; }
-  header button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
-  .block { margin: 0 0 calc(var(--size) * 0.7); }
-  .block.chorus { padding-left: calc(var(--size) * 0.9); border-left: 3px solid var(--line); }
-  .label { font-weight: 700; font-size: calc(var(--size) * 0.8); margin-bottom: 2px; }
-  .label.recall { font-style: italic; }
-  .line { display: flex; flex-wrap: wrap; align-items: flex-end; }
-  .seg { display: inline-flex; flex-direction: column; white-space: pre; }
-  .seg .c { color: var(--chord); font-weight: 700; min-height: 1.2em; padding-right: .35em; }
-  .comment { color: var(--dim); font-style: italic; }
-  .comment.em { font-weight: 700; }
-  .empty { height: calc(var(--size) * 0.5); }
-  .break { text-align: center; margin-top: 18vh; }
-  .break .big { font-size: calc(var(--size) * 2.2); font-weight: 700; }
-  .break .clock { font-size: calc(var(--size) * 3.4); font-variant-numeric: tabular-nums; }
-  footer { position: sticky; bottom: 0; background: var(--bg); border-top: 1px solid var(--line); padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 8px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  .next { color: var(--dim); }
-  .cues button { padding: 8px 12px; min-height: 40px; }
-  #toast { position: fixed; left: 12px; right: 12px; top: 12px; padding: 16px 18px; border-radius: 14px; background: var(--accent); color: var(--on-accent); font-size: calc(var(--size) * 1.1); font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.4); display: none; z-index: 10; }
-  #join { max-width: 420px; margin: 12vh auto 0; padding: 0 20px; display: flex; flex-direction: column; gap: 12px; }
-  #join h1 { font-size: 28px; }
-  .muted { color: var(--dim); font-size: 14px; }
-  .roster { color: var(--dim); font-size: 13px; }
-  .roster b.r { color: var(--ok); }
-  header button { min-height: 34px; padding: 4px 10px; }
-  @media (max-width: 480px) { #leader { display: none; } header { gap: 8px; } }
+  input, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%; }
+  textarea { resize: vertical; min-height: 88px; }
   .hidden { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .muted { color: var(--dim); font-size: 14px; }
+
+  /* Top bar: where we are, and two buttons. */
+  header { position: sticky; top: 0; z-index: 5; display: flex; gap: 10px; align-items: center;
+    padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(14px + env(safe-area-inset-left));
+    background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+  #setlist { flex: 1; min-width: 0; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #leader { color: var(--dim); font-size: 14px; white-space: nowrap; }
+  .icon { min-width: 44px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; background: transparent; border-color: transparent; color: var(--dim); }
+  .icon[aria-pressed="true"] { color: var(--accent); }
+  .icon.pill { border: 1px solid var(--line); border-radius: 999px; min-height: 36px; padding: 0 12px 0 8px; font-size: 14px; font-weight: 600; }
+  .icon.pill svg.i { width: 18px; height: 18px; }
+  .icon.pill[aria-pressed="true"] { border-color: color-mix(in srgb, var(--accent) 60%, transparent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  @media (max-width: 350px) { .icon.pill span { display: none; } }
+  .icon[aria-expanded="true"] { background: var(--raised); color: var(--fg); }
+  @media (max-width: 560px) { #leader { display: none; } }
+
+  main { flex: 1; padding: 14px calc(16px + env(safe-area-inset-right)) 28px calc(16px + env(safe-area-inset-left)); }
+  h1 { font-size: calc(var(--size) * 1.35); margin: 0 0 2px; line-height: 1.15; }
+  .artist { color: var(--dim); font-size: calc(var(--size) * .7); }
+  .facts { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .note { color: var(--note); font-size: calc(var(--size) * .8); margin: 10px 0 4px; white-space: pre-wrap; }
+  .parts { display: flex; gap: 6px; overflow-x: auto; margin: 10px -16px 0; padding: 0 16px; scrollbar-width: none; }
+  .parts span { flex: none; border: 1px solid var(--line); border-radius: 999px; padding: 3px 11px; font-size: 14px; color: var(--dim); }
+  .parts span.now { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 650; }
+  .chart { font-size: var(--size); margin-top: 14px; position: relative; }
+  .block { margin: 0 0 calc(var(--size) * .75); }
+  .block.chorus { padding-left: calc(var(--size) * .7); border-left: 3px solid var(--line); }
+  .label { display: inline-block; font-weight: 700; font-size: calc(var(--size) * .62); letter-spacing: .05em; text-transform: uppercase;
+    color: var(--dim); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 1px 7px; margin-bottom: 4px; }
+  .label.recall { font-style: italic; }
+  .line { display: flex; flex-wrap: wrap; align-items: flex-end; }
+  /* One word (with the chord above it, if any): lines break between words. */
+  .wg { display: inline-flex; align-items: flex-end; }
+  .w { display: inline-flex; flex-direction: column; white-space: pre; }
+  .w .c { color: var(--chord); font-weight: 700; min-height: 1.2em; padding-right: .3em; }
+  .comment { color: var(--dim); font-style: italic; }
+  .comment.em { font-weight: 700; }
+  .empty { height: calc(var(--size) * .5); }
+  .bnote { color: var(--accent); font-size: calc(var(--size) * .7); border-left: 3px solid var(--accent); padding: 1px 0 1px 8px; margin: 2px 0 4px; }
+  .mark { position: absolute; left: -8px; right: 0; border-top: 2px solid var(--accent); pointer-events: none; }
+  .mark button { pointer-events: auto; position: absolute; right: 0; top: 4px; min-height: 28px; padding: 2px 6px 2px 10px; border: 0; border-radius: 8px;
+    background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; }
+  .mark svg.i { width: 15px; height: 15px; stroke-width: 2.5; }
+  .break { text-align: center; margin-top: 16vh; }
+  .break .big { font-size: calc(var(--size) * 2); font-weight: 700; }
+  .break .clock { font-size: calc(var(--size) * 3.2); font-variant-numeric: tabular-nums; color: var(--screen-text); }
+
+  /* Bottom bar: up next, the band, four actions. */
+  footer { position: sticky; bottom: 0; z-index: 5; background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--line); padding: 8px calc(10px + env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) calc(10px + env(safe-area-inset-left)); }
+  .info { display: flex; gap: 10px; align-items: baseline; font-size: 14px; color: var(--dim); padding: 0 4px 8px; min-width: 0; }
+  #next { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #next b { color: var(--fg); font-weight: 600; }
+  #band { flex: none; background: none; border: 0; min-height: 0; padding: 0; color: var(--dim); font-size: 14px; }
+  #band b { color: var(--ok); }
+  .actions { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; max-width: 640px; margin: 0 auto; }
+  .actions button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px; min-height: 54px; font-size: 12px; font-weight: 600; }
+  .actions button[aria-pressed="true"] { border-color: var(--ok); color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--raised)); }
+  .actions button.primary[aria-pressed="false"] { color: var(--on-accent); }
+
+  /* Sheets slide up from the bottom (cue, note, display, band). */
+  .scrim { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+  .sheet { width: 100%; max-width: 560px; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 18px 18px 0 0;
+    padding: 10px 16px calc(16px + env(safe-area-inset-bottom)); max-height: 85vh; overflow-y: auto; animation: up .18s ease-out; }
+  @keyframes up { from { transform: translateY(30px); opacity: .4; } }
+  .sheet .grab { width: 40px; height: 5px; border-radius: 3px; background: var(--line); margin: 0 auto 10px; }
+  .sheet h2 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  .sheet h2 .grow { flex: 1; }
+  .sheet h2 button { min-height: 36px; padding: 0 8px; background: transparent; border-color: transparent; color: var(--dim); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid button { text-align: left; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .row .grow { flex: 1; }
+  .setting { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+  .setting:first-of-type { border-top: 0; }
+  .setting .txt { flex: 1; }
+  .setting .txt small { display: block; color: var(--dim); font-size: 13px; }
+  .stepper { display: flex; align-items: center; gap: 6px; }
+  .stepper output { min-width: 40px; text-align: center; font-variant-numeric: tabular-nums; }
+  .switch { appearance: none; -webkit-appearance: none; width: 52px; height: 32px; min-height: 0; padding: 0; border-radius: 16px; background: var(--line); border: 0; position: relative; flex: none; transition: background .15s; }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch[aria-checked="true"] { background: var(--ok); }
+  .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .members { list-style: none; margin: 0; padding: 0; }
+  .members li { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
+  .members li:first-child { border-top: 0; }
+  .members .who { flex: 1; }
+  .members small { color: var(--dim); }
+  .members .yes { color: var(--ok); font-weight: 650; }
+
+  #toast { position: fixed; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top)); padding: 16px 18px; border-radius: 14px; background: var(--accent); color: var(--on-accent);
+    font-size: calc(var(--size) * 1.05); font-weight: 700; box-shadow: 0 8px 30px rgba(0,0,0,.4); display: none; z-index: 30; }
+
+  #join { width: 100%; max-width: 420px; margin: 10vh auto 0; padding: 0 20px calc(20px + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: 10px; }
+  #join .logo { width: 56px; height: 56px; border-radius: 14px; background: var(--screen); display: flex; align-items: center; justify-content: center; color: var(--accent); }
+  #join .logo svg.i { width: 30px; height: 30px; }
+  #join h1 { font-size: 28px; margin: 6px 0 0; }
+  #join label { font-size: 14px; color: var(--dim); margin-top: 6px; }
+  #join button { margin-top: 8px; }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-follow" viewBox="0 0 24 24"><path d="M12 3v13M6.5 10.5 12 16l5.5-5.5M5 21h14"/></symbol>
+  <symbol id="i-display" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4zM13.5 6.5l4 4"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4.5L17 13H5"/></symbol>
+  <symbol id="i-cue" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4.5 4V16H4z"/><path d="M8 9.5h8M8 12.5h5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
+</svg>
 <div id="toast" role="alert"></div>
 
 <section id="join">
+  <div class="logo"><svg class="i"><use href="#i-music"/></svg></div>
   <h1>GigCraft Live</h1>
   <p class="muted" data-t="intro">Follow the band leader's setlist and chart on this device.</p>
   <label for="name" data-t="name">Your name</label>
@@ -93,21 +172,21 @@
   <header>
     <span class="led" id="dot" aria-hidden="true"></span>
     <span id="status" class="sr"></span>
-    <strong id="setlist"></strong><span id="pos"></span>
-    <span class="grow"></span>
+    <span id="setlist"></span>
+    <span id="pos"></span>
     <span id="leader"></span>
-    <button id="follow" aria-pressed="true" data-t="follow">Follow</button>
-    <button id="smaller" aria-label="Smaller text">A−</button>
-    <button id="bigger" aria-label="Larger text">A+</button>
+    <button id="follow" class="icon pill" aria-pressed="true"><svg class="i"><use href="#i-follow"/></svg><span data-t="followShort">Follow</span></button>
+    <button id="displayBtn" class="icon" aria-expanded="false"><svg class="i"><use href="#i-display"/></svg></button>
   </header>
   <main id="main" aria-live="polite"></main>
   <footer>
-    <div class="row"><span class="next grow" id="next"></span><button id="noteBtn" data-t="note">Note…</button><button id="markBtn" data-t="mark">Mark here</button><button id="clearMark" class="hidden" data-t="clearMark">Clear mark</button><button id="cueToggle" aria-expanded="false" aria-controls="cuePanel" data-t="cue">Cue…</button><button id="ready" class="primary" aria-pressed="false" data-t="ready" title="Tell the band you are ready for this song">Ready</button></div>
-    <div id="cuePanel" class="hidden">
-      <div class="row cues" id="cues"></div>
-      <div class="row" style="margin-top:8px"><input id="cueText" maxlength="200" aria-label="Cue to the band" placeholder="Cue to the band…" style="flex:1;width:auto"><button id="send" data-t="send">Send</button></div>
+    <div class="info"><span id="next"></span><button id="band" aria-haspopup="dialog"></button></div>
+    <div class="actions">
+      <button id="noteBtn"><svg class="i"><use href="#i-note"/></svg><span data-t="note">Note</span></button>
+      <button id="markBtn"><svg class="i"><use href="#i-flag"/></svg><span data-t="mark">Mark</span></button>
+      <button id="cueBtn" aria-haspopup="dialog"><svg class="i"><use href="#i-cue"/></svg><span data-t="cue">Cue</span></button>
+      <button id="ready" class="primary" aria-pressed="false"><svg class="i"><use href="#i-check"/></svg><span data-t="ready">Ready</span></button>
     </div>
-    <div class="roster" id="roster"></div>
   </footer>
 </div>
 
@@ -116,27 +195,34 @@
 const de = (navigator.language || "").toLowerCase().startsWith("de");
 const T = de ? {
   intro: "Folge der Setliste und dem Chart des Bandleaders auf diesem Gerät.", name: "Dein Name", instrument: "Instrument",
-  join: "Beitreten", ready: "Bereit", send: "Senden", cue: "Cue…", key: "Tonart", song: "Song", time: "Takt", next: "Als Nächstes", last: "Letzter Song",
+  join: "Beitreten", ready: "Bereit", send: "Senden", cue: "Cue", key: "Tonart", song: "Song", time: "Takt", next: "Als Nächstes", last: "Letzter Song",
   brk: "Pause", missing: "Song fehlt in der Bibliothek des Leaders", waiting: "Warte auf den Start der Show…",
   connecting: "Verbinde…", offline: "Getrennt – verbinde neu…", ended: "Sitzung beendet", noChart: "Kein Chart.",
   cues: ["Letzter Refrain", "Refrain nochmal", "Solo verlängern", "Langsamer", "Schneller", "Stopp nach dem Takt"],
   ph: "Nachricht an die Band…", connected: "verbunden", disconnected: "getrennt", of: "von",
-  follow: "Mitscrollen", mark: "Hier markieren", clearMark: "Marker löschen", fromHere: "Ab hier",
-  note: "Notiz…", notePrompt: "Notiz für die Band zu dieser Zeile:"
+  followShort: "Folgen", follow: "Mitscrollen", followHint: "Dem Scrollen des Leaders folgen", mark: "Markieren", clearMark: "Marker löschen", fromHere: "Ab hier",
+  markHint: "Die Stelle oben auf deinem Bildschirm für die ganze Band markieren",
+  note: "Notiz", noteTitle: "Notiz für die Band", noteHint: "Erscheint bei allen unter der Zeile oben auf deinem Bildschirm:",
+  cueTitle: "Cue an die Band", display: "Anzeige", size: "Textgröße", simple: "Einfache Akkorde",
+  simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Springt mit, wenn der Leader scrollt",
+  band: "Band", readyOf: "bereit", leader: "Leader", close: "Schließen"
 } : {
   intro: "Follow the band leader's setlist and chart on this device.", name: "Your name", instrument: "Instrument",
-  join: "Join", ready: "Ready", send: "Send", cue: "Cue…", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song",
+  join: "Join", ready: "Ready", send: "Send", cue: "Cue", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song",
   brk: "Break", missing: "Song missing from the leader's library", waiting: "Waiting for the show to start…",
   connecting: "Connecting…", offline: "Disconnected – reconnecting…", ended: "Session ended", noChart: "No chart.",
   cues: ["Last chorus", "Chorus again", "Extend solo", "Slower", "Faster", "Stop after this bar"],
   ph: "Cue to the band…", connected: "connected", disconnected: "disconnected", of: "of",
-  follow: "Follow", mark: "Mark here", clearMark: "Clear mark", fromHere: "From here",
-  note: "Note…", notePrompt: "Note for the band at this line:"
+  followShort: "Follow", follow: "Follow", followHint: "Follow the leader's scrolling", mark: "Mark", clearMark: "Clear mark", fromHere: "From here",
+  markHint: "Mark the place at the top of your screen for the whole band",
+  note: "Note", noteTitle: "Note for the band", noteHint: "Shows for everyone under the line at the top of your screen:",
+  cueTitle: "Cue to the band", display: "Display", size: "Text size", simple: "Simple chords",
+  simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Moves along when the leader scrolls",
+  band: "Band", readyOf: "ready", leader: "Leader", close: "Close"
 };
 document.documentElement.lang = de ? "de" : "en";
 document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[el.dataset.t]; });
 const $ = id => document.getElementById(id);
-$("cueText").placeholder = T.ph;
 
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
@@ -151,12 +237,27 @@ applySize();
 let ws = null, me = null, snapshot = null, ready = false, breakEnds = null, wantOpen = false, toastTimer = null;
 // The band's mark, the leader's last scroll position, and whether to follow it.
 let mark = null, leaderSpot = null, follow = store.get("gc.follow") !== "0";
+let simple = store.get("gc.simple") === "1", members = [], leaderName = "";
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
   if (cls) e.className = cls;
   if (text != null) e.textContent = text;
   return e;
+}
+function icon(name) {
+  const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true");
+  const u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+  u.setAttribute("href", "#i-" + name);
+  s.append(u);
+  return s;
+}
+function iconButton(name, label) {
+  const b = el("button");
+  b.append(icon(name));
+  b.setAttribute("aria-label", label); b.title = label;
+  return b;
 }
 
 function connect() {
@@ -186,6 +287,7 @@ function onMessage(m) {
       welcomed = true;
       mark = m.mark || null;
       for (const p of pending.splice(0)) ws.send(JSON.stringify(p));
+      leaderName = m.leader;
       $("leader").textContent = "♪ " + m.leader;
       break;
     case "state": {
@@ -196,21 +298,17 @@ function onMessage(m) {
         ready = false;
         breakEnds = snapshot && snapshot.current && snapshot.current.type === "break"
           ? Date.now() + (snapshot.current.minutes || 0) * 60000 : null;
+        glide.reset();
         window.scrollTo(0, 0);
       }
       render();
       break;
     }
     case "roster": {
-      const mine = m.members.find(x => x.id === me.id);
+      members = m.members;
+      const mine = members.find(x => x.id === me.id);
       if (mine) ready = mine.ready;
-      const r = $("roster");
-      r.textContent = "";
-      m.members.forEach((x, i) => {
-        if (i) r.append(" · ");
-        const b = el("b", x.ready ? "r" : "", (x.ready ? "✓ " : "") + x.name + (x.instrument ? " (" + x.instrument + ")" : ""));
-        r.append(b);
-      });
+      renderBand();
       renderReady();
       break;
     }
@@ -219,12 +317,12 @@ function onMessage(m) {
       break;
     case "scroll":
       leaderSpot = m;
-      if (follow) scrollToSpot(m.song, m.spot, true);
+      if (follow) glide.to(m.song, m.spot);
       break;
     case "mark":
       mark = m.mark || null;
       renderMark();
-      if (mark) scrollToSpot(mark.song, mark.spot, true);
+      if (mark) glide.to(mark.song, mark.spot, true);
       break;
     case "bye":
       wantOpen = false;
@@ -245,10 +343,17 @@ $("toast").onclick = () => { $("toast").style.display = "none"; };
 
 function renderReady() {
   const b = $("ready");
-  b.classList.toggle("on", ready);
   b.classList.toggle("primary", !ready);
   b.setAttribute("aria-pressed", String(ready));
-  b.textContent = (ready ? "✓ " : "") + T.ready;
+}
+
+function renderBand() {
+  const b = $("band");
+  b.textContent = "";
+  if (!members.length) return;
+  const n = members.filter(x => x.ready).length;
+  b.append(T.band + " ", el("b", "", n + "/" + members.length), " " + T.readyOf);
+  b.setAttribute("aria-label", T.band + ": " + n + " " + T.of + " " + members.length + " " + T.readyOf);
 }
 
 function render() {
@@ -256,7 +361,7 @@ function render() {
   main.textContent = "";
   renderReady();
   if (!snapshot) {
-    $("setlist").textContent = ""; $("pos").textContent = ""; $("next").textContent = "";
+    $("setlist").textContent = "GigCraft Live"; $("pos").textContent = ""; $("next").textContent = "";
     main.append(el("p", "muted", T.waiting));
     return;
   }
@@ -264,10 +369,15 @@ function render() {
   $("pos").textContent = "";
   $("pos").append(readout(T.song, (snapshot.index + 1) + "/" + snapshot.count));
   $("pos").setAttribute("aria-label", (snapshot.index + 1) + " " + T.of + " " + snapshot.count);
-  const n = snapshot.next;
-  $("next").textContent = !n ? T.last
-    : T.next + ": " + (n.type === "song" ? n.title + (n.key ? "  [" + n.key + "]" : "")
-      : n.type === "break" ? (n.label || T.brk) + " " + n.minutes + " min" : "—");
+  const n = snapshot.next, next = $("next");
+  next.textContent = "";
+  if (!n) next.textContent = T.last;
+  else {
+    next.append(T.next + ": ");
+    next.append(el("b", "", n.type === "song" ? n.title : n.type === "break" ? (n.label || T.brk) : "—"));
+    if (n.type === "song" && n.key) next.append("  " + n.key);
+    if (n.type === "break") next.append("  " + n.minutes + " min");
+  }
   const c = snapshot.current;
   if (!c) return;
   if (c.type === "break") {
@@ -282,12 +392,12 @@ function render() {
   }
   if (c.type !== "song") { main.append(el("p", "note", T.missing)); return; }
   main.append(el("h1", "", c.title));
+  if (c.artist) main.append(el("div", "artist", c.artist));
   const facts = el("div", "facts");
   if (c.key) facts.append(readout(T.key, c.key));
   if (c.tempo_bpm) facts.append(readout("BPM", String(Math.round(c.tempo_bpm))));
   if (c.time_signature) facts.append(readout(T.time, c.time_signature));
-  if (c.artist) facts.append(el("span", "", c.artist));
-  main.append(facts);
+  if (facts.childNodes.length) main.append(facts);
   if (c.gig_notes) main.append(el("div", "note", c.gig_notes));
   if (c.part_names && c.part_names.length > 1) {
     const parts = el("div", "parts");
@@ -298,7 +408,7 @@ function render() {
     });
     main.append(parts);
   }
-  main.append(chart(c.chart, c.notes || []));
+  main.append(chart(c.chart, c.notes || [], simple ? (c.simple || {}) : {}));
   renderMark();
 }
 
@@ -339,10 +449,13 @@ function spotOffset(spot) {
   return box.offsetTop + b.offsetTop + (end - b.offsetTop) * Math.min(1, Math.max(0, spot.fraction || 0));
 }
 
+// The page scrolls under the sticky top bar: positions count from below it.
+const barHeight = () => document.querySelector("header").offsetHeight;
+
 function spotHere() {
   const box = document.querySelector(".chart");
   if (!box) return null;
-  const y = window.scrollY - box.offsetTop;
+  const y = window.scrollY + barHeight() - box.offsetTop;
   const blocks = [...box.querySelectorAll(".block")];
   let i = 0;
   blocks.forEach((b, k) => { if (b.offsetTop <= y) i = k; });
@@ -352,23 +465,71 @@ function spotHere() {
   return { block: i, fraction: Math.min(1, Math.max(0, (y - top) / Math.max(1, end - top))) };
 }
 
-function scrollToSpot(song, spot, smooth) {
-  if (!spot || song !== currentSong()) return;
-  // The very top: show the title too.
-  const y = spot.block === 0 && !(spot.fraction > 0) ? 0 : spotOffset(spot);
-  if (y != null) window.scrollTo({ top: Math.max(0, y), behavior: smooth ? "smooth" : "auto" });
-}
+// Following the leader without jumps: the leader reports its place every few
+// pixels; this page glides there each frame and keeps the leader's pace in
+// between reports, so auto-scroll reads as one smooth movement.
+const glide = {
+  target: null, pace: 0, at: 0, gap: 0.5, cur: null, frame: 0, held: 0,
+  reset() { this.target = null; this.pace = 0; this.cur = null; },
+  to(song, spot, jump) {
+    if (!spot || song !== currentSong()) return;
+    const y = spot.block === 0 && !(spot.fraction > 0) ? 0 : spotOffset(spot);
+    if (y == null) return;
+    const target = Math.max(0, y - barHeight());
+    const now = performance.now() / 1000;
+    if (this.target != null && !jump) {
+      const dt = now - this.at;
+      const moved = target - this.target;
+      // A steady pace from regular, small steps; anything else is a jump.
+      if (dt > 0.03 && dt < 2 && Math.abs(moved) < window.innerHeight / 2) {
+        this.pace = this.pace * 0.5 + (moved / dt) * 0.5;
+        this.gap = this.gap * 0.6 + dt * 0.4;
+      } else this.pace = 0;
+    } else this.pace = 0;
+    this.target = target; this.at = now;
+    if (jump || this.cur == null || Math.abs(target - window.scrollY) > window.innerHeight * 2) this.cur = window.scrollY;
+    if (!this.frame) this.frame = requestAnimationFrame(t => this.step(t));
+  },
+  step(t) {
+    this.frame = 0;
+    if (this.target == null) return;
+    const now = t / 1000;
+    if (this.last == null || now - this.last > 0.1) this.last = now - 1 / 60;
+    const dt = now - this.last; this.last = now;
+    // Hands on the screen win; following resumes shortly after.
+    if (now < this.held) { this.cur = window.scrollY; this.frame = requestAnimationFrame(x => this.step(x)); return; }
+    const since = now - this.at;
+    const ahead = this.pace * Math.min(since, this.gap * 1.5);
+    const want = this.target + ahead;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    this.cur += (want - this.cur) * (1 - Math.exp(-dt * 7));
+    this.cur = Math.max(0, Math.min(max, this.cur));
+    window.scrollTo(0, this.cur);
+    const moving = Math.abs(want - this.cur) > 0.5 || (this.pace !== 0 && since < this.gap * 1.5);
+    if (moving) this.frame = requestAnimationFrame(x => this.step(x));
+  },
+  hold() {
+    this.held = performance.now() / 1000 + 2.5;
+    if (!this.frame && this.target != null) this.frame = requestAnimationFrame(t => this.step(t));
+  }
+};
+for (const ev of ["touchstart", "touchmove", "wheel"]) window.addEventListener(ev, () => glide.hold(), { passive: true });
+window.addEventListener("keydown", e => { if (["ArrowUp", "ArrowDown", "PageUp", "PageDown", " ", "Home", "End"].includes(e.key)) glide.hold(); });
 
 function renderMark() {
   document.querySelectorAll(".mark").forEach(e => e.remove());
-  $("clearMark").classList.toggle("hidden", !mark);
   const box = document.querySelector(".chart");
   if (!mark || !box || mark.song !== currentSong()) return;
   const y = spotOffset(mark.spot);
   if (y == null) return;
   const line = el("div", "mark");
   line.style.top = (y - box.offsetTop) + "px";
-  line.append(el("span", "", (mark.text || T.fromHere) + " – " + mark.from));
+  const b = el("button", "", (mark.text || T.fromHere) + " – " + mark.from);
+  b.append(icon("x"));
+  b.setAttribute("aria-label", T.clearMark + ": " + b.textContent);
+  b.title = T.clearMark;
+  b.onclick = () => send({ type: "clear_mark" });
+  line.append(b);
   box.append(line);
 }
 
@@ -379,7 +540,26 @@ function readout(label, value) {
   return r;
 }
 
-function chart(ch, notes) {
+// A lyrics line as words, each with its chord above (if any), so narrow
+// screens break lines between words, never inside one.
+function lineWords(segs, simpleMap) {
+  const out = [];
+  for (const s of segs) {
+    const parts = (s.text || "").match(/\S*\s*/g).filter(Boolean);
+    const chord = s.chord ? (simpleMap[s.chord] || s.chord) : null;
+    if (!parts.length) parts.push("");
+    parts.forEach((text, i) => {
+      const last = out[out.length - 1];
+      const lastText = last ? (last.glue.length ? last.glue[last.glue.length - 1].text : last.text) : " ";
+      // A chord inside a word ("Lan[C]terns") keeps the word in one piece.
+      if (i === 0 && last && !/\s$/.test(lastText)) last.glue.push({ chord, text });
+      else out.push({ chord: i === 0 ? chord : null, text, glue: [] });
+    });
+  }
+  return out;
+}
+
+function chart(ch, notes, simpleMap) {
   const box = el("div", "chart");
   if (!ch || !ch.blocks || !ch.blocks.length) { box.append(el("p", "muted", T.noChart)); return box; }
   const placed = {};
@@ -403,13 +583,17 @@ function chart(ch, notes) {
       const hasChord = segs.some(s => s.chord);
       const row = el("div", "line");
       const lyric = segs.map(s => s.text).join("");
-      row.setAttribute("aria-label", lyric + (hasChord ? " — " + segs.filter(s => s.chord).map(s => s.chord).join(", ") : ""));
-      for (const s of segs) {
-        const seg = el("span", "seg");
-        seg.setAttribute("aria-hidden", "true");
-        if (hasChord) seg.append(el("span", "c", s.chord || " "));
-        seg.append(el("span", "", s.text || " "));
-        row.append(seg);
+      row.setAttribute("aria-label", lyric + (hasChord ? " — " + segs.filter(s => s.chord).map(s => simpleMap[s.chord] || s.chord).join(", ") : ""));
+      for (const w of lineWords(segs, simpleMap)) {
+        const word = el("span", "wg");
+        for (const part of [w, ...w.glue]) {
+          const seg = el("span", "w");
+          seg.setAttribute("aria-hidden", "true");
+          if (hasChord) seg.append(el("span", "c", part.chord || " "));
+          seg.append(el("span", "", part.text || " "));
+          word.append(seg);
+        }
+        row.append(word);
       }
       row.dataset.l = li;
       blk.append(row);
@@ -435,6 +619,106 @@ function send(obj) {
   else pending.push(obj);
 }
 
+// Sheets: one at a time, closed by the scrim, the close button or Escape.
+let openSheet = null;
+function sheet(title, build, opener) {
+  closeSheet();
+  const scrim = el("div", "scrim");
+  const s = el("div", "sheet");
+  s.setAttribute("role", "dialog"); s.setAttribute("aria-modal", "true"); s.setAttribute("aria-label", title);
+  const h = el("h2");
+  h.append(el("span", "grow", title));
+  const x = iconButton("x", T.close);
+  x.onclick = closeSheet;
+  h.append(x);
+  s.append(el("div", "grab"), h);
+  build(s);
+  scrim.append(s);
+  scrim.onclick = e => { if (e.target === scrim) closeSheet(); };
+  document.body.append(scrim);
+  openSheet = { scrim, opener };
+  if (opener) opener.setAttribute("aria-expanded", "true");
+  const first = s.querySelector("textarea, input, .grid button, .switch");
+  if (first && first.tagName !== "BUTTON") first.focus(); else x.focus();
+}
+function closeSheet() {
+  if (!openSheet) return;
+  openSheet.scrim.remove();
+  if (openSheet.opener) { openSheet.opener.setAttribute("aria-expanded", "false"); openSheet.opener.focus(); }
+  openSheet = null;
+}
+window.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+function switchRow(label, sub, on, change) {
+  const row = el("div", "setting");
+  const txt = el("div", "txt", label);
+  if (sub) txt.append(el("small", "", sub));
+  const sw = el("button", "switch");
+  sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", String(on)); sw.setAttribute("aria-label", label);
+  sw.onclick = () => { on = !on; sw.setAttribute("aria-checked", String(on)); change(on); };
+  row.append(txt, sw);
+  return row;
+}
+
+$("displayBtn").onclick = () => sheet(T.display, s => {
+  const row = el("div", "setting");
+  row.append(el("div", "txt", T.size));
+  const st = el("div", "stepper");
+  const out = el("output", "", String(size));
+  const minus = iconButton("minus", T.size + " −"), plus = iconButton("plus", T.size + " +");
+  const set = v => { size = Math.max(14, Math.min(48, v)); out.textContent = String(size); store.set("gc.size", size); applySize(); renderMark(); };
+  minus.onclick = () => set(size - 2); plus.onclick = () => set(size + 2);
+  st.append(minus, out, plus);
+  row.append(st);
+  s.append(row);
+  s.append(switchRow(T.simple, T.simpleHint, simple, v => { simple = v; store.set("gc.simple", v ? "1" : "0"); const y = window.scrollY; render(); window.scrollTo(0, y); }));
+  s.append(switchRow(T.follow, T.followSub, follow, v => setFollow(v)));
+  if (leaderName) { const l = el("div", "setting"); l.append(el("div", "txt", T.leader), el("span", "muted", leaderName)); s.append(l); }
+}, $("displayBtn"));
+$("displayBtn").setAttribute("aria-label", T.display); $("displayBtn").title = T.display;
+
+function setFollow(v) {
+  follow = v; store.set("gc.follow", follow ? "1" : "0");
+  $("follow").setAttribute("aria-pressed", String(follow));
+  if (follow && leaderSpot) glide.to(leaderSpot.song, leaderSpot.spot, true);
+}
+setFollow(follow);
+$("follow").setAttribute("aria-label", T.follow); $("follow").title = T.followHint;
+$("follow").onclick = () => setFollow(!follow);
+
+$("band").onclick = () => sheet(T.band, s => {
+  const ul = el("ul", "members");
+  for (const m of members) {
+    const li = el("li");
+    const who = el("span", "who", m.name);
+    if (m.instrument) who.append(" ", el("small", "", m.instrument));
+    li.append(who);
+    if (m.ready) { const y = el("span", "yes"); y.append(icon("check")); y.append(" " + T.ready); li.append(y); }
+    ul.append(li);
+  }
+  s.append(ul);
+}, $("band"));
+
+$("cueBtn").onclick = () => sheet(T.cueTitle, s => {
+  const grid = el("div", "grid");
+  for (const c of T.cues) {
+    const b = el("button", "", c);
+    b.onclick = () => { send({ type: "cue", text: c }); closeSheet(); };
+    grid.append(b);
+  }
+  s.append(grid);
+  const row = el("div", "row");
+  const input = el("input", "grow");
+  input.maxLength = 200; input.placeholder = T.ph; input.setAttribute("aria-label", T.cueTitle);
+  const go = iconButton("send", T.send);
+  go.className = "primary";
+  const fire = () => { const t = input.value.trim(); if (t) { send({ type: "cue", text: t }); closeSheet(); } };
+  go.onclick = fire;
+  input.onkeydown = e => { if (e.key === "Enter") fire(); };
+  row.append(input, go);
+  s.append(row);
+}, $("cueBtn"));
+
 $("go").onclick = () => {
   const name = $("name").value.trim();
   if (!name) { $("joinError").textContent = T.name + "?"; $("name").focus(); return; }
@@ -446,54 +730,46 @@ $("go").onclick = () => {
   connect();
   if (navigator.wakeLock) navigator.wakeLock.request("screen").catch(() => {});
 };
-$("cueToggle").onclick = () => {
-  const open = $("cuePanel").classList.toggle("hidden") === false;
-  $("cueToggle").setAttribute("aria-expanded", String(open));
-  if (open) $("cueText").focus();
-};
-const closeCues = () => { $("cuePanel").classList.add("hidden"); $("cueToggle").setAttribute("aria-expanded", "false"); };
+$("name").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
+$("instrument").onkeydown = e => { if (e.key === "Enter") $("go").click(); };
 $("ready").onclick = () => { ready = !ready; renderReady(); send({ type: "ready", ready }); };
-$("send").onclick = () => { const t = $("cueText").value.trim(); if (t) { send({ type: "cue", text: t }); $("cueText").value = ""; closeCues(); } };
-$("cueText").onkeydown = e => { if (e.key === "Enter") $("send").click(); };
-for (const c of T.cues) {
-  const b = el("button", "", c);
-  b.onclick = () => { send({ type: "cue", text: c }); closeCues(); };
-  $("cues").append(b);
-}
-$("smaller").onclick = () => { size = Math.max(14, size - 2); store.set("gc.size", size); applySize(); renderMark(); };
-$("bigger").onclick = () => { size = Math.min(48, size + 2); store.set("gc.size", size); applySize(); renderMark(); };
-const renderFollow = () => $("follow").setAttribute("aria-pressed", String(follow));
-renderFollow();
-$("follow").title = de ? "Dem Scrollen des Leaders folgen" : "Follow the leader's scrolling";
-$("follow").onclick = () => {
-  follow = !follow; store.set("gc.follow", follow ? "1" : "0"); renderFollow();
-  if (follow && leaderSpot) scrollToSpot(leaderSpot.song, leaderSpot.spot, true);
-};
-$("markBtn").title = de ? "Die Stelle oben auf deinem Bildschirm für die ganze Band markieren" : "Mark the place at the top of your screen for the whole band";
+$("ready").title = de ? "Der Band sagen, dass du für diesen Song bereit bist" : "Tell the band you are ready for this song";
+$("markBtn").title = T.markHint;
 $("markBtn").onclick = () => {
   const song = currentSong(), spot = spotHere();
   if (song && spot) send({ type: "mark", song, spot, text: "" });
 };
-$("clearMark").onclick = () => send({ type: "clear_mark" });
-// A note for the band at the first line at the top of the screen.
-$("noteBtn").title = de ? "Notiz für die Band zur Zeile oben auf deinem Bildschirm" : "A note for the band at the line at the top of your screen";
+// A note for the band at the first line under the top bar.
 $("noteBtn").onclick = () => {
   const song = currentSong(), c = snapshot && snapshot.current;
   const box = document.querySelector(".chart");
   if (!song || !box || !c || !c.chart) return;
   let target = null;
+  const top = barHeight();
   for (const e of box.querySelectorAll("[data-l]")) {
-    const top = e.getBoundingClientRect().top;
-    if (top >= 0) { target = e; break; }
+    if (e.getBoundingClientRect().top >= top) { target = e; break; }
   }
   if (!target) return;
   const block = [...box.querySelectorAll(".block")].indexOf(target.closest(".block"));
   const line = Number(target.dataset.l);
-  const text = (prompt(T.notePrompt) || "").trim();
-  if (!text) return;
   const ln = c.chart.blocks[block] && c.chart.blocks[block].lines[line];
-  send({ type: "note", song, block, line, line_text: ln ? words(ln) : "", text });
+  sheet(T.noteTitle, s => {
+    s.append(el("p", "muted", T.noteHint));
+    if (ln && words(ln)) s.append(el("p", "", "“" + words(ln) + "”"));
+    const area = el("textarea");
+    area.maxLength = 300; area.setAttribute("aria-label", T.noteTitle);
+    const row = el("div", "row");
+    const go = el("button", "primary", T.send);
+    go.onclick = () => {
+      const text = area.value.trim();
+      if (text) send({ type: "note", song, block, line, line_text: ln ? words(ln) : "", text });
+      closeSheet();
+    };
+    row.append(el("span", "grow"), go);
+    s.append(area, row);
+  }, $("noteBtn"));
 };
+$("noteBtn").title = T.noteHint;
 window.addEventListener("resize", renderMark);
 if ($("name").value) $("go").focus(); else $("name").focus();
 </script>
