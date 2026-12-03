@@ -83,7 +83,11 @@ pub(crate) fn act(app: &mut GigCraftApp, action: Action, now: f64) {
     let Some(out) = app.run("perform.action", json!({ "action": name })) else {
         return;
     };
-    if out.result["running"] == false {
+    let exit = out.result["effects"]
+        .as_array()
+        .is_some_and(|fx| fx.iter().any(|f| f["type"] == "exit"));
+    if out.result["running"] == false || exit {
+        crate::audio_ui::panic(app);
         app.perform = None;
         return;
     }
@@ -377,8 +381,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             ui.separator();
             let current_song = st["current"]["song"].as_str().and_then(|s| s.parse().ok());
             crate::audio_ui::transport(app, ui, current_song);
-            ui.separator();
-            // Auto-scroll: on/off and speed.
+            // Auto-scroll: on/off; the speed only while it runs.
             let running = p.auto_scroll.is_some();
             let label = if running {
                 tr!("Stop scrolling")
@@ -403,32 +406,14 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     .as_ref()
                     .and_then(|e| e.library().song(id).and_then(|s| s.duration_secs))
             });
-            let mut f = app.scroll_factor;
-            crate::auto_scroll::speed_control(ui, &mut f, length, 13.0);
-            app.scroll_factor = f;
-            ui.separator();
-            if crate::icons::button(ui, crate::icons::PLAYLIST, tr!("Song…"))
-                .on_hover_text(tr!("Play a song that is not in the setlist (a request)"))
-                .clicked()
-                && let Some(p) = app.perform.as_mut()
-            {
-                p.request = Some(String::new());
+            if running {
+                let mut f = app.scroll_factor;
+                crate::auto_scroll::speed_control(ui, &mut f, length, 13.0);
+                app.scroll_factor = f;
             }
-            crate::live_ui::mark_buttons(app, ui, now);
-            crate::named(
-                ui.toggle_value(
-                    &mut app.simple_chords,
-                    crate::icons::with(crate::icons::MAGIC_WAND, tr!("Simple chords")),
-                ),
-                tr!("Simple chords"),
-            )
-            .on_hover_text(tr!(
-                "Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change."
-            ));
-            crate::stage_display::picker(app, ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Exit"))
-                    .on_hover_text(tr!("Escape key"))
+                    .on_hover_text(tr!("Leave the stage view (Escape key)"))
                     .clicked()
                 {
                     clicked = Some(Action::Exit);
@@ -441,9 +426,47 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     tr!("PANIC"),
                 )
                 .on_hover_text(tr!("All notes off, stop"))
-                    .clicked()
+                .clicked()
                 {
                     clicked = Some(Action::Panic);
+                }
+                ui.separator();
+                // Less used on stage: behind "…".
+                ui.menu_button(egui::RichText::new(crate::icons::DOTS_THREE_OUTLINE).size(16.0), |ui| {
+                    ui.checkbox(
+                        &mut app.simple_chords,
+                        crate::icons::with(crate::icons::MAGIC_WAND, tr!("Simple chords")),
+                    )
+                    .on_hover_text(tr!(
+                        "Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change."
+                    ));
+                    ui.separator();
+                    crate::theme::section(ui, tr!("Scroll speed"));
+                    let mut f = app.scroll_factor;
+                    ui.horizontal(|ui| crate::auto_scroll::speed_control(ui, &mut f, length, 13.0));
+                    app.scroll_factor = f;
+                    ui.separator();
+                    crate::stage_display::picker(app, ui);
+                    if app.live.active() {
+                        ui.separator();
+                        crate::live_ui::mark_buttons(app, ui, now);
+                    }
+                })
+                .response
+                .on_hover_text(tr!("More: simple chords, scroll speed, screen 2, band mark"));
+                if crate::icons::button(ui, crate::icons::PLAYLIST, tr!("Song…"))
+                    .on_hover_text(tr!("Play a song that is not in the setlist (a request)"))
+                    .clicked()
+                    && let Some(p) = app.perform.as_mut()
+                {
+                    p.request = Some(String::new());
+                }
+                if app.simple_chords {
+                    ui.label(
+                        egui::RichText::new(crate::icons::with(crate::icons::MAGIC_WAND, tr!("Simple chords")))
+                            .color(crate::theme::pal(ui).accent)
+                            .small(),
+                    );
                 }
             });
         });
@@ -572,6 +595,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     }
                     if let Some(t) = cur["tempo_bpm"].as_f64() {
                         crate::theme::readout(ui, "BPM", &format!("{t:.0}"), size * 0.8);
+                    }
+                    if let Some(a) = cur["artist"].as_str().filter(|a| !a.is_empty()) {
+                        ui.label(egui::RichText::new(a).size(size * 0.8).weak());
                     }
                     if cur["extra"] == true {
                         let accent = crate::theme::pal(ui).accent;

@@ -208,7 +208,27 @@ pub fn parse_tab_chart(html: &str) -> Option<String> {
         .and_then(Value::as_str)
         .unwrap_or_default()
         .to_lowercase();
-    Some(ug_markup_to_chordpro(content, kind.contains("tab")))
+    let title = page
+        .pointer("/tab/song_name")
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim()
+        .to_lowercase();
+    // Many tabs start with "Title by Artist" or the title again: the song
+    // has that already.
+    let mut lines: Vec<&str> = content.lines().collect();
+    while let Some(first) = lines.first() {
+        let l = first.trim().to_lowercase();
+        if l.is_empty() || (!title.is_empty() && l.starts_with(&title) && !l.contains("[ch]")) {
+            lines.remove(0);
+        } else {
+            break;
+        }
+    }
+    Some(ug_markup_to_chordpro(
+        &lines.join("\n"),
+        kind.contains("tab"),
+    ))
 }
 
 /// Ultimate Guitar's chart markup (`[ch]G[/ch]`, `[tab]…[/tab]`) to ChordPro.
@@ -704,6 +724,17 @@ mod tests {
             "{tab}"
         );
         assert!(parse_tab_chart("<html></html>").is_none());
+        // A first line with the title again is dropped.
+        let data2 = format!(
+            r#"{{"store":{{"page":{{"data":{{"tab":{{"song_name":"Night Ferry","type":"Chords"}},"tab_view":{{"wiki_tab":{{"content":{}}}}}}}}}}}}}"#,
+            serde_json::to_string(
+                "Night Ferry by Anna Beispiel\r\n\r\n[Verse]\r\n[tab][ch]G[/ch]\r\nWater[/tab]"
+            )
+            .unwrap()
+        );
+        let cho2 = parse_tab_chart(&page(&data2, "x")).unwrap();
+        assert!(!cho2.contains("Anna Beispiel"), "{cho2}");
+        assert!(cho2.contains("[G]Water"), "{cho2}");
     }
 
     #[test]

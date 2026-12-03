@@ -126,6 +126,12 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 - **Notes at a place in the chart, per device:** a musician's own remarks pinned to a line, kept only on that device (or in a personal layer), not in the shared song.
 - **Rehearsal marker for everyone:** mark a place ("from here", "bar 17") during rehearsal and every device in the session shows it.
 
+## Wanted next: chords and a musician's reference (Sven, 2026-12-03)
+
+- Chord diagrams like on tab sites, right at the song: guitar (with capo), ukulele, piano keyboard; tap a chord in the chart to see it.
+- A reference page in the main menu (desktop and phone): keys and the circle of fifths, scales and modes, intervals, chord construction (triads to extensions), notation basics, tunings – a real cheat sheet, sorted sensibly and searchable.
+- Everything offline and built from our own data (no copied diagrams).
+
 ## Phase 3: Band organisation
 
 1. `gigcraft-server` (Axum, SQLite/Postgres, Docker): auth, band workspaces, roles, sync API, file storage, history/rollback.

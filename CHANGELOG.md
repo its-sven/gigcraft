@@ -2,6 +2,13 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.9
+
+- **Fix: Exit on the desktop stage view works again** (button and Escape key); backing tracks stop when you leave.
+- **Calmer stage bar on the desktop:** setlist, song and time on the left; play and auto-scroll in the middle (the scroll speed shows only while it runs); a request, a "…" menu (simple chords, scroll speed, screen 2, band mark), panic and exit on the right. The artist stands next to the title.
+- **Ultimate Guitar charts without the repeated title:** a first line like "Title by Artist" is dropped on import.
+- The scroll speed readout is labelled "Scroll" in German, so it is not mistaken for the song's tempo.
+
 ## 0.2.8
 
 - **Keep a transposed key:** after transposing a song, "Keep this key" changes it for good – every chord and the key move, the rest of the chart stays as written, sharps or flats follow the new key, the Ultimate Guitar link stays. Undo brings the old key back. While only viewing, the key readout now shows the transposed key.

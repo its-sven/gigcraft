@@ -865,3 +865,16 @@ fn a_song_can_be_transposed_for_good_and_shown_simple() {
         "G"
     );
 }
+
+#[test]
+fn exit_ends_the_show() {
+    let (_d, mut e) = engine();
+    let a = run(&mut e, "song.create", json!({"title": "Only"})).result["id"].clone();
+    let list = run(&mut e, "setlist.create", json!({"name": "Gig"})).result["id"].clone();
+    run(&mut e, "setlist.add_song", json!({"id": list, "song": a}));
+    run(&mut e, "perform.start", json!({"setlist": list}));
+    let r = run(&mut e, "perform.action", json!({"action": "exit"})).result;
+    assert_eq!(r["running"], false);
+    assert_eq!(r["effects"][0]["type"], "exit");
+    assert!(e.run("perform.action", &json!({"action": "next"})).is_err());
+}

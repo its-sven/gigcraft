@@ -466,7 +466,7 @@
 	Auto-scroll	Auto-Scroll
 	Scroll faster	Schneller scrollen
 	Scroll slower	Langsamer scrollen
-	Speed	Tempo
+	Speed	Scroll
 	Stop scrolling	Scrollen stoppen
 	The chart scrolls by itself, as fast as the song is long (key S). Scroll by hand at any time.	Das Chart scrollt von selbst, passend zur Songlänge (Taste S). Von Hand scrollen geht jederzeit.
 	Auto-scroll (key S, or a footswitch) moves the chart by itself, as fast as the song is long. Scroll time shows how long the chart takes; the slider beside it makes it slower or faster. Scrolling by hand moves it on from there.	Auto-Scroll (Taste S oder ein Fußschalter) bewegt das Chart von selbst, so schnell, wie der Song lang ist. „Durchlauf“ zeigt, wie lange das Chart braucht; der Regler daneben macht es langsamer oder schneller. Von Hand gescrollt geht es von dort weiter.
@@ -549,3 +549,5 @@
 	The song is now in {key}.	Der Song steht jetzt in {key}.
 	Transpose the song for good: chords and key change, the rest of the chart stays as it is (Undo brings it back)	Song dauerhaft transponieren: Akkorde und Tonart ändern sich, der Rest des Charts bleibt (Rückgängig holt es zurück)
 	− and + transpose the chart for viewing; Keep this key transposes the song for good (chords and key; Undo brings it back). Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D) without changing the chart.	− und + transponieren das Chart zum Anschauen; „Diese Tonart übernehmen“ transponiert den Song dauerhaft (Akkorde und Tonart; Rückgängig holt es zurück). „Einfache Akkorde“ zeigt schlichtes Dur und Moll (Cadd9 → C, D/F# → D), ohne das Chart zu ändern.
+	Leave the stage view (Escape key)	Bühnenansicht verlassen (Escape-Taste)
+	More: simple chords, scroll speed, screen 2, band mark	Mehr: einfache Akkorde, Scroll-Tempo, Bildschirm 2, Band-Marker

@@ -56,9 +56,9 @@ fn run_show(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, CommandEr
             let show = running(e)?;
             let effects = show.apply(action);
             if action == Action::Exit {
-                let out = report(e, &effects);
+                // The show is over: the answer says so ("running": false).
                 e.show = None;
-                return Ok(out);
+                return Ok(report(e, &effects));
             }
             Ok(report(e, &effects))
         }
