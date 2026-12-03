@@ -173,12 +173,39 @@ pub(crate) fn run(
             let semis = p.opt_i64("transpose")?.unwrap_or(0);
             let semis = i8::try_from(semis.rem_euclid(12)).unwrap_or(0);
             let semis = if semis > 6 { semis - 12 } else { semis };
-            let parsed = gigcraft_chordpro::parse(e.lib.chart(sid).unwrap_or_default(), semis);
+            let mut parsed = gigcraft_chordpro::parse(e.lib.chart(sid).unwrap_or_default(), semis);
+            if p.opt_bool("simplify")?.unwrap_or(false) {
+                gigcraft_chordpro::simplify_chart(&mut parsed.chart);
+            }
             Ok(json!({
                 "transpose": semis,
                 "chart": serde_json::to_value(&parsed.chart).unwrap_or(Value::Null),
                 "warnings": parsed.warnings,
             }))
+        }
+        "song.transpose" => {
+            // For good: every chord and the key move; the chart's text stays
+            // as written. Notes keep their lines (the words do not change).
+            let sid: SongId = p.id("id")?;
+            let mut song = find(e, sid)?.clone();
+            let semis = p
+                .opt_i64("semitones")?
+                .ok_or_else(|| CommandError::InvalidParams("`semitones` is missing".into()))?;
+            let semis = i8::try_from(semis.rem_euclid(12)).unwrap_or(0);
+            let semis = if semis > 6 { semis - 12 } else { semis };
+            if semis == 0 {
+                return Ok(json!({ "id": sid.to_string(), "key": song.key }));
+            }
+            let (chart, chart_key) =
+                gigcraft_chordpro::transpose_source(e.lib.chart(sid).unwrap_or_default(), semis);
+            song.key = chart_key.or_else(|| {
+                song.key
+                    .as_deref()
+                    .map(|k| gigcraft_chordpro::transpose_chord_name(k, semis, None))
+            });
+            let key = song.key.clone();
+            e.put_song(tx, song, Some(&chart))?;
+            Ok(json!({ "id": sid.to_string(), "key": key, "semitones": semis }))
         }
         _ => Err(CommandError::UnknownCommand(id.to_string())),
     }

@@ -288,16 +288,6 @@
         }
       }
     },
-    "− and + in the toolbar transpose the chart for viewing.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "− und + in der Werkzeugleiste transponieren den Chart zum Ansehen."
-          }
-        }
-      }
-    },
     "192.168.1.20:8787": {
       "localizations": {
         "de": {
@@ -3790,6 +3780,56 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein Name"
+          }
+        }
+      }
+    },
+    "Keep this key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Tonart übernehmen"
+          }
+        }
+      }
+    },
+    "Simple chords": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfache Akkorde"
+          }
+        }
+      }
+    },
+    "The song is now in %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Song steht jetzt in %@."
+          }
+        }
+      }
+    },
+    "Transpose the song for good: chords and key change, the rest of the chart stays as it is": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Song dauerhaft transponieren: Akkorde und Tonart ändern sich, der Rest des Charts bleibt"
+          }
+        }
+      }
+    },
+    "Transpose in the … menu changes the chart for viewing; Keep this key transposes the song for good. Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transponieren im …-Menü ändert das Chart zum Anschauen; „Diese Tonart übernehmen“ transponiert den Song dauerhaft. „Einfache Akkorde“ zeigt schlichtes Dur und Moll (Cadd9 → C, D/F# → D)."
           }
         }
       }

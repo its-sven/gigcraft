@@ -173,6 +173,9 @@ struct PerformView: View {
                 Label("Play another song…", systemImage: "music.note.list")
             }
             .accessibilityHint("Play a song that is not in the setlist (a request)")
+            Toggle(isOn: Binding(get: { model.simpleChords }, set: { model.simpleChords = $0 })) {
+                Label("Simple chords", systemImage: "wand.and.stars")
+            }
             Section("Auto-scroll") {
                 Button { showingSpeed = true } label: {
                     Label("Scroll speed…", systemImage: "gauge.with.dots.needle.50percent")

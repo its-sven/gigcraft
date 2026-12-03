@@ -1077,9 +1077,13 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     Some(app.chart_cache.get(lib, song.song, semis))
                 });
                 let parsed = own.or_else(|| {
-                    song.chart_source
-                        .as_deref()
-                        .map(|src| gigcraft_chordpro::parse(src, song.semitones))
+                    song.chart_source.as_deref().map(|src| {
+                        let mut p = gigcraft_chordpro::parse(src, song.semitones);
+                        if app.simple_chords {
+                            gigcraft_chordpro::simplify_chart(&mut p.chart);
+                        }
+                        p
+                    })
                 });
                 let mut area = egui::ScrollArea::vertical().auto_shrink(false);
                 if let Some(o) = scroll_target(app, song.song) {

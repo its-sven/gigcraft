@@ -230,7 +230,7 @@ struct FollowView: View {
             if own != nil {
                 return model.chart(songId, transpose: model.semitones(songKey: own?.key, gigKey: cur.key))
             }
-            return cur.chartSource.map { transposedChart(source: $0, semitones: Int8(clamping: cur.semitones ?? 0)) }
+            return cur.chartSource.map { transposedChart(source: $0, semitones: Int8(clamping: cur.semitones ?? 0), simplify: model.simpleChords) }
         }()
         let parts = cur.partNames ?? []
         return ScrollView {

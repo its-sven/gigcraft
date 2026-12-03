@@ -21,7 +21,7 @@ struct HelpView: View {
         Topic(id: 1, title: "Songs and charts", icon: "music.note", points: [
             "Charts are written in ChordPro: chords in square brackets right before the syllable, e.g. [G]Lanterns on the [C]water.",
             "Sections: {start_of_chorus} … {end_of_chorus}; repeat the chorus with {chorus}; a remark with {comment: Solo}.",
-            "− and + in the toolbar transpose the chart for viewing.",
+            "Transpose in the … menu changes the chart for viewing; Keep this key transposes the song for good. Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D).",
             "Attach a PDF to show it instead of a chart; long-press an attachment to remove it.",
             "Parts (intro, verse, solo…) can send presets to your MIDI devices when they start.",
         ]),

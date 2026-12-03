@@ -155,8 +155,14 @@ impl Core {
             .collect()
     }
 
-    /// The chart of a song, transposed by `semitones`.
-    pub fn chart(&self, song_id: String, semitones: i8) -> Result<Chart, CoreError> {
+    /// The chart of a song, transposed by `semitones`; with `simplify`, chords
+    /// reduced to major/minor.
+    pub fn chart(
+        &self,
+        song_id: String,
+        semitones: i8,
+        simplify: bool,
+    ) -> Result<Chart, CoreError> {
         let id: SongId = song_id
             .parse()
             .map_err(|_| CoreError::new("invalid_params", "bad song id"))?;
@@ -165,7 +171,10 @@ impl Core {
             .library()
             .chart(id)
             .ok_or_else(|| CoreError::new("not_found", "no such song"))?;
-        let parsed = gigcraft_chordpro::parse(text, semitones);
+        let mut parsed = gigcraft_chordpro::parse(text, semitones);
+        if simplify {
+            gigcraft_chordpro::simplify_chart(&mut parsed.chart);
+        }
         Ok(convert(parsed))
     }
 
@@ -204,8 +213,12 @@ pub fn preview_chart(source: String) -> Chart {
 /// A ChordPro text transposed by `semitones` (a live leader's chart for a song
 /// this library does not have).
 #[uniffi::export]
-pub fn transposed_chart(source: String, semitones: i8) -> Chart {
-    convert(gigcraft_chordpro::parse(&source, semitones))
+pub fn transposed_chart(source: String, semitones: i8, simplify: bool) -> Chart {
+    let mut parsed = gigcraft_chordpro::parse(&source, semitones);
+    if simplify {
+        gigcraft_chordpro::simplify_chart(&mut parsed.chart);
+    }
+    convert(parsed)
 }
 
 /// A shared Ultimate Guitar playlist (or other page that lists tabs) in pasted
@@ -526,7 +539,7 @@ mod tests {
         let core = Core::open_or_create_demo(path.clone(), "Demo".into()).unwrap();
         let songs = core.songs(String::new());
         assert_eq!(songs.len(), 5);
-        let chart = core.chart(songs[0].id.clone(), 2).unwrap();
+        let chart = core.chart(songs[0].id.clone(), 2, false).unwrap();
         assert!(!chart.blocks.is_empty());
         let out = core
             .run("song.list".into(), r#"{"query":"waltz"}"#.into())

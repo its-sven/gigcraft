@@ -66,6 +66,7 @@
 - **Import/export**: one import for ChordPro, OnSong, OpenSong, chords-over-lyrics text, BandHelper TSV, CSV, Cuebook libraries, web links (`.webloc`, `.url`), Ultimate Guitar tab links and shared playlists (as setlists) – paste, drop or pick a file. Ultimate Guitar songs get title, artist, key, capo, tuning, their link and – for your own use, switchable – the chart, in one step; ChordPro, TSV and setlist text out.
 - **Auto-scroll**: the chart scrolls as fast as the song is long, faster or slower in steps, by key or footswitch; scroll by hand at any time.
 - **Rehearse together**: in a live session the band's charts scroll with the leader's, and anyone can mark a place ("from here") that shows on every screen.
+- **Transpose and simplify**: view in any key or keep a new key for good; simple chords show plain major and minor like "simplify" on tab sites.
 - **Requests and history**: play a song that is not in the setlist without changing it; see what was played when and how often.
 - **Notes at chart lines**: only for this device, for all my devices, or for the band – band notes reach everyone in a live session, and band members can add them from their phone.
 - **Sync** through any shared folder (iCloud Drive, Nextcloud, Syncthing): changes from other devices appear within seconds; conflicting saves are caught instead of overwriting.

@@ -181,6 +181,12 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                     "A song has its details (key, tempo, time signature, duration, capo, tags, notes), a chart, attachments and parts."
                 ),
             );
+            para(
+                ui,
+                tr!(
+                    "− and + transpose the chart for viewing; Keep this key transposes the song for good (chords and key; Undo brings it back). Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D) without changing the chart."
+                ),
+            );
             heading(ui, tr!("Charts in ChordPro"));
             para(
                 ui,

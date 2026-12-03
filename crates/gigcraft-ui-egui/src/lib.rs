@@ -189,6 +189,8 @@ pub struct GigCraftApp {
     pub(crate) ug_charts: bool,
     /// The song view shows notes (folded away when false).
     pub(crate) show_notes: bool,
+    /// Chords reduced to major/minor everywhere (like "simplify" on tab sites).
+    pub(crate) simple_chords: bool,
     /// The tab page being loaded now.
     details_fetch: Option<DetailsFetch>,
 }
@@ -202,6 +204,8 @@ type DetailsFetch = (
 
 /// Settings key: Ultimate Guitar imports bring the chart.
 const UG_CHARTS_KEY: &str = "gigcraft.ug_charts";
+/// Settings key: simplified chords.
+const SIMPLE_KEY: &str = "gigcraft.simple_chords";
 /// Settings key: the song view shows notes.
 const NOTES_KEY: &str = "gigcraft.show_notes";
 
@@ -245,6 +249,7 @@ impl GigCraftApp {
             details_queue: std::collections::VecDeque::new(),
             ug_charts: true,
             show_notes: true,
+            simple_chords: false,
             details_fetch: None,
         };
         if let Some(storage) = cc.storage {
@@ -260,6 +265,7 @@ impl GigCraftApp {
             if storage.get_string(NOTES_KEY).as_deref() == Some("hidden") {
                 app.show_notes = false;
             }
+            app.simple_chords = storage.get_string(SIMPLE_KEY).as_deref() == Some("on");
             audio_ui::load_settings(&mut app, storage);
             if let Some(size) = storage
                 .get_string(FONT_SIZE_KEY)
@@ -1289,6 +1295,7 @@ pub(crate) fn welcome_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui) {
 impl eframe::App for GigCraftApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let time = ui.input(|i| i.time);
+        self.chart_cache.simplify = self.simple_chords;
         rig_ui::pump(self, ui.ctx(), time);
         rig_ui::window(self, ui.ctx(), time);
         live_ui::pump(self, ui.ctx(), time);
@@ -1400,6 +1407,10 @@ impl eframe::App for GigCraftApp {
         storage.set_string(
             UG_CHARTS_KEY,
             if self.ug_charts { "on" } else { "off" }.into(),
+        );
+        storage.set_string(
+            SIMPLE_KEY,
+            if self.simple_chords { "on" } else { "off" }.into(),
         );
         storage.set_string(
             NOTES_KEY,

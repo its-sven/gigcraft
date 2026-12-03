@@ -7,8 +7,10 @@ use gigcraft_store::Library;
 /// Parsed chart of the selected song, kept until song, transposition or text change.
 #[derive(Debug, Default)]
 pub(crate) struct Cache {
-    key: Option<(SongId, i8, u64)>,
+    key: Option<(SongId, i8, bool, u64)>,
     parsed: Parsed,
+    /// Chords reduced to major/minor (the app's setting, set every frame).
+    pub(crate) simplify: bool,
 }
 
 fn fingerprint(text: &str) -> u64 {
@@ -21,9 +23,12 @@ fn fingerprint(text: &str) -> u64 {
 impl Cache {
     pub(crate) fn get(&mut self, lib: &Library, id: SongId, transpose: i8) -> Parsed {
         let text = lib.chart(id).unwrap_or_default();
-        let key = Some((id, transpose, fingerprint(text)));
+        let key = Some((id, transpose, self.simplify, fingerprint(text)));
         if self.key != key {
             self.parsed = gigcraft_chordpro::parse(text, transpose);
+            if self.simplify {
+                gigcraft_chordpro::simplify_chart(&mut self.parsed.chart);
+            }
             self.key = key;
         }
         self.parsed.clone()

@@ -155,7 +155,22 @@ static SPECS: &[CommandSpec] = &[
         id: "song.chart",
         summary: "The song's chart as blocks and chord/lyric segments, optionally transposed",
         mutates: false,
-        params: &[ID, p("transpose", "integer", false, "semitones, −11…11")],
+        params: &[
+            ID,
+            p("transpose", "integer", false, "semitones, −11…11"),
+            p(
+                "simplify",
+                "boolean",
+                false,
+                "chords reduced to major/minor (no 7, sus, add, bass)",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "song.transpose",
+        summary: "Transpose a song for good: every chord and the key move, the rest of the chart stays as written",
+        mutates: true,
+        params: &[ID, p("semitones", "integer", true, "−11…11")],
     },
     CommandSpec {
         id: "setlist.list",

@@ -829,3 +829,39 @@ fn songs_on_stage_long_enough_count_as_played() {
     };
     assert_eq!(only.as_array().map(Vec::len), Some(1));
 }
+
+#[test]
+fn a_song_can_be_transposed_for_good_and_shown_simple() {
+    let (_d, mut e) = engine();
+    let chart = "{title: Night Ferry}\n{key: G}\n{start_of_verse}\n[G]Water [Cadd9]rising, [D/F#]ferry\n{end_of_verse}\n";
+    let id = run(
+        &mut e,
+        "song.create",
+        json!({"title": "Night Ferry", "key": "G", "capo": 2, "chart": chart}),
+    )
+    .result["id"]
+        .clone();
+    let r = run(&mut e, "song.transpose", json!({"id": id, "semitones": 2})).result;
+    assert_eq!(r["key"], "A");
+    let got = run(&mut e, "song.get", json!({"id": id})).result;
+    assert_eq!(got["song"]["key"], "A");
+    assert_eq!(got["song"]["capo"], 2);
+    let text = got["chart"].as_str().unwrap();
+    assert!(
+        text.contains("{key: A}") && text.contains("[A]Water [Dadd9]rising, [E/G#]ferry"),
+        "{text}"
+    );
+    // Simplified for display; the chart itself is unchanged.
+    let shown = run(&mut e, "song.chart", json!({"id": id, "simplify": true})).result;
+    let seg = &shown["chart"]["blocks"][0]["lines"][0]["segments"];
+    assert_eq!(
+        (seg[1]["chord"].as_str(), seg[2]["chord"].as_str()),
+        (Some("D"), Some("E"))
+    );
+    // One undo brings the old key back.
+    run(&mut e, "edit.undo", Value::Null);
+    assert_eq!(
+        run(&mut e, "song.get", json!({"id": id})).result["song"]["key"],
+        "G"
+    );
+}

@@ -543,3 +543,9 @@
 	Or drop files on the window.	Oder Dateien aufs Fenster ziehen.
 	Rig	Rig
 	{total} total	{total} gesamt
+	Keep this key	Diese Tonart übernehmen
+	Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change.	Zeigt jeden Akkord als einfaches Dur oder Moll: Cadd9 → C, Am7 → Am, D/F# → D. Das Chart selbst bleibt unverändert.
+	Simple chords	Einfache Akkorde
+	The song is now in {key}.	Der Song steht jetzt in {key}.
+	Transpose the song for good: chords and key change, the rest of the chart stays as it is (Undo brings it back)	Song dauerhaft transponieren: Akkorde und Tonart ändern sich, der Rest des Charts bleibt (Rückgängig holt es zurück)
+	− and + transpose the chart for viewing; Keep this key transposes the song for good (chords and key; Undo brings it back). Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D) without changing the chart.	− und + transponieren das Chart zum Anschauen; „Diese Tonart übernehmen“ transponiert den Song dauerhaft (Akkorde und Tonart; Rückgängig holt es zurück). „Einfache Akkorde“ zeigt schlichtes Dur und Moll (Cadd9 → C, D/F# → D), ohne das Chart zu ändern.

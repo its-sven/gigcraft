@@ -238,6 +238,7 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let mut edit = false;
     let mut trash = false;
     let mut scroll_toggle = false;
+    let mut save_key: Option<i8> = None;
     let now = ui.input(|i| i.time);
     let length = song.duration_secs;
     ui.horizontal(|ui| {
@@ -318,6 +319,25 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 app.transpose + 1
             };
         }
+        if app.transpose != 0
+            && crate::icons::button(ui, crate::icons::FLOPPY_DISK, tr!("Keep this key"))
+                .on_hover_text(tr!(
+                    "Transpose the song for good: chords and key change, the rest of the chart stays as it is (Undo brings it back)"
+                ))
+                .clicked()
+        {
+            save_key = Some(app.transpose);
+        }
+        crate::named(
+            ui.toggle_value(
+                &mut app.simple_chords,
+                crate::icons::with(crate::icons::MAGIC_WAND, tr!("Simple chords")),
+            ),
+            tr!("Simple chords"),
+        )
+        .on_hover_text(tr!(
+            "Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change."
+        ));
         ui.separator();
         // Auto-scroll for practising: on/off, slower, speed, faster.
         let running = app.song_scroll.running.is_some();
@@ -484,6 +504,17 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         chart_view::show_full(ui, &chart.chart, size, opts).action
     });
     crate::notes_ui::handle(app, id, out.inner);
+    if let Some(semitones) = save_key
+        && let Some(out) = app.run(
+            "song.transpose",
+            json!({"id": id.to_string(), "semitones": semitones}),
+        )
+    {
+        app.transpose = 0;
+        if let Some(k) = out.result["key"].as_str() {
+            app.notify(tr!("The song is now in {key}.", key = k));
+        }
+    }
     if load_chart && let Some(url) = &ug_url {
         app.load_ug_chart(id, url);
     }

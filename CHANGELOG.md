@@ -2,6 +2,13 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.8
+
+- **Keep a transposed key:** after transposing a song, "Keep this key" changes it for good – every chord and the key move, the rest of the chart stays as written, sharps or flats follow the new key, the Ultimate Guitar link stays. Undo brings the old key back. While only viewing, the key readout now shows the transposed key.
+- **Simple chords** (like "simplify" on tab sites): every chord shown as plain major or minor – Cadd9 → C, Am7 → Am, D/F# → D, Gsus4 → G – in the song view, on stage and when following a leader. The chart itself does not change.
+- **Desktop with icons:** a modern icon set throughout (top bar, sidebar, song and setlist views, stage, editor, rig, live), full-width list rows, a structured setlist view with key readouts.
+- **iPhone and desktop look alike:** setlists show date · songs · total time on both; the iOS setlist uses the same number column, key readouts and icons.
+
 ## 0.2.7
 
 - **Complete Ultimate Guitar import:** a pasted tab or playlist link now brings the chart too – chords and lyrics turned into a clean, transposable chart with its sections – along with title, artist, key, capo, tuning and the link. For your own use; switch it off in the paste window (desktop) or under Library > Ultimate Guitar (iOS). Songs imported before get "Load chart from Ultimate Guitar" in the song and stage views. A chart you already have is never replaced.

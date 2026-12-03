@@ -148,6 +148,16 @@ struct SongDetailView: View {
                 Button { step(-1) } label: { Label("Transpose down", systemImage: "minus") }
                 if transpose != 0 {
                     Button { transpose = 0 } label: { Label("Original key", systemImage: "arrow.uturn.backward") }
+                    Button {
+                        model.transposeSong(songId, semitones: transpose)
+                        transpose = 0
+                    } label: {
+                        Label("Keep this key", systemImage: "checkmark.circle")
+                    }
+                    .accessibilityHint("Transpose the song for good: chords and key change, the rest of the chart stays as it is")
+                }
+                Toggle(isOn: Binding(get: { model.simpleChords }, set: { model.simpleChords = $0; model.bump() })) {
+                    Label("Simple chords", systemImage: "wand.and.stars")
                 }
             }
             Section("Auto-scroll") {

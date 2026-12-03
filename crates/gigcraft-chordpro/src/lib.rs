@@ -91,10 +91,34 @@ pub fn parse(source: &str, semitones: i8) -> Parsed {
     } else {
         cs::transpose::transpose(&result.song, semitones.clamp(-11, 11))
     };
-    Parsed {
-        chart: to_chart(&song),
-        warnings,
+    let mut chart = to_chart(&song);
+    // The key as it sounds now.
+    if semitones % 12 != 0 {
+        chart.key = chart.key.as_deref().map(|k| transposed_key(k, semitones));
     }
+    Parsed { chart, warnings }
+}
+
+/// A key moved by `semitones`, in the usual spelling (Eb rather than D#).
+fn transposed_key(key: &str, semitones: i8) -> String {
+    cs::transpose::canonical_transposed_key(Some(key), semitones.clamp(-11, 11))
+        // "Eb major" / "C minor" → "Eb" / "Cm".
+        .and_then(|c| {
+            let mut words = c.split_whitespace();
+            let root = words.next()?.to_string();
+            if words.next() != Some("minor") {
+                return Some(root);
+            }
+            // Minor keys musicians write with sharps: F#m, C#m, G#m.
+            let root = match root.as_str() {
+                "Gb" => "F#".to_string(),
+                "Db" => "C#".to_string(),
+                "Ab" => "G#".to_string(),
+                _ => root,
+            };
+            Some(root + "m")
+        })
+        .unwrap_or_else(|| transpose_chord_name(key, semitones, None))
 }
 
 /// Song metadata declared by a chart's directives, as written.
@@ -357,6 +381,116 @@ pub fn find_line(chart: &Chart, block: usize, line: usize, words: &str) -> Optio
     Some((b, lines.saturating_sub(1)))
 }
 
+/// `name` transposed by `semitones`; with `prefer_flat` set, black keys are
+/// spelled with flats (else sharps); `None` keeps the chord's own spelling.
+/// Unknown chord names stay as they are.
+#[must_use]
+pub fn transpose_chord_name(name: &str, semitones: i8, prefer_flat: Option<bool>) -> String {
+    let chord = cs::ast::Chord::new(name);
+    if chord.detail.is_none() || semitones % 12 == 0 {
+        return name.to_string();
+    }
+    let s = semitones.clamp(-11, 11);
+    match prefer_flat {
+        Some(flat) => cs::transpose::transpose_chord_with_style(&chord, s, flat).name,
+        None => cs::transpose::transpose_chord(&chord, s).name,
+    }
+}
+
+/// Keys whose signature uses flats (F, Bb, Eb… and Dm, Gm, Cm…).
+fn flat_key(key: &str) -> bool {
+    let Some(pc) = pitch_class(key) else {
+        return false;
+    };
+    let minor = key
+        .trim()
+        .trim_start_matches(|c: char| c.is_ascii_alphabetic() && c.is_ascii_uppercase())
+        .trim_start_matches(['#', 'b', '♯', '♭'])
+        .starts_with('m')
+        && !key.contains("maj");
+    if minor {
+        matches!(pc, 2 | 7 | 0 | 5 | 10 | 3)
+    } else {
+        matches!(pc, 5 | 10 | 3 | 8 | 1 | 6)
+    }
+}
+
+/// The ChordPro text with every chord – and the `{key}` – moved by
+/// `semitones`; everything else stays exactly as written. Sharps or flats
+/// follow the new key. Returns the new text and the new key, if there was one.
+#[must_use]
+pub fn transpose_source(source: &str, semitones: i8) -> (String, Option<String>) {
+    let key = metadata(source).keys.into_iter().next();
+    if semitones % 12 == 0 {
+        return (source.to_string(), key);
+    }
+    // The new key in the usual spelling (Eb rather than D#).
+    let new_key = key.as_deref().map(|k| transposed_key(k, semitones));
+    let style = new_key.as_deref().map(flat_key);
+    let mut out = String::with_capacity(source.len());
+    for line in source.split_inclusive('\n') {
+        let t = line.trim_start();
+        if t.starts_with('{') {
+            // Only the key directive changes.
+            let lower = t.to_lowercase();
+            if (lower.starts_with("{key:")
+                || lower.starts_with("{key ")
+                || lower.starts_with("{k:"))
+                && let (Some(old), Some(new)) = (key.as_deref(), new_key.as_deref())
+            {
+                out.push_str(&line.replacen(old, new, 1));
+            } else {
+                out.push_str(line);
+            }
+            continue;
+        }
+        let mut rest = line;
+        while let Some(open) = rest.find('[') {
+            let Some(close) = rest[open..].find(']') else {
+                break;
+            };
+            out.push_str(&rest[..=open]);
+            let chord = &rest[open + 1..open + close];
+            out.push_str(&transpose_chord_name(chord, semitones, style));
+            out.push(']');
+            rest = &rest[open + close + 1..];
+        }
+        out.push_str(rest);
+    }
+    (out, new_key)
+}
+
+/// A chord reduced to its triad: major, minor, diminished or augmented;
+/// extensions (7, maj7, add9, sus4…) and the bass note are dropped. Unknown
+/// names stay as they are.
+#[must_use]
+pub fn simplify_chord(name: &str) -> String {
+    let Some(detail) = cs::chord::parse_chord(name) else {
+        return name.to_string();
+    };
+    let mut out = detail.root.to_string();
+    if let Some(acc) = &detail.root_accidental {
+        out.push_str(&acc.to_string());
+    }
+    out.push_str(&detail.quality.to_string());
+    out
+}
+
+/// Every chord of `chart` simplified (see [`simplify_chord`]).
+pub fn simplify_chart(chart: &mut Chart) {
+    for block in &mut chart.blocks {
+        for line in &mut block.lines {
+            if let ChartLine::Lyrics { segments } = line {
+                for seg in segments {
+                    if let Some(c) = &seg.chord {
+                        seg.chord = Some(simplify_chord(c));
+                    }
+                }
+            }
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -420,6 +554,51 @@ mod tests {
         let (chords, lyrics) = c.blocks[0].lines[0].to_two_lines();
         assert_eq!(chords, "G               C");
         assert_eq!(lyrics, "Lanterns on the water");
+    }
+
+    #[test]
+    fn the_shown_key_moves_with_the_chords() {
+        assert_eq!(parse("{key: G}\n[G]x", 1).chart.key.as_deref(), Some("Ab"));
+        assert_eq!(
+            parse("{key: Em}\n[Em]x", 2).chart.key.as_deref(),
+            Some("F#m")
+        );
+        assert_eq!(parse("{key: G}\n[G]x", 0).chart.key.as_deref(), Some("G"));
+    }
+
+    #[test]
+    fn simplifies_chords() {
+        for (from, to) in [
+            ("Cadd9", "C"),
+            ("Am7", "Am"),
+            ("D/F#", "D"),
+            ("Gsus4", "G"),
+            ("Bbmaj7", "Bb"),
+            ("F#m7b5", "F#m"),
+            ("Bdim", "Bdim"),
+            ("N.C.", "N.C."),
+        ] {
+            assert_eq!(simplify_chord(from), to, "{from}");
+        }
+        let mut c = parse("[Cadd9]One [D/F#]two", 0).chart;
+        simplify_chart(&mut c);
+        assert_eq!(c.blocks[0].lines[0].to_two_lines().0.trim_end(), "C   D");
+    }
+
+    #[test]
+    fn transposes_the_source_and_keeps_the_rest() {
+        let src = "{title: X}\n{key: G}\n# a comment [not]\n[G]Lan[C]terns on the [D/F#]water\n";
+        let (out, key) = transpose_source(src, 2);
+        assert_eq!(key.as_deref(), Some("A"));
+        assert_eq!(
+            out,
+            "{title: X}\n{key: A}\n# a comment [not]\n[A]Lan[D]terns on the [E/G#]water\n"
+        );
+        // Into a flat key: flats.
+        let (out, key) = transpose_source("{key: C}\n[C]a [G]b [A7]c\n", 3);
+        assert_eq!(key.as_deref(), Some("Eb"));
+        assert!(out.contains("[Eb]a [Bb]b [C7]c"), "{out}");
+        assert_eq!(transpose_source(src, 12).0, src);
     }
 
     #[test]

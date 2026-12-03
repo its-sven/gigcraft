@@ -76,6 +76,10 @@ final class LibraryModel {
     var notice: String?
     /// The chart scrolls by itself (song view and stage view).
     var autoScrolling = false
+    /// Chords shown as plain major/minor (like "simplify" on tab sites).
+    var simpleChords = UserDefaults.standard.bool(forKey: "gc.chords.simple") {
+        didSet { UserDefaults.standard.set(simpleChords, forKey: "gc.chords.simple") }
+    }
     var section: Section = .songs
     var query = "" { didSet { refreshSongs() } }
     private(set) var songs: [SongSummary] = []
@@ -217,7 +221,18 @@ final class LibraryModel {
     func song(_ id: String) -> SongSummary? { songs.first { $0.id == id } ?? core?.songs(query: "").first { $0.id == id } }
 
     func chart(_ id: String, transpose: Int8) -> Chart? {
-        try? core?.chart(songId: id, semitones: transpose)
+        try? core?.chart(songId: id, semitones: transpose, simplify: simpleChords)
+    }
+
+    /// Transpose a song for good (chords and key); returns the new key.
+    @discardableResult
+    func transposeSong(_ id: String, semitones: Int8) -> String? {
+        guard let out = run("song.transpose", ["id": id, "semitones": Int(semitones)]),
+              let r = out["result"] as? [String: Any] else { return nil }
+        refreshSongs(); bump()
+        let key = r["key"] as? String
+        if let key { notice = String(localized: "The song is now in \(key).") }
+        return key
     }
 
     func setlist(_ id: String) -> SetlistDetail? {

@@ -415,6 +415,16 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 p.request = Some(String::new());
             }
             crate::live_ui::mark_buttons(app, ui, now);
+            crate::named(
+                ui.toggle_value(
+                    &mut app.simple_chords,
+                    crate::icons::with(crate::icons::MAGIC_WAND, tr!("Simple chords")),
+                ),
+                tr!("Simple chords"),
+            )
+            .on_hover_text(tr!(
+                "Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change."
+            ));
             crate::stage_display::picker(app, ui);
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                 if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Exit"))
