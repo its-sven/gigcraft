@@ -127,6 +127,16 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 - **Notes at a place in the chart, per device:** a musician's own remarks pinned to a line, kept only on that device (or in a personal layer), not in the shared song.
 - **Rehearsal marker for everyone:** mark a place ("from here", "bar 17") during rehearsal and every device in the session shows it.
 
+## Next versions (Sven's list, 2026-12-03)
+
+| Version | Content |
+|---|---|
+| 0.2.11 Import and live window | **UG import:** a chord line above a bar line (`|     |     |`) becomes one bar line with the chords in it (`| Bm C#m D E | F#m E D C#m |`) instead of chords floating over bars. **Own cue buttons:** add, edit, sort and delete cue templates (per device, part of the settings export); the leader can hand the band a shared set. **Live panel:** the live window can be docked as a side panel (members, cues, log, chat-like) or torn off into its own window to put on another screen. |
+| 0.2.12 Play single songs together | Live sessions without a setlist: "Share in live session" on any song (desktop, iPad/iPhone); the band follows that song at once. A session list ("rehearsal queue") grows as songs are shared; it can be saved as a setlist afterwards. Works in the browser viewer too. |
+| 0.2.13 Edit together, live | While a song is shared, the leader's edits (chart, key, parts, sections) reach everyone at once (the revision already triggers a resend). Members can suggest edits; the leader sees who changed what and takes it or not; everything stays undoable. |
+| 0.2.14 Export and share | Song and setlist as **text** (chords above lyrics, setlist with keys and times), as **PDF** (print-ready chart, setlist overview with set times), and as a **GigCraft package** (`.gigcraft`, one file with songs, charts, notes, parts, attachments and the setlist) that another GigCraft imports in one step – desktop, and iPad/iPhone through the share sheet and Files. Builds on the ChordPro and BandHelper exports and "Copy as text". |
+| afterwards | Chord diagrams and the musician's reference (above), song variants, the browser-run server (above). |
+
 ## Wanted next: chords and a musician's reference (Sven, 2026-12-03)
 
 - Chord diagrams like on tab sites, right at the song: guitar (with capo), ukulele, piano keyboard; tap a chord in the chart to see it.
