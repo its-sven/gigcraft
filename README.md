@@ -26,13 +26,17 @@
 |---|---|
 | <img src="docs/img/desktop-song-notes.png" alt="Desktop song view: a blue note of mine under verse 1, an amber band note by Anna under the first chorus line; auto-scroll controls next to Transpose" width="480"> | |
 
+| Chord diagrams on the desktop | |
+|---|---|
+| <img src="docs/img/desktop-chords.png" alt="Desktop song view with the song's chords as guitar diagrams above the chart and the chord window for F: barre on fret 1, Capo 2, shape 1 of 6, chord tones F A C, intervals 1 3 5" width="480"> | |
+
 | Perform mode on the desktop | Song editor with live preview |
 |---|---|
 | <img src="docs/img/desktop-perform.png" alt="Desktop perform mode: big chart, gig note, Previous/Next, up next, presets sent" width="480"> | <img src="docs/img/desktop-song-editor.png" alt="Desktop song editor: fields, parts with program changes, ChordPro text and rendered preview side by side" width="480"> |
 
 | Setlist on the desktop | Song editor on iPad |
 |---|---|
-| <img src="docs/img/desktop-setlist.png" alt="Desktop setlist: numbered songs with their key, set headers with running time, a break, gig notes; Copy as text, Edit and Perform with icons" width="480"> | <img src="docs/img/ipad-song-editor.png" alt="iPad song editor sheet: title, artist, key, tempo, parts and presets" width="400"> |
+| <img src="docs/img/desktop-setlist.png" alt="Desktop setlist: numbered songs with their key, set headers with running time, a break, gig notes; Export, Edit and Perform with icons" width="480"> | <img src="docs/img/ipad-song-editor.png" alt="iPad song editor sheet: title, artist, key, tempo, parts and presets" width="400"> |
 
 | Rig: MIDI devices, pedal status, MIDI Learn | |
 |---|---|
@@ -50,7 +54,11 @@
 
 | Auftritt auf dem iPad | Setliste bearbeiten (Desktop) |
 |---|---|
-| <img src="docs/img/ipad-perform-de.png" alt="Perform mode on iPad in German: Tonart G, auf der Bühne, Zurück/Weiter, Als Nächstes" width="400"> | <img src="docs/img/desktop-setlist-de.png" alt="Desktop setlist in German: Tonart readouts, Als Text kopieren, Bearbeiten, Auftritt" width="480"> |
+| <img src="docs/img/ipad-perform-de.png" alt="Perform mode on iPad in German: Tonart G, auf der Bühne, Zurück/Weiter, Als Nächstes" width="400"> | <img src="docs/img/desktop-setlist-de.png" alt="Desktop setlist in German: Tonart readouts, Exportieren, Bearbeiten, Auftritt" width="480"> |
+
+| Musik-Referenz (Desktop) | Griffbild auf dem iPhone |
+|---|---|
+| <img src="docs/img/desktop-reference-de.png" alt="Music reference window in German: chapters Tonarten, Tonleitern und Modi, Intervalle und Töne, Akkorde, Notation, Stimmungen; the circle of fifths with major and minor keys and signatures" width="480"> | <img src="docs/img/iphone-chords-de.png" alt="iPhone in German: the song's chords as small diagrams above the chart, the sheet for C with Gitarre, Ukulele, Klavier, the diagram, Griff 1 von 6, Töne C E G" width="300"> |
 
 | iPad folgt dem Bandleader | Hilfe |
 |---|---|
@@ -60,6 +68,8 @@
 
 - **Library** of songs (key, tempo, time, duration, capo, tags, notes, custom fields, links, attachments) as plain files; search with phrases and exclusions.
 - **Charts** in ChordPro: chords above lyrics, sections, transposition, capo; PDF charts and images as attachments (PDFKit on iOS).
+- **Chord diagrams** for guitar, ukulele and piano: click or tap a chord in a chart, or show all of the song's chords above it; several shapes per chord, worked out from its notes, for the song's capo and tuning.
+- **Music reference**: circle of fifths, keys and their chords, scales and modes, intervals, chord construction, notation and tunings – searchable, offline, in English and German.
 - **Setlists** with several sets, breaks, key/tempo/note per gig, optional songs, the same song twice, running times; share as text.
 - **Perform mode**: big type, parts, gig notes, chart in the gig key, break countdown, "up next"; Bluetooth page turners and keyboards; MIDI footswitches via MIDI Learn; panic; screen stays on (iOS).
 - **Rig**: song parts send presets to MIDI devices; MIDI clock at the song's tempo for delays, drum machines and loopers; the TC-Helicon Play Acoustic/Electric is driven by stepping with its own buttons when it ignores Program Change (read-only, never writes settings); a simulated pedal for rehearsing without hardware.
@@ -134,7 +144,7 @@ cargo xtask ci        # format, clippy, tests, layering check
 | Path | What |
 |---|---|
 | `crates/gigcraft-model` | data model: songs, parts, MIDI actions, setlists |
-| `crates/gigcraft-chordpro` | ChordPro charts (parser: [ChordSketch](https://github.com/koedame/chordsketch), MIT) |
+| `crates/gigcraft-chordpro` | ChordPro charts (parser: [ChordSketch](https://github.com/koedame/chordsketch), MIT), chord diagrams for guitar, ukulele and piano, the music reference |
 | `crates/gigcraft-store` | the library on disk, crash-safe saves, search |
 | `crates/gigcraft-commands` | every action as a command, undo/redo, demo content |
 | `crates/gigcraft-perform` | perform mode: running order, stage actions, keymap |

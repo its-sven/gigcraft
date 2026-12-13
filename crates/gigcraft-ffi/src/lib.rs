@@ -583,3 +583,129 @@ mod tests {
         assert_eq!(again.songs(String::new()).len(), 5);
     }
 }
+
+/// One way to play a chord on a fretted instrument (see `gigcraft_chordpro::diagram`).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ChordFingering {
+    /// Fret per string, leftmost first: −1 muted, 0 open.
+    pub frets: Vec<i8>,
+    pub fingers: Vec<u8>,
+    /// Fret drawn as the top row (1 = nut shown).
+    pub base_fret: u8,
+    /// Barre: fret, first and last string, if there is one.
+    pub barre_fret: Option<u8>,
+    pub barre_from: u8,
+    pub barre_to: u8,
+    /// Note each string sounds ("" when muted).
+    pub notes: Vec<String>,
+}
+
+/// Diagrams of one chord for one instrument.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ChordDiagram {
+    pub name: String,
+    pub notes: Vec<String>,
+    pub intervals: Vec<String>,
+    /// Open strings, leftmost first.
+    pub strings: Vec<String>,
+    pub fingerings: Vec<ChordFingering>,
+    /// Piano voicings (MIDI notes, bass first).
+    pub voicings: Vec<Vec<u8>>,
+}
+
+/// Diagrams for `chord` on `instrument` ("guitar", "ukulele", "piano").
+/// `tuning` is the song's tuning text (guitar only), `chart` its ChordPro
+/// text (for `{define}` lines). `None` when the chord is not understood.
+#[uniffi::export]
+pub fn chord_diagram(
+    chord: String,
+    instrument: String,
+    tuning: Option<String>,
+    chart: Option<String>,
+) -> Option<ChordDiagram> {
+    use gigcraft_chordpro::diagram as dg;
+    let inst = dg::Instrument::parse(&instrument).unwrap_or_default();
+    let tuning = tuning.as_deref().and_then(dg::guitar_tuning);
+    let defines = chart.as_deref().map(dg::chart_defines).unwrap_or_default();
+    let d = dg::chord_diagrams(&chord, inst, tuning.as_deref(), &defines)?;
+    Some(ChordDiagram {
+        name: d.name,
+        notes: d.notes,
+        intervals: d.intervals,
+        strings: d.strings,
+        fingerings: d
+            .fingerings
+            .into_iter()
+            .map(|f| ChordFingering {
+                frets: f.frets,
+                fingers: f.fingers,
+                base_fret: f.base_fret,
+                barre_fret: f.barre.map(|b| b.fret),
+                barre_from: f.barre.map_or(0, |b| b.from),
+                barre_to: f.barre.map_or(0, |b| b.to),
+                notes: f.notes,
+            })
+            .collect(),
+        voicings: d.voicings,
+    })
+}
+
+/// Every chord of a ChordPro text (as shown: transposed, simplified) that
+/// has a diagram, in the order it first appears.
+#[uniffi::export]
+pub fn chart_chords(source: String, semitones: i8, simplify: bool) -> Vec<String> {
+    let mut parsed = gigcraft_chordpro::parse(&source, semitones);
+    if simplify {
+        gigcraft_chordpro::simplify_chart(&mut parsed.chart);
+    }
+    gigcraft_chordpro::diagram::chart_chords(&parsed.chart)
+}
+
+/// An entry of the musician's reference.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RefItem {
+    pub id: String,
+    pub title: String,
+    pub text: String,
+    /// First row is the header.
+    pub table: Vec<Vec<String>>,
+    /// MIDI notes to show on a small keyboard.
+    pub keys: Vec<u8>,
+    /// "circle_of_fifths" or none.
+    pub visual: Option<String>,
+}
+
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RefSection {
+    pub id: String,
+    pub title: String,
+    pub intro: String,
+    pub items: Vec<RefItem>,
+}
+
+/// The musician's reference in `lang` ("de…" German, else English),
+/// filtered by `query` (every word must appear; empty gives all).
+#[uniffi::export]
+pub fn music_reference(lang: String, query: String) -> Vec<RefSection> {
+    use gigcraft_chordpro::theory;
+    theory::search(theory::Lang::from_code(&lang), &query)
+        .into_iter()
+        .map(|s| RefSection {
+            id: s.id,
+            title: s.title,
+            intro: s.intro,
+            items: s
+                .items
+                .into_iter()
+                .map(|i| RefItem {
+                    id: i.id,
+                    title: i.title,
+                    text: i.text,
+                    table: i.table,
+                    keys: i.keys,
+                    visual: i.visual,
+                })
+                .collect(),
+        })
+        .collect()
+}

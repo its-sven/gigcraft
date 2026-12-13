@@ -52,6 +52,8 @@ pub(crate) struct Options {
     pub notes: Vec<ShownNote>,
     /// Lines offer "Add note…" (right-click).
     pub can_note: bool,
+    /// Chords can be clicked (to show their diagram).
+    pub chord_click: bool,
 }
 
 /// Who sees a note (and its colour).
@@ -96,6 +98,8 @@ pub(crate) enum NoteAction {
 pub(crate) struct Shown {
     pub tops: Vec<f32>,
     pub action: Option<NoteAction>,
+    /// The chord clicked, if any.
+    pub chord: Option<String>,
 }
 
 /// Draw `chart`; returns the top of each block, relative to where the chart starts.
@@ -164,9 +168,14 @@ fn note_view(ui: &mut egui::Ui, note: &ShownNote, size: f32, action: &mut Option
 pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Options) -> Shown {
     let mut tops = Vec::with_capacity(chart.blocks.len());
     let mut action = None;
+    let mut clicked_chord = None;
     if chart.blocks.is_empty() {
         ui.label(egui::RichText::new(tr!("No chart yet.")).weak());
-        return Shown { tops, action };
+        return Shown {
+            tops,
+            action,
+            chord: None,
+        };
     }
     let origin = ui.cursor().top();
     let chord_color = ui.visuals().hyperlink_color;
@@ -262,18 +271,32 @@ pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
                                                 for (chord, text) in row.into_iter().flatten() {
                                                     ui.vertical(|ui| {
                                                         if any_chord {
-                                                            ui.add(
-                                                                egui::Label::new(
-                                                                    egui::RichText::new(format!(
-                                                                        "{} ",
-                                                                        chord.unwrap_or(" ")
-                                                                    ))
-                                                                    .size(size)
-                                                                    .strong()
-                                                                    .color(chord_color),
+                                                            let mut label = egui::Label::new(
+                                                                egui::RichText::new(format!(
+                                                                    "{} ",
+                                                                    chord.unwrap_or(" ")
+                                                                ))
+                                                                .size(size)
+                                                                .strong()
+                                                                .color(chord_color),
+                                                            )
+                                                            .extend();
+                                                            let clickable =
+                                                                opts.chord_click && chord.is_some();
+                                                            if clickable {
+                                                                label = label
+                                                                    .sense(egui::Sense::click());
+                                                            }
+                                                            let r = ui.add(label);
+                                                            if clickable
+                                                                && r.on_hover_cursor(
+                                                                    egui::CursorIcon::PointingHand,
                                                                 )
-                                                                .extend(),
-                                                            );
+                                                                .clicked()
+                                                            {
+                                                                clicked_chord =
+                                                                    chord.map(str::to_string);
+                                                            }
                                                         }
                                                         let text = if text.is_empty() {
                                                             " "
@@ -362,7 +385,11 @@ pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
             egui::Color32::BLACK,
         );
     }
-    Shown { tops, action }
+    Shown {
+        tops,
+        action,
+        chord: clicked_chord,
+    }
 }
 /// One piece of a word: the chord above it (if any) and its text.
 pub(crate) type Piece<'a> = (Option<&'a str>, &'a str);

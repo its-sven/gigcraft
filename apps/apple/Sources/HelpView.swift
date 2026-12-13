@@ -22,6 +22,8 @@ struct HelpView: View {
             "Charts are written in ChordPro: chords in square brackets right before the syllable, e.g. [G]Lanterns on the [C]water.",
             "Sections: {start_of_chorus} … {end_of_chorus}; repeat the chorus with {chorus}; a remark with {comment: Solo}.",
             "Transpose in the … menu changes the chart for viewing; Keep this key transposes the song for good. Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D).",
+            "Tap a chord in the chart to see how to play it on guitar, ukulele or piano, with other shapes and its notes. Chord diagrams in the … menu shows all of the song's chords above the chart; the song's capo and tuning are taken into account.",
+            "Music reference (book icon at the bottom): keys and the circle of fifths, scales and modes, intervals, chord construction, notation and tunings, with a search.",
             "Attach a PDF to show it instead of a chart; long-press an attachment to remove it.",
             "Parts (intro, verse, solo…) can send presets to your MIDI devices when they start.",
         ]),

@@ -68,6 +68,11 @@ pub fn current() -> Lang {
     CURRENT.get()
 }
 
+/// Code of the interface language ("en", "de").
+pub fn current_code() -> &'static str {
+    I18N.code(current())
+}
+
 /// The languages to offer in the picker: English first, then the catalogs.
 pub fn languages() -> Vec<(String, &'static str)> {
     let mut out = vec![("en".to_string(), "English")];

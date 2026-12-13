@@ -37,9 +37,13 @@ fn parse_args() -> Result<Start, String> {
             "--join" => start.join = Some(value("--join")?),
             "--live-panel" => start.live_panel = Some(value("--live-panel")?),
             "--share" => start.share = true,
+            "--show-reference" => start.reference = true,
+            "--chord" => start.chord = Some(value("--chord")?),
+            "--instrument" => start.instrument = Some(value("--instrument")?),
+            "--chord-strip" => start.chord_strip = true,
             "-h" | "--help" => {
                 return Err(
-                    "usage: gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help]".into(),
+                    "usage: gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help] [--show-reference] [--chord NAME] [--instrument guitar|ukulele|piano] [--chord-strip]".into(),
                 );
             }
             _ if text.starts_with('-') => return Err(format!("unknown option {text}")),

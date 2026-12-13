@@ -9,6 +9,8 @@ struct SongDetailView: View {
     @State private var noteSheet: NoteSheet?
     @State private var showingSpeed = false
     @State private var share: ShareItem?
+    @State private var chordSheet: ChordRequest?
+    @AppStorage("gc.chords.strip") private var showChords = false
     @AppStorage("gc.notes.shown") private var showNotes = true
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("gc.scroll.factor") private var scrollFactor = 1.0
@@ -87,9 +89,17 @@ struct SongDetailView: View {
                 } else if let a = shown, a.kind == "image", let img = UIImage(contentsOfFile: a.url.path(percentEncoded: false)) {
                     Image(uiImage: img).resizable().scaledToFit()
                 } else if let chart, !chart.blocks.isEmpty {
+                    let source = model.songRecord(songId)?.chart
+                    if showChords, let source {
+                        let names = chartChords(source: source, semitones: transpose, simplify: model.simpleChords)
+                        if !names.isEmpty {
+                            ChordStrip(chords: names, tuning: song?.tuning, chart: source) { openChord($0) }
+                        }
+                    }
                     ChartView(chart: chart, fontSize: model.fontSize,
                               notes: showNotes ? lineNotes : [],
-                              onNote: { noteAction($0) })
+                              onNote: { noteAction($0) },
+                              onChord: { openChord($0) })
                 } else {
                     if let link = song?.ultimateGuitar {
                         Button { model.loadUltimateGuitarChart(song: songId, url: link) } label: {
@@ -142,6 +152,7 @@ struct SongDetailView: View {
         .shareSheet($share)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0) }
+        .sheet(item: $chordSheet) { ChordSheet(request: $0) }
         .sheet(isPresented: $showingSpeed) { ScrollSpeedSheet(lengthSecs: AutoScrollSpeed.seconds(model.song(songId)?.duration)) }
         .onChange(of: model.autoScrolling) { _, on in UIApplication.shared.isIdleTimerDisabled = on }
         .onDisappear {
@@ -173,6 +184,10 @@ struct SongDetailView: View {
                 Toggle(isOn: Binding(get: { model.simpleChords }, set: { model.simpleChords = $0; model.bump() })) {
                     Label("Simple chords", systemImage: "wand.and.stars")
                 }
+                Toggle(isOn: $showChords) {
+                    Label("Chord diagrams", systemImage: "guitars")
+                }
+                .accessibilityHint("Show how to play the song's chords above the chart. Tap any chord in the chart for a larger diagram.")
             }
             Section("Auto-scroll") {
                 AutoScrollControls(running: Binding(get: { model.autoScrolling }, set: { model.autoScrolling = $0 }),
@@ -192,6 +207,12 @@ struct SongDetailView: View {
             Label("More", systemImage: "ellipsis.circle")
         }
         .accessibilityLabel("More")
+    }
+
+    private func openChord(_ chord: String) {
+        let song = model.song(songId)
+        chordSheet = ChordRequest(chord: chord, tuning: song?.tuning, capo: song?.capo,
+                                  chart: model.songRecord(songId)?.chart)
     }
 
     private func noteAction(_ action: NoteAction) {
@@ -223,14 +244,17 @@ struct ChartView: View {
     var notes: [ShownNote] = []
     /// Long-press on a line or note: add, edit, delete.
     var onNote: ((NoteAction) -> Void)?
+    /// Tap on a chord: show its diagram.
+    var onChord: ((String) -> Void)?
     /// Section tops in this view, for drawing the mark.
     @State private var localTops: [Int: CGFloat] = [:]
     @State private var height: CGFloat = 0
 
     init(chart: Chart, fontSize: Double, highlight: Int? = nil, lyricsOnly: Bool = false, followsTrack: Bool = false,
          mark: (block: Int, fraction: Double, label: String)? = nil, onLayout: ((ChartLayout) -> Void)? = nil,
-         notes: [ShownNote] = [], onNote: ((NoteAction) -> Void)? = nil) {
+         notes: [ShownNote] = [], onNote: ((NoteAction) -> Void)? = nil, onChord: ((String) -> Void)? = nil) {
         self.notes = notes
+        self.onChord = onChord
         self.onNote = onNote
         self.chart = chart
         self.baseSize = fontSize
@@ -378,6 +402,10 @@ struct ChartView: View {
                                     Text(part.chord.map { $0 + " " } ?? " ")
                                         .font(.system(size: fontSize, weight: .bold))
                                         .foregroundStyle(Color.chord)
+                                        .contentShape(Rectangle())
+                                        .onTapGesture {
+                                            if let c = part.chord, let onChord { onChord(c.trimmingCharacters(in: .whitespaces)) }
+                                        }
                                 }
                                 Text(part.text.isEmpty ? " " : part.text).font(.system(size: fontSize))
                             }
@@ -389,6 +417,13 @@ struct ChartView: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(segments.map(\.text).joined())
             .accessibilityValue(hasChords ? String(localized: "Chords: \(segments.compactMap(\.chord).joined(separator: ", "))") : "")
+            .accessibilityActions {
+                if let onChord {
+                    ForEach(Array(Set(segments.compactMap(\.chord))).sorted(), id: \.self) { c in
+                        Button(String(localized: "Show chord \(c)")) { onChord(c) }
+                    }
+                }
+            }
         }
     }
 }

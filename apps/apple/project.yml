@@ -44,7 +44,7 @@ targets:
       base:
         PRODUCT_NAME: GigCraft
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
-        MARKETING_VERSION: "0.2.14"
+        MARKETING_VERSION: "0.2.15"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"

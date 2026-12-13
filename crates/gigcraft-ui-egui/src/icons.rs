@@ -74,6 +74,7 @@ pub(crate) const ARROW_BEND_DOWN_RIGHT: &str = "\u{E01A}";
 pub(crate) const COFFEE: &str = "\u{E1C2}";
 pub(crate) const CHECK_SQUARE: &str = "\u{E186}";
 pub(crate) const MAGIC_WAND: &str = "\u{E6B6}";
+pub(crate) const BOOK_OPEN: &str = "\u{E0E6}";
 /// An icon and a text, for buttons and menu entries.
 pub(crate) fn with(icon: &str, text: &str) -> String {
     format!("{icon}  {text}")

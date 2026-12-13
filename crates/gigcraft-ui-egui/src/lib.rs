@@ -10,12 +10,14 @@ pub mod i18n;
 mod audio_ui;
 mod auto_scroll;
 mod chart_view;
+mod chord_ui;
 mod export_ui;
 mod help;
 mod icons;
 mod live_ui;
 mod notes_ui;
 mod perform;
+mod reference_ui;
 mod rig_ui;
 mod setlist_view;
 mod song_view;
@@ -135,6 +137,14 @@ pub struct Start {
     pub live_panel: Option<String>,
     /// Leading: share the `song` with the band right away (a rehearsal).
     pub share: bool,
+    /// Open the music reference window.
+    pub reference: bool,
+    /// Open the chord window for this chord (of the `song`, if one is shown).
+    pub chord: Option<String>,
+    /// Chord diagrams for this instrument (guitar, ukulele, piano).
+    pub instrument: Option<String>,
+    /// Show the song's chord diagrams above the chart.
+    pub chord_strip: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -180,6 +190,10 @@ pub struct GigCraftApp {
     language: i18n::Setting,
     live: live_ui::LiveUi,
     help: help::HelpUi,
+    /// Chord diagrams: the chord window, the instrument, the strip.
+    pub(crate) chords: chord_ui::ChordUi,
+    /// The musician's reference window.
+    reference: reference_ui::ReferenceUi,
     notes: notes_ui::NotesUi,
     /// The history window is open.
     show_history: bool,
@@ -252,6 +266,8 @@ impl GigCraftApp {
             language: i18n::Setting::System,
             live: live_ui::LiveUi::default(),
             help: help::HelpUi::default(),
+            chords: chord_ui::ChordUi::default(),
+            reference: reference_ui::ReferenceUi::default(),
             notes: notes_ui::NotesUi::default(),
             show_history: false,
             audio: audio_ui::AudioUi::default(),
@@ -271,6 +287,7 @@ impl GigCraftApp {
             i18n::set(app.language.lang());
             live_ui::load(&mut app, storage);
             notes_ui::load(&mut app, storage);
+            chord_ui::load(&mut app, storage);
             if storage.get_string(UG_CHARTS_KEY).as_deref() == Some("off") {
                 app.ug_charts = false;
             }
@@ -314,6 +331,28 @@ impl GigCraftApp {
         app.select(&start);
         app.start_live(&start);
         app.help.open = start.help;
+        app.reference.open = start.reference;
+        if let Some(i) = start
+            .instrument
+            .as_deref()
+            .and_then(gigcraft_chordpro::diagram::Instrument::parse)
+        {
+            app.chords.instrument = i;
+        }
+        if start.chord_strip {
+            app.chords.strip = true;
+        }
+        if let Some(chord) = start.chord.clone() {
+            match app.song {
+                Some(id) => chord_ui::open_for_song(&mut app, id, chord),
+                None => app.chords.show(chord_ui::Open {
+                    chord,
+                    tuning: None,
+                    capo: None,
+                    defines: Vec::new(),
+                }),
+            }
+        }
         if start.show_live {
             app.live.open = true;
         }
@@ -714,6 +753,14 @@ impl GigCraftApp {
                     .clicked()
                 {
                     self.help.open = !self.help.open;
+                }
+                if icons::icon_button(ui, icons::BOOK_OPEN, tr!("Music reference"))
+                    .on_hover_text(tr!(
+                        "Keys, circle of fifths, scales, intervals, chords, notation, tunings"
+                    ))
+                    .clicked()
+                {
+                    self.reference.open = !self.reference.open;
                 }
                 self.language_picker(ui);
                 ui.add(egui::Slider::new(&mut self.font_size, 12.0..=48.0).show_value(false))
@@ -1381,6 +1428,8 @@ impl eframe::App for GigCraftApp {
         live_ui::window(self, ui.ctx(), time);
         live_ui::side_panel(self, ui, time);
         help::window(self, ui.ctx());
+        chord_ui::window(self, ui.ctx());
+        reference_ui::window(self, ui.ctx());
         notes_ui::window(self, ui.ctx());
         self.history_window(ui.ctx());
         stage_display::show(self, ui.ctx());
@@ -1466,6 +1515,7 @@ impl eframe::App for GigCraftApp {
         storage.set_string(LANGUAGE_KEY, self.language.store());
         live_ui::save(self, storage);
         notes_ui::save(self, storage);
+        chord_ui::save(self, storage);
         storage.set_string(
             UG_CHARTS_KEY,
             if self.ug_charts { "on" } else { "off" }.into(),

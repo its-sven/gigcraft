@@ -107,6 +107,7 @@ Order matters: each step is usable on its own.
 | 12 Import and live window (0.2.11) | done: UG chords over bar lines become one bar line; own cue buttons on desktop, iPhone/iPad and browser, plus the leader's shared set; live panel as window, side panel or own window |
 | 13 Play single songs together (0.2.12) | done: Share on any song while leading (desktop, iPhone/iPad); the band follows at once (apps and browser); shared songs form a rehearsal list that can go on stage or be saved as a setlist |
 | 14 Edit together, live (0.2.13) | done: the leader's edits reach the band at once; members suggest chart changes (desktop, iPhone/iPad, browser), the leader sees a line diff and takes or declines them (undoable) |
+| 16 Chord diagrams and reference (0.2.15) | done: diagrams for guitar, ukulele and piano at every chord (click or tap), the song's chords above the chart, several shapes worked out from the notes for the song's capo and tuning; a searchable music reference (keys, circle of fifths, scales, intervals, chords, notation, tunings) in English and German on desktop and iPhone/iPad |
 | 15 Export and share (0.2.14) | done: song and setlist as text, PDF (chart, setlist overview with set times, gig book with every chart in the gig's key) and GigCraft package (`.gigcraft`, imported in one step); desktop menus, iPhone/iPad share sheet and Files; the whole library as one package |
 
 Also done along the way: help window (F1) and tooltips on every control (desktop), help sheet (iOS); the design pass (amber LED accent, display readouts, status LEDs, app icon).
@@ -139,9 +140,10 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 | 0.2.12 Play single songs together (done) | Live sessions without a setlist: "Share in live session" on any song (desktop, iPad/iPhone); the band follows that song at once. A session list ("rehearsal queue") grows as songs are shared; it can be saved as a setlist afterwards. Works in the browser viewer too. |
 | 0.2.13 Edit together, live (done) | While a song is shared, the leader's edits (chart, key, parts, sections) reach everyone at once (the revision already triggers a resend). Every member can edit too (Sven, 2026-12-03); a member's edit reaches the leader as a suggestion – who changed what – and lands in the leader's library and on everyone's screen only when the leader accepts it. Everything stays undoable. |
 | 0.2.14 Export and share (done) | Song and setlist as **text** (chords above lyrics, setlist with keys and times), as **PDF** (print-ready chart, setlist overview with set times), and as a **GigCraft package** (`.gigcraft`, one file with songs, charts, notes, parts, attachments and the setlist) that another GigCraft imports in one step – desktop, and iPad/iPhone through the share sheet and Files. Builds on the ChordPro and BandHelper exports and "Copy as text". |
-| afterwards | Chord diagrams and the musician's reference (above), song variants, the browser-run server (above). |
+| 0.2.15 Chord diagrams and reference (done) | Chord diagrams (guitar, ukulele, piano) at the song and the musician's reference page (below). |
+| afterwards | The browser-run server with everything the apps can do (below; next big step), song variants. |
 
-## Wanted next: chords and a musician's reference (Sven, 2026-12-03)
+## Done in 0.2.15: chords and a musician's reference (Sven, 2026-12-03)
 
 - Chord diagrams like on tab sites, right at the song: guitar (with capo), ukulele, piano keyboard; tap a chord in the chart to see it.
 - A reference page in the main menu (desktop and phone): keys and the circle of fifths, scales and modes, intervals, chord construction (triads to extensions), notation basics, tunings – a real cheat sheet, sorted sensibly and searchable.
@@ -151,6 +153,7 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 
 - GigCraft as a headless service on a Linux server (Docker), with the web viewer as its face: lead a show, manage the library and setlists, and start live sessions from any browser, with no app installed.
 - An admin login for that panel (users and roles: admin, band leader, member, guest viewer), so the server can sit on the internet safely; members still join a show with just a name, or with a band link.
+- Everything the apps can do, the browser can do too (Sven, 2026-12-13): songs, charts, setlists, import/export, notes, perform mode, leading and following live sessions, rig and settings. The app is not required: a hosted server alone gives the same experience, secured as it should be (HTTPS, logins, roles, rate limits, no open admin).
 - Builds on Phase 3's `gigcraft-server` and the web build (Phase 2 item 7); the leader logic stays the same Rust code that the apps run.
 
 ## Phase 3: Band organisation

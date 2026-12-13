@@ -22,6 +22,26 @@
         }
       }
     },
+    "(missing song)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Song fehlt)"
+          }
+        }
+      }
+    },
+    "(no songs)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(keine Songs)"
+          }
+        }
+      }
+    },
     "(optional)" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -95,6 +115,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld schon in der Bibliothek."
+          }
+        }
+      }
+    },
+    "%lld attached files were not found and are missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angehängte Dateien nicht gefunden, sie fehlen im Paket: %lld"
           }
         }
       }
@@ -939,6 +969,36 @@
         }
       }
     },
+    "Chord diagrams" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Griffbilder"
+          }
+        }
+      }
+    },
+    "Chord tones" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Töne"
+          }
+        }
+      }
+    },
+    "ChordPro file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChordPro-Datei"
+          }
+        }
+      }
+    },
     "Chords and lyrics from the tab page, for your own use" : {
       "localizations" : {
         "de" : {
@@ -965,6 +1025,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Refrain nochmal"
+          }
+        }
+      }
+    },
+    "Circle of fifths" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quintenzirkel"
           }
         }
       }
@@ -1392,6 +1462,16 @@
         }
       }
     },
+    "Export library as package" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek als Paket exportieren"
+          }
+        }
+      }
+    },
     "Extend solo" : {
       "localizations" : {
         "de" : {
@@ -1495,6 +1575,16 @@
         }
       }
     },
+    "GigCraft does not know this chord." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft kennt diesen Akkord nicht."
+          }
+        }
+      }
+    },
     "GigCraft follows the iPhone or iPad language; you can change it for GigCraft alone in the Settings app." : {
       "localizations" : {
         "de" : {
@@ -1526,6 +1616,16 @@
         }
       }
     },
+    "GigCraft package" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft-Paket"
+          }
+        }
+      }
+    },
     "GigCraft saves the library once a day as a ZIP file in Files → GigCraft → Backups and keeps the last 14. To restore, unzip a backup and choose its folder." : {
       "localizations" : {
         "de" : {
@@ -1552,6 +1652,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Guide / Ansagen"
+          }
+        }
+      }
+    },
+    "Guitar" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gitarre"
           }
         }
       }
@@ -1647,6 +1757,16 @@
         }
       }
     },
+    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list. GigCraft packages (.gigcraft) bring songs with charts, notes, parts and files, and setlists, in one step – open them from Files, Mail or AirDrop. In a song, More > Share or export gives text, PDF, ChordPro or a package." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen. GigCraft-Pakete (.gigcraft) bringen Songs mit Charts, Notizen, Teilen und Dateien sowie Setlisten in einem Schritt – öffne sie aus Dateien, Mail oder AirDrop. In einem Song gibt Mehr > Teilen oder exportieren Text, PDF, ChordPro oder ein Paket."
+          }
+        }
+      }
+    },
     "Import, sync and safety" : {
       "localizations" : {
         "de" : {
@@ -1693,6 +1813,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Instrument"
+          }
+        }
+      }
+    },
+    "Intervals" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Intervalle"
+          }
+        }
+      }
+    },
+    "Inversion %lld" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Umkehrung %lld"
           }
         }
       }
@@ -1753,6 +1893,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tonart für diesen Gig"
+          }
+        }
+      }
+    },
+    "Keys, circle of fifths, scales, intervals, chords, notation, tunings" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tonarten, Quintenzirkel, Tonleitern, Intervalle, Akkorde, Notation, Stimmungen"
           }
         }
       }
@@ -1997,6 +2147,16 @@
         }
       }
     },
+    "Long-press a song to start performing from there. Share sends the list as text, as a PDF (overview or with every chart in the gig's key) or as a GigCraft package with all songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte einen Song gedrückt, um von dort aus zu spielen. Teilen schickt die Liste als Text, als PDF (Übersicht oder mit jedem Chart in der Tonart des Gigs) oder als GigCraft-Paket mit allen Songs."
+          }
+        }
+      }
+    },
     "Looking for leaders on this network…" : {
       "localizations" : {
         "de" : {
@@ -2125,6 +2285,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "In den Papierkorb"
+          }
+        }
+      }
+    },
+    "Music reference" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik-Referenz"
+          }
+        }
+      }
+    },
+    "Music reference (book icon at the bottom): keys and the circle of fifths, scales and modes, intervals, chord construction, notation and tunings, with a search." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik-Referenz (Buch-Symbol unten): Tonarten und Quintenzirkel, Tonleitern und Modi, Intervalle, Akkordaufbau, Notation und Stimmungen, mit Suche."
           }
         }
       }
@@ -2674,6 +2854,36 @@
         }
       }
     },
+    "PDF" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "PDF overview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-Übersicht"
+          }
+        }
+      }
+    },
+    "PDF with all charts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF mit allen Charts"
+          }
+        }
+      }
+    },
     "Perform" : {
       "localizations" : {
         "de" : {
@@ -2690,6 +2900,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ab hier auftreten"
+          }
+        }
+      }
+    },
+    "Piano" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Klavier"
           }
         }
       }
@@ -3016,6 +3236,16 @@
         }
       }
     },
+    "Root position" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Grundstellung"
+          }
+        }
+      }
+    },
     "Save" : {
       "localizations" : {
         "de" : {
@@ -3125,6 +3355,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Songs suchen"
+          }
+        }
+      }
+    },
+    "Search: dorian, drop d, maj7, fermata…" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Suche: dorisch, drop d, maj7, Fermate…"
           }
         }
       }
@@ -3239,6 +3479,22 @@
         }
       }
     },
+    "Shape %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Shape %1$lld of %2$lld"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Griff %1$lld von %2$lld"
+          }
+        }
+      }
+    },
     "Share" : {
       "localizations" : {
         "de" : {
@@ -3255,6 +3511,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Link teilen"
+          }
+        }
+      }
+    },
+    "Share or export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen oder exportieren"
           }
         }
       }
@@ -3289,12 +3555,42 @@
         }
       }
     },
+    "Show chord %@" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akkord %@ zeigen"
+          }
+        }
+      }
+    },
+    "Show how to play the song's chords above the chart. Tap any chord in the chart for a larger diagram." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zeigt über dem Chart, wie die Akkorde des Songs gegriffen werden. Tipp auf einen Akkord im Chart, um ihn groß zu sehen."
+          }
+        }
+      }
+    },
     "Show or hide the notes (also those at chart lines)" : {
       "localizations" : {
         "de" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Notizen ein- oder ausblenden (auch die an Chart-Zeilen)"
+          }
+        }
+      }
+    },
+    "Show this chord larger, with other ways to play it" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diesen Akkord groß zeigen, mit weiteren Griffen"
           }
         }
       }
@@ -3571,6 +3867,16 @@
         }
       }
     },
+    "Tap a chord in the chart to see how to play it on guitar, ukulele or piano, with other shapes and its notes. Chord diagrams in the … menu shows all of the song's chords above the chart; the song's capo and tuning are taken into account." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tipp auf einen Akkord im Chart, um zu sehen, wie er auf Gitarre, Ukulele oder Klavier gegriffen wird, mit weiteren Griffen und seinen Tönen. Griffbilder im …-Menü zeigt alle Akkorde des Songs über dem Chart; Kapodaster und Stimmung des Songs werden berücksichtigt."
+          }
+        }
+      }
+    },
     "Tap a song to play it now, or the arrow to play it next. The setlist stays as it is." : {
       "localizations" : {
         "de" : {
@@ -3657,6 +3963,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tempo-Sync für Delays und Looper"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "Text, PDF or a GigCraft package with all songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text, PDF oder ein GigCraft-Paket mit allen Songs"
           }
         }
       }
@@ -3943,6 +4269,16 @@
         }
       }
     },
+    "Total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
+          }
+        }
+      }
+    },
     "Total %@" : {
       "extractionState" : "stale",
       "localizations" : {
@@ -4020,6 +4356,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Transposition"
+          }
+        }
+      }
+    },
+    "Ukulele" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ukulele"
           }
         }
       }
@@ -4242,156 +4588,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Name"
-          }
-        }
-      }
-    },
-    "%lld attached files were not found and are missing." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angehängte Dateien nicht gefunden, sie fehlen im Paket: %lld"
-          }
-        }
-      }
-    },
-    "(missing song)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(Song fehlt)"
-          }
-        }
-      }
-    },
-    "(no songs)" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "(keine Songs)"
-          }
-        }
-      }
-    },
-    "ChordPro file" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ChordPro-Datei"
-          }
-        }
-      }
-    },
-    "Export library as package" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bibliothek als Paket exportieren"
-          }
-        }
-      }
-    },
-    "GigCraft package" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "GigCraft-Paket"
-          }
-        }
-      }
-    },
-    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list. GigCraft packages (.gigcraft) bring songs with charts, notes, parts and files, and setlists, in one step – open them from Files, Mail or AirDrop. In a song, More > Share or export gives text, PDF, ChordPro or a package." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen. GigCraft-Pakete (.gigcraft) bringen Songs mit Charts, Notizen, Teilen und Dateien sowie Setlisten in einem Schritt – öffne sie aus Dateien, Mail oder AirDrop. In einem Song gibt Mehr > Teilen oder exportieren Text, PDF, ChordPro oder ein Paket."
-          }
-        }
-      }
-    },
-    "Long-press a song to start performing from there. Share sends the list as text, as a PDF (overview or with every chart in the gig's key) or as a GigCraft package with all songs." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Halte einen Song gedrückt, um von dort aus zu spielen. Teilen schickt die Liste als Text, als PDF (Übersicht oder mit jedem Chart in der Tonart des Gigs) oder als GigCraft-Paket mit allen Songs."
-          }
-        }
-      }
-    },
-    "PDF" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF"
-          }
-        }
-      }
-    },
-    "PDF overview" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF-Übersicht"
-          }
-        }
-      }
-    },
-    "PDF with all charts" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF mit allen Charts"
-          }
-        }
-      }
-    },
-    "Share or export" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Teilen oder exportieren"
-          }
-        }
-      }
-    },
-    "Text" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text"
-          }
-        }
-      }
-    },
-    "Text, PDF or a GigCraft package with all songs" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Text, PDF oder ein GigCraft-Paket mit allen Songs"
-          }
-        }
-      }
-    },
-    "Total" : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesamt"
           }
         }
       }

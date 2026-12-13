@@ -375,6 +375,16 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
         .on_hover_text(tr!(
             "Show every chord as plain major or minor: Cadd9 → C, Am7 → Am, D/F# → D. The chart itself does not change."
         ));
+        crate::named(
+            ui.toggle_value(
+                &mut app.chords.strip,
+                crate::icons::with(crate::icons::GUITAR, tr!("Chord diagrams")),
+            ),
+            tr!("Chord diagrams"),
+        )
+        .on_hover_text(tr!(
+            "Show how to play the song's chords above the chart (guitar, ukulele or piano). Click any chord in the chart for a larger diagram."
+        ));
         ui.separator();
         // Auto-scroll for practising: on/off, slower, speed, faster.
         let running = app.song_scroll.running.is_some();
@@ -491,6 +501,21 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             attach = true;
         }
     });
+    let mut strip_click = None;
+    if app.chords.strip {
+        let chords = gigcraft_chordpro::diagram::chart_chords(&chart.chart);
+        if !chords.is_empty() {
+            let tuning = song.custom.get("Tuning").cloned();
+            let defines =
+                gigcraft_chordpro::diagram::chart_defines(lib.chart(id).unwrap_or_default());
+            ui.horizontal(|ui| {
+                let mut inst = app.chords.instrument;
+                crate::chord_ui::instrument_picker(ui, &mut inst);
+                app.chords.instrument = inst;
+            });
+            strip_click = crate::chord_ui::strip(app, ui, &chords, tuning.as_deref(), &defines);
+        }
+    }
     ui.separator();
     for w in &chart.warnings {
         ui.colored_label(ui.visuals().warn_fg_color, w);
@@ -517,6 +542,7 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             Vec::new()
         },
         can_note: true,
+        chord_click: true,
         ..Default::default()
     };
     let out = area.show(ui, |ui| {
@@ -538,9 +564,12 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
                 );
             }
         }
-        chart_view::show_full(ui, &chart.chart, size, opts).action
+        chart_view::show_full(ui, &chart.chart, size, opts)
     });
-    crate::notes_ui::handle(app, id, out.inner);
+    crate::notes_ui::handle(app, id, out.inner.action);
+    if let Some(chord) = out.inner.chord.or(strip_click) {
+        crate::chord_ui::open_for_song(app, id, chord);
+    }
     if let Some(semitones) = save_key
         && let Some(out) = app.run(
             "song.transpose",

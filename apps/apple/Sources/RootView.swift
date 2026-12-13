@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var pasteText = ""
     @State private var joiningLive = false
     @State private var showingHelp = false
+    @State private var showingReference = UserDefaults.standard.bool(forKey: "gcShowReference")
 
     var body: some View {
         @Bindable var model = model
@@ -85,6 +86,10 @@ struct RootView: View {
                     .accessibilityValue(model.leader.suggestions.isEmpty ? Text(verbatim: "") : Text("Suggested changes"))
                 }
                 ToolbarItem(placement: .bottomBar) {
+                    Button { showingReference = true } label: { Label("Music reference", systemImage: "book") }
+                        .accessibilityHint("Keys, circle of fifths, scales, intervals, chords, notation, tunings")
+                }
+                ToolbarItem(placement: .bottomBar) {
                     Button { showingHelp = true } label: { Label("Help", systemImage: "questionmark.circle") }
                 }
                 ToolbarItem(placement: .bottomBar) {
@@ -155,6 +160,7 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showingHelp) { HelpView() }
+        .sheet(isPresented: $showingReference) { ReferenceView() }
         .shareSheet($libraryShare)
         // A .gigcraft package (or another file) opened from Files, Mail or AirDrop.
         .onOpenURL { url in

@@ -1555,6 +1555,7 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     });
     let mut shown = None;
     let mut note_action = None;
+    let mut chord_click = None;
     egui::CentralPanel::default().show(ui, |ui| {
         cue_banner(&mut app.live, ui, time, size);
         let Some(s) = &snap else {
@@ -1632,6 +1633,7 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                         .map(|p| crate::notes_ui::shown(app, song.song, &p.chart, &live_notes))
                         .unwrap_or_default(),
                     can_note: true,
+                    chord_click: true,
                 };
                 let out = area.show(ui, |ui| match parsed {
                     Some(p) => chart_view::show_full(ui, &p.chart, size, opts),
@@ -1641,6 +1643,7 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     }
                 });
                 note_action = out.inner.action.map(|a| (song.song, a));
+                chord_click = out.inner.chord.clone().map(|c| (song.song, c));
                 shown = Some((
                     song.song,
                     out.inner.tops,
@@ -1675,6 +1678,9 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     });
     if let Some((song, tops, content, offset)) = shown {
         chart_shown(app, song, &tops, content, offset, time);
+    }
+    if let Some((song, chord)) = chord_click {
+        crate::chord_ui::open_for_song(app, song, chord);
     }
     if let Some((song, action)) = note_action {
         crate::notes_ui::handle(app, song, Some(action));

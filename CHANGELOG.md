@@ -2,6 +2,22 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.15
+
+- **Chord diagrams:** click (desktop) or tap (iPhone/iPad) any chord in a chart to see how to play it – on guitar, ukulele or piano, with up to six shapes from the open position up the neck (or the inversions on piano), the fingers, barre, muted and open strings, and the chord's notes and intervals.
+  - **Chord diagrams** above the chart: all of the song's chords at a glance (desktop: button next to Simple chords; iPhone/iPad: … menu). The instrument is kept per device.
+  - The shapes are worked out from the chord's notes, so every chord gets diagrams – sus, add9, slash chords, 7#9, 13 and more. Common chords get their usual shapes; a chart's own `{define}` lines come first.
+  - The song's capo is shown; a song's tuning is used (Drop D, DADGAD, Open G… – charts for a tuned-down guitar keep the standard shapes); transposed and simple chords show the chord as displayed.
+  - Also in the stage view and when following a live leader on the desktop.
+- **Music reference** (desktop: book button at the top; iPhone/iPad: book icon at the bottom), searchable, in English and German:
+  - Keys: circle of fifths, key signatures and scales, the chords of every key, Nashville numbers, common progressions, transposing.
+  - Scales and modes (major, minors, pentatonics, blues, the seven modes, whole-tone) with formulas, the notes on C, A, G and E, and a keyboard.
+  - Intervals, enharmonic notes, English and German note names (B/H).
+  - How chords are built (26 chord types with formula, notes and other ways to write them), inversions and slash chords, reading a chord diagram, simplifying chords.
+  - Notation: note values and rests, time signatures, tempo words, dynamics, repeats and road map signs, articulation.
+  - Tunings: guitar, bass, ukulele and other instruments; a capo table; concert pitch.
+- Desktop: new start options `--show-reference`, `--chord NAME`, `--instrument guitar|ukulele|piano` and `--chord-strip`.
+
 ## 0.2.14
 
 - **Export and share:** every song and setlist has an Export menu (desktop) or a Share menu (iPhone/iPad).

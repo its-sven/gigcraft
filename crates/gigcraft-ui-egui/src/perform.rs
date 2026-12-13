@@ -622,6 +622,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     let live_jump = cur_song.and_then(|s| crate::live_ui::scroll_target(app, s));
     let mut new_scroll = None;
     let mut note_action = None;
+    let mut chord_click = None;
     let mut load_ug: Option<(SongId, String)> = None;
     let mut view_height = 0.0;
     egui::CentralPanel::default().show(ui, |ui| {
@@ -775,10 +776,12 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                         mark: live_mark.clone(),
                         notes: crate::notes_ui::shown(app, id, &chart.chart, &[]),
                         can_note: true,
+                        chord_click: true,
                     };
                     let out =
                         area.show(ui, |ui| chart_view::show_full(ui, &chart.chart, size, opts));
                     note_action = out.inner.action.map(|a| (id, a));
+                    chord_click = out.inner.chord.clone().map(|c| (id, c));
                     let out = egui::scroll_area::ScrollAreaOutput {
                         inner: out.inner.tops,
                         id: out.id,
@@ -852,6 +855,9 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 p.auto_scroll
             };
         }
+    }
+    if let Some((song, chord)) = chord_click {
+        crate::chord_ui::open_for_song(app, song, chord);
     }
     if let Some((song, action)) = note_action {
         crate::notes_ui::handle(app, song, Some(action));

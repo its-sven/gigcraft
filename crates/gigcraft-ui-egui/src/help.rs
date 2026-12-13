@@ -187,6 +187,18 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                     "− and + transpose the chart for viewing; Keep this key transposes the song for good (chords and key; Undo brings it back). Simple chords shows plain major and minor chords (Cadd9 → C, D/F# → D) without changing the chart."
                 ),
             );
+            para(
+                ui,
+                tr!(
+                    "Click a chord in the chart to see how to play it on guitar, ukulele or piano, with other shapes and its notes. Chord diagrams shows all of the song's chords above the chart; the song's capo and tuning are taken into account."
+                ),
+            );
+            para(
+                ui,
+                tr!(
+                    "The book button at the top opens the music reference: keys and the circle of fifths, scales and modes, intervals, chord construction, notation and tunings, with a search."
+                ),
+            );
             heading(ui, tr!("Charts in ChordPro"));
             para(
                 ui,

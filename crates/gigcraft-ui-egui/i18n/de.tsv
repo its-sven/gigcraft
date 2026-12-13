@@ -642,3 +642,24 @@
 	Export gives the list as text for mail or chat, as a PDF overview with keys and set times (also with every chart in the gig's key), or as a GigCraft package with all songs.	Exportieren gibt die Liste als Text für Mail oder Chat, als PDF-Übersicht mit Tonarten und Set-Zeiten (auch mit jedem Chart in der Tonart des Gigs) oder als GigCraft-Paket mit allen Songs.
 	Import file… also takes GigCraft packages (.gigcraft): songs with charts, notes, parts and files, and setlists, in one step. Songs already in the library are updated.	Datei importieren… nimmt auch GigCraft-Pakete (.gigcraft): Songs mit Charts, Notizen, Teilen und Dateien sowie Setlisten, in einem Schritt. Songs, die schon in der Bibliothek sind, werden aktualisiert.
 	Export in a song or setlist gives text (chords above the lyrics), a print-ready PDF, ChordPro or a GigCraft package for your band. Import > Export library as package… takes everything.	Exportieren in einem Song oder einer Setliste gibt Text (Akkorde über dem Text), ein druckfertiges PDF, ChordPro oder ein GigCraft-Paket für deine Band. Importieren > Bibliothek als Paket exportieren… nimmt alles mit.
+	Chord diagrams	Griffbilder
+	Chord {chord}	Akkord {chord}
+	Clear	Leeren
+	GigCraft does not know this chord.	GigCraft kennt diesen Akkord nicht.
+	Guitar	Gitarre
+	Intervals	Intervalle
+	Inversion {n}	Umkehrung {n}
+	Keys, circle of fifths, scales, intervals, chords, notation, tunings	Tonarten, Quintenzirkel, Tonleitern, Intervalle, Akkorde, Notation, Stimmungen
+	Music reference	Musik-Referenz
+	Nothing found.	Nichts gefunden.
+	Piano	Klavier
+	Root position	Grundstellung
+	Search the reference	Referenz durchsuchen
+	Search: dorian, drop d, maj7, fermata…	Suche: dorisch, drop d, maj7, Fermate…
+	Shape {n} of {count}	Griff {n} von {count}
+	Show how to play the song's chords above the chart (guitar, ukulele or piano). Click any chord in the chart for a larger diagram.	Zeigt über dem Chart, wie die Akkorde des Songs gegriffen werden (Gitarre, Ukulele oder Klavier). Ein Klick auf einen Akkord im Chart zeigt ihn groß.
+	Show {chord} larger, with other ways to play it	{chord} groß zeigen, mit weiteren Griffen
+	Ukulele	Ukulele
+	Chord tones	Töne
+	Click a chord in the chart to see how to play it on guitar, ukulele or piano, with other shapes and its notes. Chord diagrams shows all of the song's chords above the chart; the song's capo and tuning are taken into account.	Ein Klick auf einen Akkord im Chart zeigt, wie er auf Gitarre, Ukulele oder Klavier gegriffen wird, mit weiteren Griffen und seinen Tönen. Griffbilder zeigt alle Akkorde des Songs über dem Chart; Kapodaster und Stimmung des Songs werden berücksichtigt.
+	The book button at the top opens the music reference: keys and the circle of fifths, scales and modes, intervals, chord construction, notation and tunings, with a search.	Der Buch-Knopf oben öffnet die Musik-Referenz: Tonarten und Quintenzirkel, Tonleitern und Modi, Intervalle, Akkordaufbau, Notation und Stimmungen, mit Suche.

@@ -8,6 +8,9 @@
 //! Nothing here runs external programs: ChordSketch's ABC/Lilypond helpers are
 //! never called, notation blocks are shown as plain text.
 
+pub mod diagram;
+pub mod theory;
+
 use chordsketch_chordpro as cs;
 use chordsketch_chordpro::ast::{CommentStyle, DirectiveKind, Line};
 use serde::Serialize;
