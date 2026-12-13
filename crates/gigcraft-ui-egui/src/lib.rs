@@ -10,6 +10,7 @@ pub mod i18n;
 mod audio_ui;
 mod auto_scroll;
 mod chart_view;
+mod export_ui;
 mod help;
 mod icons;
 mod live_ui;
@@ -796,11 +797,12 @@ impl GigCraftApp {
             if self.view == View::Songs {
                 let mut pick = false;
                 let mut paste = false;
+                let mut export_all = false;
                 ui.menu_button(icons::with(icons::DOWNLOAD_SIMPLE, tr!("Import")), |ui| {
                     if self.hooks.pick_file.is_some()
                         && icons::button(ui, icons::FILE_ARROW_DOWN, tr!("Import file…"))
                             .on_hover_text(tr!(
-                                "ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window."
+                                "GigCraft packages, ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window."
                             ))
                             .clicked()
                     {
@@ -814,6 +816,18 @@ impl GigCraftApp {
                         paste = true;
                         ui.close();
                     }
+                    if self.hooks.save_file.is_some() {
+                        ui.separator();
+                        if icons::button(ui, icons::EXPORT, tr!("Export library as package…"))
+                            .on_hover_text(tr!(
+                                "All songs and setlists with charts, notes, parts and files in one .gigcraft file, for another GigCraft"
+                            ))
+                            .clicked()
+                        {
+                            export_all = true;
+                            ui.close();
+                        }
+                    }
                     ui.separator();
                     ui.label(egui::RichText::new(tr!("Or drop files on the window.")).small().weak());
                 });
@@ -822,6 +836,9 @@ impl GigCraftApp {
                 }
                 if paste {
                     self.paste = Some(String::new());
+                }
+                if export_all {
+                    self.export_library();
                 }
             }
         });
@@ -1200,7 +1217,10 @@ impl GigCraftApp {
             ));
         }
         self.notify(text);
-        if let Some(id) = r["first_song"].as_str().and_then(|s| s.parse().ok()) {
+        if let Some(id) = r["first_setlist"].as_str().and_then(|s| s.parse().ok()) {
+            self.setlist = Some(id);
+            self.view = View::Setlists;
+        } else if let Some(id) = r["first_song"].as_str().and_then(|s| s.parse().ok()) {
             self.song = Some(id);
             self.view = View::Songs;
         }

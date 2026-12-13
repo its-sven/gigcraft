@@ -1810,7 +1810,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-audio"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "craft-audio",
  "craft-audio-dsp",
@@ -1820,7 +1820,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-audio-cpal"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "cpal",
  "gigcraft-audio",
@@ -1829,7 +1829,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-automation"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "craft-jsonrpc",
  "craft-mcp",
@@ -1841,14 +1841,14 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-bindgen"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "uniffi",
 ]
 
 [[package]]
 name = "gigcraft-chordpro"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "chordsketch-chordpro",
  "serde",
@@ -1856,7 +1856,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-cli"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "clap",
  "gigcraft-automation",
@@ -1867,7 +1867,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-commands"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-chordpro",
  "gigcraft-formats",
@@ -1883,7 +1883,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-desktop"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "eframe",
  "gigcraft-audio",
@@ -1899,7 +1899,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-ffi"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-audio",
  "gigcraft-chordpro",
@@ -1918,8 +1918,9 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-formats"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
+ "craft-zip",
  "gigcraft-chordpro",
  "gigcraft-model",
  "serde",
@@ -1929,7 +1930,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-live"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-model",
  "serde",
@@ -1938,7 +1939,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-live-net"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-live",
  "if-addrs",
@@ -1949,7 +1950,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-midi"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-model",
  "serde",
@@ -1960,7 +1961,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-model"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "serde",
  "serde_json",
@@ -1971,7 +1972,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-perform"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-model",
  "serde",
@@ -1982,7 +1983,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-rig"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "gigcraft-midi",
  "gigcraft-model",
@@ -1994,7 +1995,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-store"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "craft-atomic",
  "craft-zip",
@@ -2009,7 +2010,7 @@ dependencies = [
 
 [[package]]
 name = "gigcraft-ui-egui"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "craft-i18n",
  "eframe",
@@ -5952,7 +5953,7 @@ checksum = "e450f9b2ed1dff33c94c12589a87338689467b9c4f5d8a5710bd09a847d2c8a7"
 
 [[package]]
 name = "xtask"
-version = "0.2.13"
+version = "0.2.14"
 dependencies = [
  "serde_json",
 ]

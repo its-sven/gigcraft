@@ -31,28 +31,40 @@
 //! | [`export_chordpro`] | a chart whose header directives reflect the song record |
 //! | [`export_bandhelper_tsv`] | BandHelper's tab-delimited song layout, with a header row |
 //! | [`export_setlist_text`] | a numbered setlist for printing or sharing |
+//! | [`export_song_text`], [`chart_lines`] | a chart as chords above lyrics |
+//! | [`song_pdf`], [`setlist_pdf`] | print-ready PDF: a chart, a setlist overview with set times, a gig book |
+//! | [`PackageWriter`], [`PackageReader`] | GigCraft packages (`.gigcraft`): songs, charts, files and setlists in one file |
 //!
 //! Chords-over-lyrics are converted with this crate's own heuristics (chord
 //! columns count characters, so umlauts stay aligned); ChordPro metadata is
 //! read through `gigcraft-chordpro`.
 
 mod bandhelper;
+mod chart_text;
 mod chordpro;
 mod csv;
 mod cuebook;
 mod onsong;
 mod opensong;
+mod package;
+mod pdf;
 mod plain;
 mod setlist_text;
 mod text;
 pub mod ultimate_guitar;
 
 pub use bandhelper::{BANDHELPER_COLUMNS, export_bandhelper_tsv, import_bandhelper_tsv};
+pub use chart_text::{LineKind, TextLine, chart_lines, export_song_text, song_facts};
 pub use chordpro::{export_chordpro, import_chordpro};
 pub use csv::{CsvField, CsvMapping, CsvTable, MAX_COLUMNS, guess_mapping, import_csv, read_csv};
 pub use cuebook::{CUEBOOK_DEVICE, CuebookImport, import_cuebook};
 pub use onsong::import_onsong;
 pub use opensong::import_opensong;
+pub use package::{
+    MAX_PACKAGE_BYTES, MAX_PACKAGE_FILE_BYTES, PACKAGE_EXTENSION, PACKAGE_MANIFEST, PackageReader,
+    PackageSong, PackageWriter, is_package,
+};
+pub use pdf::{ChartOf, Labels, setlist_pdf, song_pdf};
 pub use plain::import_plain_text;
 pub use setlist_text::export_setlist_text;
 pub use text::decode_text;

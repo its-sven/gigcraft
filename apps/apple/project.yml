@@ -25,6 +25,18 @@ targets:
           - _gigcraft._tcp
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+        # GigCraft packages (.gigcraft): open from Files, Mail or AirDrop.
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: io.github.its-sven.gigcraft.package
+            UTTypeDescription: GigCraft package
+            UTTypeConformsTo: [public.data, public.content]
+            UTTypeTagSpecification:
+              public.filename-extension: [gigcraft]
+              public.mime-type: [application/x-gigcraft]
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: GigCraft package
+            LSHandlerRank: Owner
+            LSItemContentTypes: [io.github.its-sven.gigcraft.package]
     dependencies:
       - framework: Frameworks/GigCraftCore.xcframework
         embed: false
@@ -32,7 +44,7 @@ targets:
       base:
         PRODUCT_NAME: GigCraft
         PRODUCT_BUNDLE_IDENTIFIER: $(APP_BUNDLE_ID)
-        MARKETING_VERSION: "0.2.13"
+        MARKETING_VERSION: "0.2.14"
         CURRENT_PROJECT_VERSION: "1"
         TARGETED_DEVICE_FAMILY: "1,2"
         SWIFT_VERSION: "5.0"

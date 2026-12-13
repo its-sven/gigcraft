@@ -395,6 +395,8 @@
 	Where backing tracks and the click play; an audio interface with more outputs can send the click to in-ears only	Wo Backing-Tracks und Click laufen; ein Audio-Interface mit mehr Ausgängen kann den Click nur auf die In-Ears schicken
 	count-in	Vorzähler
 @plural	{n} output|{n} outputs	{n} Ausgang|{n} Ausgänge
+@plural	Package with {n} song saved: {path}|Package with {n} songs saved: {path}	Paket mit {n} Song gespeichert: {path}|Paket mit {n} Songs gespeichert: {path}
+@plural	{n} attached file was not found and is missing.|{n} attached files were not found and are missing.	{n} angehängte Datei wurde nicht gefunden und fehlt.|{n} angehängte Dateien wurden nicht gefunden und fehlen.
 	Songs with backing tracks or a click show Play next to the setlist name; the files of the next song load in the background.	Songs mit Backing-Tracks oder Click zeigen neben dem Setlisten-Namen Abspielen; die Dateien des nächsten Songs laden im Hintergrund.
 	Audio output: pick the device for backing tracks and the click, and test it with Test click. With an audio interface, send the click to its own outputs for in-ears.	Audioausgabe: Wähle das Gerät für Backing-Tracks und Click und prüfe es mit Test-Click. Mit einem Audio-Interface schickst du den Click auf eigene Ausgänge für die In-Ears.
 	Backing tracks: attach audio files to a song, then add them as tracks in the song editor under Backing tracks and click.	Backing-Tracks: Häng einem Song Audiodateien an und füge sie im Song-Editor unter Backing-Tracks und Click als Spuren hinzu.
@@ -451,7 +453,7 @@
 	Loading the playlist…	Lade die Playlist…
 	A song, Ultimate Guitar links or a shared playlist link	Ein Song, Ultimate-Guitar-Links oder ein geteilter Playlist-Link
 	Charts are never copied from Ultimate Guitar: each song keeps the link, so the tab is one click away.	Von Ultimate Guitar werden keine Charts kopiert: Jeder Song behält den Link, der Tab ist einen Klick entfernt.
-	ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window.	ChordPro, OnSong, OpenSong, Text, BandHelper TSV, CSV, Cuebook, Web-Links (.webloc, .url) und gespeicherte Ultimate-Guitar-Seiten. Du kannst Dateien auch aufs Fenster ziehen.
+	GigCraft packages, ChordPro, OnSong, OpenSong, text, BandHelper TSV, CSV, Cuebook, web links (.webloc, .url) and saved Ultimate Guitar pages. You can also drop files on the window.	GigCraft-Pakete, ChordPro, OnSong, OpenSong, Text, BandHelper TSV, CSV, Cuebook, Web-Links (.webloc, .url) und gespeicherte Ultimate-Guitar-Seiten. Du kannst Dateien auch aufs Fenster ziehen.
 	GigCraft sees what it is: a song, tab links (one song each, with title, artist, key and capo) or a playlist (a setlist)	GigCraft erkennt selbst, was es ist: ein Song, Tab-Links (je ein Song mit Titel, Interpret, Tonart und Kapo) oder eine Playlist (eine Setlist)
 	Import	Importieren
 	Paste a song (ChordPro or chords over lyrics), Ultimate Guitar tab links or a shared Ultimate Guitar playlist link.	Füge einen Song (ChordPro oder Akkorde über Text), Ultimate-Guitar-Tab-Links oder einen geteilten Ultimate-Guitar-Playlist-Link ein.
@@ -614,3 +616,29 @@
 	suggests a change to "{title}"	schlägt eine Änderung an „{title}“ vor
 	Change taken	Änderung übernommen
 	Change declined	Änderung abgelehnt
+	(no songs)	(keine Songs)
+	A print-ready chart in the key shown	Ein druckfertiges Chart in der angezeigten Tonart
+	All songs and setlists with charts, notes, parts and files in one .gigcraft file, for another GigCraft	Alle Songs und Setlisten mit Charts, Notizen, Teilen und Dateien in einer .gigcraft-Datei, für ein anderes GigCraft
+	ChordPro file…	ChordPro-Datei…
+	Chords above the lyrics	Akkorde über dem Text
+	Chords above the lyrics, for mail or chat	Akkorde über dem Text, für Mail oder Chat
+	Export	Exportieren
+	Export library as package…	Bibliothek als Paket exportieren…
+	For other chord apps	Für andere Akkord-Apps
+	GigCraft package…	GigCraft-Paket…
+	PDF overview…	PDF-Übersicht…
+	PDF with all charts…	PDF mit allen Charts…
+	PDF…	PDF…
+	Saved: {path}	Gespeichert: {path}
+	Song copied as text.	Song als Text kopiert.
+	Songs with keys, tempos and notes, breaks and set times	Songs mit Tonart, Tempo und Notizen, Pausen und Set-Zeiten
+	Text file…	Textdatei…
+	Text, PDF or a GigCraft package	Text, PDF oder ein GigCraft-Paket
+	Text, PDF, ChordPro or a GigCraft package	Text, PDF, ChordPro oder ein GigCraft-Paket
+	The overview, then every chart in the gig's key	Die Übersicht, danach jedes Chart in der Tonart des Gigs
+	The setlist and all its songs with charts, notes, parts and files, for another GigCraft	Die Setliste und alle ihre Songs mit Charts, Notizen, Teilen und Dateien, für ein anderes GigCraft
+	The song with its chart, notes, parts and files, for another GigCraft	Der Song mit Chart, Notizen, Teilen und Dateien, für ein anderes GigCraft
+	Total	Gesamt
+	Export gives the list as text for mail or chat, as a PDF overview with keys and set times (also with every chart in the gig's key), or as a GigCraft package with all songs.	Exportieren gibt die Liste als Text für Mail oder Chat, als PDF-Übersicht mit Tonarten und Set-Zeiten (auch mit jedem Chart in der Tonart des Gigs) oder als GigCraft-Paket mit allen Songs.
+	Import file… also takes GigCraft packages (.gigcraft): songs with charts, notes, parts and files, and setlists, in one step. Songs already in the library are updated.	Datei importieren… nimmt auch GigCraft-Pakete (.gigcraft): Songs mit Charts, Notizen, Teilen und Dateien sowie Setlisten, in einem Schritt. Songs, die schon in der Bibliothek sind, werden aktualisiert.
+	Export in a song or setlist gives text (chords above the lyrics), a print-ready PDF, ChordPro or a GigCraft package for your band. Import > Export library as package… takes everything.	Exportieren in einem Song oder einer Setliste gibt Text (Akkorde über dem Text), ein druckfertiges PDF, ChordPro oder ein GigCraft-Paket für deine Band. Importieren > Bibliothek als Paket exportieren… nimmt alles mit.

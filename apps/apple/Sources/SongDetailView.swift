@@ -8,6 +8,7 @@ struct SongDetailView: View {
     @State private var showingAttachment: AttachmentInfo?
     @State private var noteSheet: NoteSheet?
     @State private var showingSpeed = false
+    @State private var share: ShareItem?
     @AppStorage("gc.notes.shown") private var showNotes = true
     @Environment(\.horizontalSizeClass) private var sizeClass
     @AppStorage("gc.scroll.factor") private var scrollFactor = 1.0
@@ -138,6 +139,7 @@ struct SongDetailView: View {
                 moreMenu(song)
             }
         }
+        .shareSheet($share)
         .navigationBarTitleDisplayMode(.inline)
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0) }
         .sheet(isPresented: $showingSpeed) { ScrollSpeedSheet(lengthSecs: AutoScrollSpeed.seconds(model.song(songId)?.duration)) }
@@ -152,6 +154,9 @@ struct SongDetailView: View {
     private func moreMenu(_ song: SongSummary?) -> some View {
         Menu {
             Button(action: onEdit) { Label("Edit", systemImage: "pencil") }
+            SongExportMenu(songId: songId, title: song?.title ?? "Song",
+                           key: transpose == 0 ? nil : model.chart(songId, transpose: transpose)?.key,
+                           share: $share)
             Section("Transpose") {
                 Button { step(1) } label: { Label("Transpose up", systemImage: "plus") }
                 Button { step(-1) } label: { Label("Transpose down", systemImage: "minus") }

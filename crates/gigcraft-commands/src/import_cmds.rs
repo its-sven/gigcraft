@@ -18,6 +18,14 @@ pub(crate) fn run(
             // Anything the user picks: a chart file, a library, a web shortcut
             // (.webloc, .url) or a saved Ultimate Guitar page.
             let path = std::path::PathBuf::from(p.str("path")?);
+            let package = path
+                .extension()
+                .and_then(|x| x.to_str())
+                .is_some_and(|x| x.eq_ignore_ascii_case(fmt::PACKAGE_EXTENSION));
+            if package {
+                let bytes = crate::export_cmds::read_package_file(&path)?;
+                return crate::export_cmds::import_package(e, tx, &bytes);
+            }
             let meta = std::fs::metadata(&path)
                 .map_err(|err| CommandError::Rejected(format!("{}: {err}", path.display())))?;
             if !meta.is_file() || meta.len() > MAX_IMPORT_BYTES {
@@ -125,7 +133,7 @@ pub(crate) fn run(
                 .collect();
             Ok(json!({ "text": fmt::export_bandhelper_tsv(&pairs), "songs": pairs.len() }))
         }
-        _ => Err(CommandError::UnknownCommand(id.to_string())),
+        _ => crate::export_cmds::run(e, id, p, tx),
     }
 }
 
@@ -138,6 +146,9 @@ fn import_any(
     bytes: &[u8],
 ) -> Result<Value, CommandError> {
     let lower = name.to_ascii_lowercase();
+    if fmt::is_package(bytes) {
+        return crate::export_cmds::import_package(e, tx, bytes);
+    }
     if let Ok(text) = std::str::from_utf8(bytes) {
         let shortcut = lower.ends_with(".webloc")
             || lower.ends_with(".url")

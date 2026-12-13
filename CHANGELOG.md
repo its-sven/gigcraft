@@ -2,6 +2,16 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.14
+
+- **Export and share:** every song and setlist has an Export menu (desktop) or a Share menu (iPhone/iPad).
+  - **Text**: a song with its chords above the lyrics, ready for mail or chat; a setlist with keys, tempos, notes, breaks and set times.
+  - **PDF**: a print-ready chart (in the key shown, when transposed); a setlist overview with keys, tempos, notes, breaks and set times – or the overview followed by every chart in the gig's key, as a gig book.
+  - **GigCraft package** (`.gigcraft`): one file with songs, charts, notes, parts, attachments and the setlist. Another GigCraft takes it in one step – Import file…, drop it on the window, or on iPhone/iPad open it from Files, Mail or AirDrop. Songs already in the library are updated, not added twice; a replaced file goes to the trash.
+- The whole library as one package: Import > Export library as package….
+- Desktop: ChordPro and text files to save; iPhone/iPad: Print and Save to Files from the share sheet.
+- Command line and automation: `export.song_text`, `export.song_pdf`, `export.setlist_pdf`, `export.package`, `import.package`.
+
 ## 0.2.13
 
 - **Edit together, live:** while a song is shared, the leader's edits (chart, key, title, tempo) reach every screen at once – in a rehearsal the band always sees the song as it is now.

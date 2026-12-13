@@ -780,3 +780,190 @@ fn inputs_are_bounded() {
     assert_eq!(t.rows[0].len(), MAX_COLUMNS);
     assert_eq!(t.warnings.len(), 1);
 }
+
+#[test]
+fn a_chart_prints_with_chords_above_their_syllables() {
+    let mut song = Song::new("Harbour Lights");
+    song.artist = "The Demo Band".into();
+    song.key = Some("G".into());
+    song.tempo_bpm = Some(96.0);
+    song.capo = Some(2);
+    let chart = gigcraft_chordpro::parse(
+        "{start_of_verse}\n[G]Lanterns on the [C]water\nbo[D]ats are coming [G]home\n{end_of_verse}\n\n{comment: Solo}\n",
+        0,
+    )
+    .chart;
+    let text = export_song_text(&song, &chart, None);
+    assert_eq!(
+        text,
+        "Harbour Lights\nThe Demo Band\nG · 96 BPM · Capo 2\n\nVerse\n\
+         G               C\nLanterns on the water\n  D              G\nboats are coming home\n\nSolo\n"
+    );
+    // Another key for this gig.
+    assert!(export_song_text(&song, &chart, Some("A")).contains("\nA · 96 BPM"));
+}
+
+#[test]
+fn long_chart_lines_break_between_words_and_keep_chords_in_place() {
+    let chart = gigcraft_chordpro::parse(
+        "[G]one two three [C]four five six [D]seven eight nine [G]ten",
+        0,
+    )
+    .chart;
+    let lines = chart_lines(&chart, 30);
+    let texts: Vec<&str> = lines.iter().map(|l| l.text.as_str()).collect();
+    assert_eq!(
+        texts,
+        [
+            "G             C",
+            "one two three four five six",
+            "  D                G",
+            "  seven eight nine ten"
+        ]
+    );
+    assert!(lines[0].keep_with_next);
+    assert_eq!(lines[0].kind, LineKind::Chords);
+    assert_eq!(lines[1].kind, LineKind::Lyrics);
+    // Chords that crowd each other keep a space apart, a word keeps its dash.
+    let tight = gigcraft_chordpro::parse("[Am]a[G]b[F]c", 0).chart;
+    let t: Vec<String> = chart_lines(&tight, 80)
+        .into_iter()
+        .map(|l| l.text)
+        .collect();
+    assert_eq!(t, ["Am G F", "a--b-c"]);
+}
+
+fn pdf_text(bytes: &[u8]) -> String {
+    String::from_utf8_lossy(bytes).into_owned()
+}
+
+#[test]
+fn pdfs_are_well_formed_and_carry_the_text() {
+    let mut song = Song::new("Harbour (Lights)");
+    song.key = Some("G".into());
+    song.duration_secs = Some(245);
+    let long: String = (0..120).map(|i| format!("[G]Line {i} über\n")).collect();
+    let chart = gigcraft_chordpro::parse(&long, 0).chart;
+    let pdf = song_pdf(&song, &chart, None);
+    let text = pdf_text(&pdf);
+    assert!(pdf.starts_with(b"%PDF-1.4"));
+    assert!(text.trim_end().ends_with("%%EOF"));
+    // 120 chord-and-lyrics pairs need more than one page.
+    let pages = text.matches("/Type /Page ").count();
+    assert!(pages >= 2, "{pages} pages");
+    assert!(text.contains(&format!("/Count {pages}")));
+    assert!(text.contains("(Harbour \\(Lights\\))"));
+    // WinAnsi: ü is one byte (0xFC).
+    assert!(pdf.windows(9).any(|w| w == b"Line 0 \xFCb"));
+    // The cross-reference table points at each object.
+    let xref = text.rfind("startxref\n").unwrap();
+    let at: usize = text[xref + 10..].lines().next().unwrap().parse().unwrap();
+    assert!(pdf[at..].starts_with(b"xref\n"));
+    let table = String::from_utf8_lossy(&pdf[at..]).into_owned();
+    let offsets: Vec<usize> = table
+        .lines()
+        .skip(3)
+        .take_while(|l| l.ends_with(" n "))
+        .map(|l| l[..10].parse().unwrap())
+        .collect();
+    assert_eq!(offsets.len(), 3 + 5 + 2 * pages);
+    for (n, off) in offsets.iter().enumerate() {
+        assert!(
+            pdf[*off..].starts_with(format!("{} 0 obj", n + 1).as_bytes()),
+            "object {}",
+            n + 1
+        );
+    }
+
+    let mut list = Setlist::new("Summer Fest");
+    list.date = Some("2026-07-04".into());
+    let mut entry = SongEntry::new(song.id);
+    entry.key = Some("A".into());
+    entry.notes = "Intro drums only".into();
+    list.sets[0].entries = vec![
+        Entry::Song(entry),
+        Entry::Break {
+            label: "Change".into(),
+            minutes: 15,
+        },
+        Entry::Song(SongEntry::new(SongId::new())),
+    ];
+    let labels = Labels {
+        total: "Gesamt".into(),
+        ..Labels::default()
+    };
+    let overview = pdf_text(&setlist_pdf(
+        &list,
+        |id| (id == song.id).then_some(&song),
+        None,
+        &labels,
+    ));
+    assert!(overview.contains("(Summer Fest)"));
+    assert!(overview.contains("(Intro drums only)"));
+    assert!(overview.contains("(Gesamt: 19:05)"), "{overview}");
+    assert!(overview.contains("(\\(missing song\\))"));
+    assert_eq!(overview.matches("/Type /Page ").count(), 1);
+    // With charts: the overview, then each song in the gig's key.
+    let chart_of = |_: SongId, key: Option<&str>| {
+        assert_eq!(key, Some("A"));
+        Some(gigcraft_chordpro::parse("[A]Hi", 0).chart)
+    };
+    let book = pdf_text(&setlist_pdf(
+        &list,
+        |id| (id == song.id).then_some(&song),
+        Some(&chart_of),
+        &labels,
+    ));
+    assert_eq!(book.matches("/Type /Page ").count(), 2);
+    assert!(book.contains("(Intro drums only)"));
+}
+
+#[test]
+fn a_package_carries_songs_files_and_setlists() {
+    let mut song = Song::new("Harbour Lights");
+    song.notes = "Watch the ending".into();
+    song.attachments.push(gigcraft_model::Attachment {
+        file: "take.mp3".into(),
+        label: None,
+    });
+    let other = Song::new("Copper Sky");
+    let mut list = Setlist::new("Summer Fest");
+    list.sets[0].entries = vec![
+        Entry::Song(SongEntry::new(other.id)),
+        Entry::Song(SongEntry::new(song.id)),
+    ];
+    let mut w = PackageWriter::new(std::io::Cursor::new(Vec::new()), "Summer Fest");
+    w.add_song(&song, "[G]Hello").unwrap();
+    w.add_file(song.id, "take.mp3", &mut &[7u8; 5000][..])
+        .unwrap();
+    assert!(w.add_file(song.id, "../evil", &mut &b"x"[..]).is_err());
+    w.add_song(&other, "[C]Sky").unwrap();
+    w.add_setlist(&list).unwrap();
+    let bytes = w.finish().unwrap().into_inner();
+    assert!(is_package(&bytes));
+    assert!(!is_package(b"PK\x03\x04 not really"));
+
+    let mut p = PackageReader::open(&bytes).unwrap();
+    assert_eq!(p.name, "Summer Fest");
+    assert!(p.created_by.starts_with("GigCraft "));
+    assert!(p.warnings.is_empty(), "{:?}", p.warnings);
+    // In setlist order.
+    let titles: Vec<&str> = p.songs.iter().map(|s| s.song.title.as_str()).collect();
+    assert_eq!(titles, ["Copper Sky", "Harbour Lights"]);
+    assert_eq!(p.songs[1].song, song);
+    assert_eq!(p.songs[1].chart, "[G]Hello");
+    assert_eq!(p.songs[1].files, ["take.mp3"]);
+    assert_eq!(p.setlists, [list]);
+    assert_eq!(p.file(song.id, "take.mp3").unwrap(), vec![7u8; 5000]);
+    assert!(p.file(song.id, "missing.mp3").is_err());
+
+    // Not a package: a plain ZIP, or garbage.
+    let mut plain = craft_zip::Writer::new();
+    plain
+        .add("a.txt", b"x", craft_zip::Compression::Stored)
+        .unwrap();
+    let plain = plain.finish().unwrap();
+    assert!(!is_package(&plain));
+    assert!(PackageReader::open(&plain).is_err());
+    assert!(PackageReader::open(b"nope").is_err());
+}

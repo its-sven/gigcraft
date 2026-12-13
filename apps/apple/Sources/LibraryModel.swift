@@ -106,6 +106,7 @@ final class LibraryModel {
 
     func load() {
         guard core == nil else { return }
+        Self.clearExports()
         rig.onAction = { [weak self] action in
             guard let self else { return }
             if self.performState != nil {

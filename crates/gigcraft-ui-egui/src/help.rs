@@ -242,7 +242,9 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                         "For each gig you can set a different key, a note, and mark a song as optional. The song itself stays unchanged."
                     ),
                     tr!("The same song can appear twice, e.g. again as an encore."),
-                    tr!("Copy as text gives a list for mail, chat or printing."),
+                    tr!(
+                        "Export gives the list as text for mail or chat, as a PDF overview with keys and set times (also with every chart in the gig's key), or as a GigCraft package with all songs."
+                    ),
                     tr!("Right-click a song to start performing from there."),
                 ],
             );
@@ -368,7 +370,10 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                         "Web links saved as files (.webloc, .url) and pages saved from the browser work with Import file… too, or drop them on the window."
                     ),
                     tr!(
-                        "Copy as text in a setlist, and the command line, export songs and setlists."
+                        "Import file… also takes GigCraft packages (.gigcraft): songs with charts, notes, parts and files, and setlists, in one step. Songs already in the library are updated."
+                    ),
+                    tr!(
+                        "Export in a song or setlist gives text (chords above the lyrics), a print-ready PDF, ChordPro or a GigCraft package for your band. Import > Export library as package… takes everything."
                     ),
                 ],
             );

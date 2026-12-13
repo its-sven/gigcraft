@@ -932,3 +932,112 @@ fn sharing_songs_without_a_setlist_makes_a_rehearsal() {
     assert_eq!(r["items"].as_array().map(Vec::len), Some(1));
     assert_eq!(r["current"]["title"], "Second");
 }
+
+#[test]
+fn text_pdf_and_a_package_another_library_imports() {
+    let (d, mut e) = engine();
+    let id = new_song(&mut e, "Harbour Lights", "4:05");
+    run(
+        &mut e,
+        "song.update",
+        json!({"id": id, "fields": {"notes": "Watch the ending"}, "chart": "{start_of_chorus}\n[G]La [C]la\n{end_of_chorus}"}),
+    );
+    let src = d.path().join("take.mp3");
+    std::fs::write(&src, vec![9u8; 3000]).expect("write");
+    run(
+        &mut e,
+        "song.attach",
+        json!({"id": id, "path": src.display().to_string()}),
+    );
+    let list = run(&mut e, "setlist.create", json!({"name": "Summer Fest"})).result["id"]
+        .as_str()
+        .expect("id")
+        .to_string();
+    run(
+        &mut e,
+        "setlist.add_song",
+        json!({"id": list, "song": id, "key": "A"}),
+    );
+
+    let text = run(&mut e, "export.song_text", json!({"id": id, "key": "A"})).result;
+    assert_eq!(
+        text["text"],
+        "Harbour Lights\nA · 4:05\n\nChorus\nA  D\nLa la\n"
+    );
+
+    let pdf = d.path().join("chart.pdf");
+    run(
+        &mut e,
+        "export.song_pdf",
+        json!({"id": id, "path": pdf.display().to_string()}),
+    );
+    assert!(std::fs::read(&pdf).expect("pdf").starts_with(b"%PDF-1.4"));
+    let book = d.path().join("gig.pdf");
+    let out = run(
+        &mut e,
+        "export.setlist_pdf",
+        json!({"id": list, "path": book.display().to_string(), "charts": true, "labels": {"total": "Gesamt"}}),
+    )
+    .result;
+    let bytes = std::fs::read(&book).expect("pdf");
+    assert_eq!(out["bytes"], bytes.len());
+    let s = String::from_utf8_lossy(&bytes);
+    assert!(s.contains("(Gesamt: 4:05)"));
+    assert_eq!(s.matches("/Type /Page ").count(), 2);
+
+    let pkg = d.path().join("Summer Fest.gigcraft");
+    let out = run(
+        &mut e,
+        "export.package",
+        json!({"setlist": list, "path": pkg.display().to_string()}),
+    )
+    .result;
+    assert_eq!(out["songs"], 1);
+    assert_eq!(out["setlists"], 1);
+    assert_eq!(out["files"], 1);
+    assert_eq!(out["name"], "Summer Fest");
+    assert!(!d.path().join("Summer Fest.gigcraft.partial").exists());
+    assert!(matches!(
+        e.run(
+            "export.package",
+            &json!({"path": pkg.display().to_string()})
+        ),
+        Err(CommandError::InvalidParams(_))
+    ));
+
+    // Another library takes it in one step.
+    let (_d2, mut other) = engine();
+    let got = run(
+        &mut other,
+        "import.file",
+        json!({"path": pkg.display().to_string()}),
+    )
+    .result;
+    assert_eq!(got["format"], "GigCraftPackage");
+    assert_eq!(got["songs_created"], 1);
+    assert_eq!(got["setlists"], 1);
+    assert_eq!(got["files"], 1);
+    let song = run(&mut other, "song.get", json!({"id": id})).result;
+    assert_eq!(song["song"]["notes"], "Watch the ending");
+    let path = song["attachments"][0]["path"].as_str().expect("path");
+    assert_eq!(std::fs::read(path).expect("file"), vec![9u8; 3000]);
+    assert_eq!(
+        song["chart"],
+        "{start_of_chorus}\n[G]La [C]la\n{end_of_chorus}"
+    );
+    assert_eq!(other.library().setlists()[0].name, "Summer Fest");
+    // Again: the same song is updated, not added twice; the same file is kept.
+    let again = run(
+        &mut other,
+        "import.package",
+        json!({"path": pkg.display().to_string()}),
+    )
+    .result;
+    assert_eq!(again["songs_created"], 0);
+    assert_eq!(again["songs_updated"], 1);
+    assert_eq!(other.library().songs().len(), 1);
+    // One undo step takes the import back.
+    run(&mut other, "edit.undo", Value::Null);
+    run(&mut other, "edit.undo", Value::Null);
+    assert_eq!(other.library().songs().len(), 0);
+}

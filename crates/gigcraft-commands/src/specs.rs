@@ -422,6 +422,74 @@ static SPECS: &[CommandSpec] = &[
         params: &[ID],
     },
     CommandSpec {
+        id: "export.song_text",
+        summary: "A song as text: title, facts, chords above lyrics",
+        mutates: false,
+        params: &[
+            ID,
+            p(
+                "key",
+                "string",
+                false,
+                "print in this key (default: the song's)",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "export.song_pdf",
+        summary: "A song's chart as a print-ready PDF file",
+        mutates: false,
+        params: &[
+            ID,
+            p("path", "string", true, "where to write the PDF"),
+            p(
+                "key",
+                "string",
+                false,
+                "print in this key (default: the song's)",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "export.setlist_pdf",
+        summary: "A setlist as a PDF file: overview with keys, notes and set times; with charts: true every chart after it, in the gig's keys",
+        mutates: false,
+        params: &[
+            ID,
+            p("path", "string", true, "where to write the PDF"),
+            p("charts", "boolean", false, "add every song's chart"),
+            p(
+                "labels",
+                "object",
+                false,
+                "printed words: total, break, optional, missing, no_songs",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "export.package",
+        summary: "Songs, a setlist with its songs, or the whole library as one GigCraft package (.gigcraft) with charts, notes, parts and files",
+        mutates: false,
+        params: &[
+            p("path", "string", true, "where to write the package"),
+            p("songs", "array", false, "song ids"),
+            p(
+                "setlist",
+                "string",
+                false,
+                "a setlist id (its songs come along)",
+            ),
+            p("all", "boolean", false, "the whole library"),
+            p("name", "string", false, "name of the package"),
+        ],
+    },
+    CommandSpec {
+        id: "import.package",
+        summary: "Take a GigCraft package (.gigcraft) into the library; songs already there are updated",
+        mutates: true,
+        params: &[p("path", "string", true, "the package file")],
+    },
+    CommandSpec {
         id: "export.bandhelper_tsv",
         summary: "All songs as a BandHelper-compatible TSV table",
         mutates: false,

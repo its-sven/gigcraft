@@ -36,6 +36,8 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
     let editing = app.setlist_ui.editing;
     let mut cmds: Vec<(&'static str, Value)> = Vec::new();
     let sid = id.to_string();
+    let files = app.hooks.save_file.is_some();
+    let mut export = None;
 
     ui.horizontal(|ui| {
         if editing {
@@ -103,11 +105,8 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
             {
                 cmds.push(("__toggle_edit", Value::Null));
             }
-            if icons::button(ui, icons::COPY, tr!("Copy as text"))
-                .on_hover_text(tr!("For mail, chat or printing"))
-                .clicked()
-            {
-                cmds.push(("__copy", Value::Null));
+            if let Some(x) = crate::export_ui::setlist_menu(ui, files) {
+                export = Some(x);
             }
             if editing
                 && icons::button(ui, icons::TRASH, tr!("Move to trash"))
@@ -294,6 +293,14 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
         }
     });
 
+    if let Some(x) = export {
+        let name = d["name"].as_str().unwrap_or("Setlist").to_string();
+        if x == crate::export_ui::Export::SetlistText && app.engine.is_none() {
+            ui.ctx().copy_text(setlist_text(&d));
+        } else {
+            app.export_setlist(ui.ctx(), &x, &sid, &name);
+        }
+    }
     for (cmd, params) in cmds {
         match cmd {
             "__toggle_edit" => {
@@ -303,14 +310,6 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SetlistId) {
                 };
             }
             "__perform" => perform::start(app, id, None),
-            "__copy" => {
-                let text = app
-                    .run("export.setlist_text", json!({"id": sid}))
-                    .and_then(|o| o.result["text"].as_str().map(str::to_string))
-                    .unwrap_or_else(|| setlist_text(&d));
-                ui.ctx().copy_text(text);
-                app.notify(tr!("Setlist copied as text."));
-            }
             "setlist.trash" => {
                 if app.run(cmd, params).is_some() {
                     app.setlist = None;

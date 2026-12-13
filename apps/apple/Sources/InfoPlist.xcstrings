@@ -25,6 +25,16 @@
         }
       }
     },
+    "GigCraft package" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft-Paket"
+          }
+        }
+      }
+    },
     "NSLocalNetworkUsageDescription" : {
       "comment" : "Asked when following a band leader",
       "extractionState" : "extracted_with_value",

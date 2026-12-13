@@ -9,6 +9,7 @@
 //! to the library's trash, so nothing is ever hard-deleted.
 
 pub mod demo;
+mod export_cmds;
 mod import_cmds;
 mod params;
 mod perform_cmds;

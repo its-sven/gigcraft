@@ -238,6 +238,11 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let mut edit = false;
     let mut trash = false;
     let mut share = false;
+    let mut export = None;
+    let files = app.hooks.save_file.is_some();
+    let shown_key = (app.transpose != 0)
+        .then(|| chart.chart.key.clone())
+        .flatten();
     let leading = matches!(app.live.mode, crate::live_ui::Mode::Leading { .. });
     let shared = leading && crate::live_ui::shared_song(app) == Some(id);
     let mut scroll_toggle = false;
@@ -256,6 +261,7 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             edit = crate::icons::button(ui, crate::icons::PENCIL_SIMPLE, tr!("Edit"))
                 .on_hover_text(tr!("Change fields, parts, presets and the chart"))
                 .clicked();
+            export = crate::export_ui::song_menu(ui, files);
             if leading {
                 let label = if shared {
                     tr!("Band is here")
@@ -560,6 +566,10 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     }
     if share && !shared {
         crate::live_ui::share(app, id, now);
+    }
+    if let Some(x) = export {
+        let title = song.title.clone();
+        app.export_song(ui.ctx(), &x, id, &title, shown_key);
     }
     if edit {
         app.song_draft = Draft::load(app, id);

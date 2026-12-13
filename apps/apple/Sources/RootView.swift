@@ -5,6 +5,7 @@ struct RootView: View {
     @State private var editingSong: String?
     @State private var showingSettings = false
     @State private var importing = false
+    @State private var libraryShare: ShareItem?
     @State private var pasting = false
     @State private var pasteText = ""
     @State private var joiningLive = false
@@ -95,6 +96,10 @@ struct RootView: View {
                         Button { pasteText = UIPasteboard.general.string ?? ""; pasting = true } label: {
                             Label("Paste song or links…", systemImage: "text.badge.plus")
                         }
+                        Divider()
+                        Button { libraryShare = model.libraryPackage() } label: {
+                            Label("Export library as package", systemImage: "shippingbox")
+                        }
                     } label: { Label("Import", systemImage: "square.and.arrow.down") }
                     .accessibilityHint("Songs, Ultimate Guitar links and playlists, files")
                 }
@@ -150,6 +155,11 @@ struct RootView: View {
             }
         }
         .sheet(isPresented: $showingHelp) { HelpView() }
+        .shareSheet($libraryShare)
+        // A .gigcraft package (or another file) opened from Files, Mail or AirDrop.
+        .onOpenURL { url in
+            if url.isFileURL { Task { await model.importFile(url) } }
+        }
         .fullScreenCover(isPresented: Binding(get: { model.live.active }, set: { if !$0 { model.live.leave() } })) {
             FollowView().environment(model)
         }

@@ -28,7 +28,7 @@ struct HelpView: View {
         Topic(id: 2, title: "Setlists", icon: "list.number", points: [
             "Tap Edit to add songs, breaks and sets, drag to reorder, swipe to remove.",
             "Tap a song while editing to set its key and a note for this gig, or mark it optional.",
-            "Long-press a song to start performing from there. Share sends the list as text.",
+            "Long-press a song to start performing from there. Share sends the list as text, as a PDF (overview or with every chart in the gig's key) or as a GigCraft package with all songs.",
         ]),
         Topic(id: 3, title: "On stage", icon: "music.mic", points: [
             "Tap the right third of the screen for next, the left third for previous; or use the buttons at the bottom.",
@@ -60,7 +60,7 @@ struct HelpView: View {
             "On a shared venue Wi-Fi, better use the band's own router or a phone hotspot – no internet needed.",
         ]),
         Topic(id: 6, title: "Import, sync and safety", icon: "arrow.triangle.2.circlepath", points: [
-            "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list.",
+            "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list. GigCraft packages (.gigcraft) bring songs with charts, notes, parts and files, and setlists, in one step – open them from Files, Mail or AirDrop. In a song, More > Share or export gives text, PDF, ChordPro or a package.",
             "Ultimate Guitar: in the UG app or Safari, share a tab or playlist and copy the link, then Import > Import from clipboard. Each tab becomes a song with title, artist, key, capo, the link and its chart (switch off in Library > Ultimate Guitar); a playlist becomes a setlist in its order. A song without a chart has Load chart from Ultimate Guitar.",
             "Use the same folder in iCloud Drive or Nextcloud on every device: changes appear within seconds, and GigCraft asks before overwriting a song changed elsewhere.",
             "Deleted songs and setlists go to the library's trash; Undo brings back every change.",

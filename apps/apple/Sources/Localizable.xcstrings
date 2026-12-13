@@ -23,6 +23,7 @@
       }
     },
     "(optional)" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -1646,16 +1647,6 @@
         }
       }
     },
-    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen."
-          }
-        }
-      }
-    },
     "Import, sync and safety" : {
       "localizations" : {
         "de" : {
@@ -2002,16 +1993,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Halte eine Zeile im Chart gedrückt, um eine Notiz hinzuzufügen: nur dieses Gerät, alle meine Geräte oder die Band. Band-Notizen sehen in einer Live-Sitzung alle; Bandmitglieder können dort auch welche setzen."
-          }
-        }
-      }
-    },
-    "Long-press a song to start performing from there. Share sends the list as text." : {
-      "localizations" : {
-        "de" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lange auf einen Song drücken startet den Auftritt ab dort. Teilen schickt die Liste als Text."
           }
         }
       }
@@ -3963,6 +3944,7 @@
       }
     },
     "Total %@" : {
+      "extractionState" : "stale",
       "localizations" : {
         "de" : {
           "stringUnit" : {
@@ -4260,6 +4242,156 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Dein Name"
+          }
+        }
+      }
+    },
+    "%lld attached files were not found and are missing." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angehängte Dateien nicht gefunden, sie fehlen im Paket: %lld"
+          }
+        }
+      }
+    },
+    "(missing song)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(Song fehlt)"
+          }
+        }
+      }
+    },
+    "(no songs)" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "(keine Songs)"
+          }
+        }
+      }
+    },
+    "ChordPro file" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ChordPro-Datei"
+          }
+        }
+      }
+    },
+    "Export library as package" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bibliothek als Paket exportieren"
+          }
+        }
+      }
+    },
+    "GigCraft package" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "GigCraft-Paket"
+          }
+        }
+      }
+    },
+    "Import reads ChordPro, OnSong, OpenSong, text with chords over the lyrics, BandHelper exports, CSV, Cuebook libraries, saved web links and pages; paste takes a song, Ultimate Guitar tab links or a playlist link. You can also drag links from Safari or files onto the song list. GigCraft packages (.gigcraft) bring songs with charts, notes, parts and files, and setlists, in one step – open them from Files, Mail or AirDrop. In a song, More > Share or export gives text, PDF, ChordPro or a package." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Der Import liest ChordPro, OnSong, OpenSong, Text mit Akkorden über dem Text, BandHelper-Exporte, CSV, Cuebook-Bibliotheken, gespeicherte Web-Links und -Seiten; Einfügen nimmt einen Song, Ultimate-Guitar-Tab-Links oder einen Playlist-Link. Du kannst auch Links aus Safari oder Dateien auf die Songliste ziehen. GigCraft-Pakete (.gigcraft) bringen Songs mit Charts, Notizen, Teilen und Dateien sowie Setlisten in einem Schritt – öffne sie aus Dateien, Mail oder AirDrop. In einem Song gibt Mehr > Teilen oder exportieren Text, PDF, ChordPro oder ein Paket."
+          }
+        }
+      }
+    },
+    "Long-press a song to start performing from there. Share sends the list as text, as a PDF (overview or with every chart in the gig's key) or as a GigCraft package with all songs." : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Halte einen Song gedrückt, um von dort aus zu spielen. Teilen schickt die Liste als Text, als PDF (Übersicht oder mit jedem Chart in der Tonart des Gigs) oder als GigCraft-Paket mit allen Songs."
+          }
+        }
+      }
+    },
+    "PDF" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF"
+          }
+        }
+      }
+    },
+    "PDF overview" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF-Übersicht"
+          }
+        }
+      }
+    },
+    "PDF with all charts" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF mit allen Charts"
+          }
+        }
+      }
+    },
+    "Share or export" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Teilen oder exportieren"
+          }
+        }
+      }
+    },
+    "Text" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text"
+          }
+        }
+      }
+    },
+    "Text, PDF or a GigCraft package with all songs" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Text, PDF oder ein GigCraft-Paket mit allen Songs"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gesamt"
           }
         }
       }

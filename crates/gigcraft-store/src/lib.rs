@@ -528,6 +528,29 @@ impl Library {
         Ok(name)
     }
 
+    /// Write `bytes` as attachment `file` of a song (the record is not
+    /// changed). A different file of that name goes to `.trash/` first; the
+    /// same bytes are left alone. Returns whether anything was written.
+    pub fn write_attachment(&mut self, id: SongId, file: &str, bytes: &[u8]) -> Result<bool> {
+        let path = self
+            .attachment_path(id, file)
+            .ok_or(StoreError::UnknownSong(id))?;
+        if bytes.len() as u64 > MAX_ATTACHMENT_BYTES {
+            return Err(StoreError::Format {
+                path,
+                message: format!("file is larger than {} MB", MAX_ATTACHMENT_BYTES >> 20),
+            });
+        }
+        if path.exists() {
+            if fs::read(&path).is_ok_and(|old| old == bytes) {
+                return Ok(false);
+            }
+            self.trash_attachment(id, file)?;
+        }
+        write_file(&path, bytes)?;
+        Ok(true)
+    }
+
     /// Move an attachment file of a song to `.trash/` (the record is not changed).
     pub fn trash_attachment(&mut self, id: SongId, file: &str) -> Result<()> {
         let path = self

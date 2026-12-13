@@ -8,6 +8,7 @@ struct SetlistDetailView: View {
     @State private var editingEntry: EntryRef?
     @State private var renaming = false
     @State private var newName = ""
+    @State private var share: ShareItem?
 
     struct EntryRef: Identifiable, Hashable {
         let set: Int
@@ -69,10 +70,11 @@ struct SetlistDetailView: View {
             .toolbar {
                 ToolbarItemGroup {
                     Button { model.startPerform(setlistId) } label: { Label("Perform", systemImage: "play.fill") }
-                    ShareLink(item: list.plainText) { Label("Share", systemImage: "square.and.arrow.up") }
+                    SetlistExportMenu(setlistId: setlistId, name: list.name, share: $share)
                     EditButton().environment(\.editMode, $editMode)
                 }
             }
+            .shareSheet($share)
             .sheet(isPresented: $addingSongs) { AddSongsSheet(setlistId: setlistId) }
             .sheet(item: $editingEntry) { ref in EntrySheet(setlistId: setlistId, ref: ref, list: list) }
             .alert("Rename setlist", isPresented: $renaming) {
@@ -231,22 +233,5 @@ struct AddSongsSheet: View {
             .navigationTitle("Add songs")
             .toolbar { ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } } }
         }
-    }
-}
-
-extension SetlistDetail {
-    /// For sharing and printing.
-    var plainText: String {
-        var out = name + (date.map { " – \($0)" } ?? "") + "\n"
-        for set in sets {
-            out += "\n\(set.name) (\(set.duration))\n"
-            var n = 0
-            for e in set.entries {
-                if e.isBreak { out += "   — \(e.title) \(e.minutes) min —\n"; continue }
-                n += 1
-                out += "\(n). \(e.title)" + (e.key.map { "  [\($0)]" } ?? "") + (e.optional ? "  " + String(localized: "(optional)") : "") + (e.notes.isEmpty ? "" : "  – \(e.notes)") + "\n"
-            }
-        }
-        return out + "\n" + String(localized: "Total \(total)") + "\n"
     }
 }
