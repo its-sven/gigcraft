@@ -71,6 +71,32 @@ struct JoinLiveView: View {
         }
     }
 
+    /// Leading: band members' chart changes, waiting for an answer.
+    private var suggestionSection: some View {
+        Section {
+            ForEach(model.leader.suggestions) { s in
+                NavigationLink {
+                    SuggestionView(suggestion: s) { take in
+                        if take { model.take(s) } else { model.leader.answer(s.id, accepted: false) }
+                    }
+                } label: {
+                    HStack {
+                        Text(verbatim: s.from).bold()
+                        Text(verbatim: s.title).lineLimit(1)
+                        Spacer()
+                        Text(verbatim: "+\(s.added)").foregroundStyle(Color.ledGreen).monospacedDigit()
+                        Text(verbatim: "−\(s.removed)").foregroundStyle(.red).monospacedDigit()
+                    }
+                }
+            }
+        } header: {
+            Text("Suggested changes")
+        } footer: {
+            Text("Band members changed the chart. Take a change and it is in your library and on every screen (undo works as usual).")
+        }
+        .onAppear { model.leader.refreshSuggestions() }
+    }
+
     /// Leading: the songs shared in this session, a rehearsal you can keep.
     @ViewBuilder
     private var rehearsalSection: some View {
@@ -126,6 +152,7 @@ struct JoinLiveView: View {
                     TextField("Your name", text: $name).textContentType(.name)
                     TextField("Instrument", text: $instrument, prompt: Text("Bass, Drums, Vocals…"))
                 } header: { Text("You") }
+                if model.leader.active && !model.leader.suggestions.isEmpty { suggestionSection }
                 leadSection
                 if model.leader.active { rehearsalSection }
                 if !model.leader.active {
@@ -210,6 +237,7 @@ struct FollowView: View {
 
     @State private var myCues = CueTemplates.list
     @State private var editingCues = false
+    @State private var suggesting: LiveSlot?
 
     var body: some View {
         let live = model.live
@@ -239,6 +267,11 @@ struct FollowView: View {
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
         .sheet(isPresented: $editingCues, onDismiss: { myCues = CueTemplates.list }) { CueEditor() }
+        .sheet(item: $suggesting) { slot in
+            SuggestEditor(title: String(localized: "Suggest a change to \"\(slot.title ?? "")\""), base: slot.chartSource ?? "") { chart in
+                live.suggest(song: slot.song ?? "", chart: chart, base: slot.chartSource ?? "")
+            }
+        }
         .statusBarHidden()
         .preferredColorScheme(.dark)
         .alert("Cue to the band", isPresented: $askingCue) {
@@ -318,6 +351,9 @@ struct FollowView: View {
                     }
                 }
                 if let n = cur.gigNotes, !n.isEmpty { Text(n).font(.system(size: size)).foregroundStyle(.orange) }
+                if let s = model.live.suggestion, s.song == songId {
+                    Label(suggestionText(s.state), systemImage: "square.and.pencil").font(.footnote).foregroundStyle(.secondary)
+                }
                 if let chart, !chart.blocks.isEmpty {
                     let mark = model.live.mark.flatMap { $0.song == songId ? (block: $0.spot.block, fraction: $0.spot.fraction, label: $0.label) : nil }
                     ChartView(chart: chart, fontSize: size, mark: mark, onLayout: { chartLayout = $0 },
@@ -346,6 +382,14 @@ struct FollowView: View {
             guard let jump, jump.song == songId else { return }
             scrollTarget = jump.spot.offset(tops: chartLayout.tops, end: chartLayout.end)
             model.live.jump = nil
+        }
+    }
+
+    private func suggestionText(_ state: String) -> String {
+        switch state {
+        case "accepted": String(localized: "The leader took your change.")
+        case "declined": String(localized: "The leader kept their version.")
+        default: String(localized: "Sent – the leader decides")
         }
     }
 
@@ -382,6 +426,9 @@ struct FollowView: View {
             .accessibilityHint("Show a short message on every band member's screen")
             Menu {
                 Toggle(isOn: $followScroll) { Label("Scroll with the leader", systemImage: "arrow.up.and.down.text.horizontal") }
+                if let cur = live.snapshot?.current, cur.type == "song", cur.song != nil {
+                    Button { suggesting = cur } label: { Label("Suggest a change…", systemImage: "square.and.pencil") }
+                }
                 Section("Band mark") {
                     MarkControls(canMark: live.snapshot?.current?.song != nil && !chartLayout.tops.isEmpty, hasMark: live.mark != nil,
                                  mark: {

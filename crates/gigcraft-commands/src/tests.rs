@@ -906,6 +906,18 @@ fn sharing_songs_without_a_setlist_makes_a_rehearsal() {
     let snap = run(&mut e, "perform.snapshot", json!({})).result;
     assert_eq!(snap["snapshot"]["rehearsal"], true);
     assert_eq!(snap["snapshot"]["count"], 2);
+    // The leader's edits reach the band at once: chart, key and title.
+    run(
+        &mut e,
+        "song.update",
+        json!({"id": b, "fields": {"key": "D", "title": "Second Take"}, "chart": "[D]New line"}),
+    );
+    let snap = run(&mut e, "perform.snapshot", json!({})).result;
+    let cur = &snap["snapshot"]["current"];
+    assert_eq!(cur["title"], "Second Take");
+    assert_eq!(cur["key"], "D");
+    assert_eq!(cur["semitones"], 0);
+    assert_eq!(cur["chart_source"], "[D]New line");
     // Kept as a setlist, in the order played.
     let sl = run(&mut e, "setlist.from_show", json!({"name": "Probe 13.12."})).result["id"].clone();
     let got = run(&mut e, "setlist.get", json!({"id": sl})).result;

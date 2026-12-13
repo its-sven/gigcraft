@@ -262,6 +262,17 @@ pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
         } => {
             let stored = e.lib.song(*song);
             let song_key = stored.and_then(|s| s.key.clone());
+            // A rehearsal plays songs as they are now (edits reach the band at
+            // once); a setlist keeps the gig's key and notes.
+            let live = show.rehearsal.then_some(stored).flatten();
+            let key = match live {
+                Some(s) => &s.key,
+                None => key,
+            };
+            let (title, artist, tempo_bpm) = match live {
+                Some(s) => (&s.title, &s.artist, &s.tempo_bpm),
+                None => (title, artist, tempo_bpm),
+            };
             let semitones = match (song_key.as_deref(), key.as_deref()) {
                 (Some(from), Some(to)) => {
                     gigcraft_chordpro::semitones_between(from, to).unwrap_or(0)

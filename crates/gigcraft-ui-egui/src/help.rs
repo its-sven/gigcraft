@@ -328,6 +328,9 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                     tr!(
                         "No setlist? Open a song and press Share: the band jumps to it. Every song you share joins the list under Songs in this session – save it as a setlist afterwards."
                     ),
+                    tr!(
+                        "Your edits reach the band at once. Band members can change the chart too (Suggest a change): you see what they changed under Suggested changes and take it or not."
+                    ),
                 ],
             );
             bullets(

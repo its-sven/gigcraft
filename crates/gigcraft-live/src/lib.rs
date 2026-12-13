@@ -25,6 +25,10 @@ pub const MAX_CUE_CHARS: usize = 200;
 pub const MAX_NAME_CHARS: usize = 40;
 /// Cues kept for late joiners and the UI.
 pub const CUE_HISTORY: usize = 20;
+/// Longest chart a member may suggest, in bytes.
+pub const MAX_CHART_BYTES: usize = 256 << 10;
+/// Suggestions the leader keeps waiting at once (the oldest go first).
+pub const MAX_SUGGESTIONS: usize = 20;
 
 /// The port a leader listens on first (transports use another if it is taken).
 pub const DEFAULT_PORT: u16 = 8787;
@@ -211,6 +215,36 @@ pub struct Cue {
     pub at_ms: u64,
 }
 
+/// A member's change to a song's chart, waiting for the leader to take it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Suggestion {
+    /// The leader's number for it.
+    pub id: u32,
+    /// Who suggested it.
+    pub from: String,
+    pub song: SongId,
+    /// The whole new chart (ChordPro).
+    pub chart: String,
+    /// The chart the member started from (to see if the leader changed it since).
+    #[serde(default)]
+    pub base: String,
+    /// Leader's clock, milliseconds.
+    #[serde(default)]
+    pub at_ms: u64,
+}
+
+/// What became of a member's suggestion.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum SuggestionState {
+    /// The leader has it and decides.
+    Received,
+    /// The leader took it: it is in the leader's library and on every screen.
+    Accepted,
+    /// The leader kept their version.
+    Declined,
+}
+
 /// Leader → follower.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
@@ -254,6 +288,11 @@ pub enum ToFollower {
     BandCues {
         cues: Vec<String>,
     },
+    /// What became of this member's suggestion for `song`.
+    Suggestion {
+        song: SongId,
+        state: SuggestionState,
+    },
     Bye {
         reason: String,
     },
@@ -293,6 +332,15 @@ pub enum ToLeader {
         line_text: String,
         text: String,
     },
+    /// A change to a song's chart, for the leader to take or not.
+    Suggest {
+        song: SongId,
+        /// The whole new chart (ChordPro).
+        chart: String,
+        /// The chart the member started from.
+        #[serde(default)]
+        base: String,
+    },
     Ping,
 }
 
@@ -324,6 +372,97 @@ pub fn cue_templates<S: AsRef<str>>(list: &[S]) -> Vec<String> {
         }
     }
     out
+}
+
+/// One line of a [`line_diff`].
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct DiffLine {
+    /// "same", "added" or "removed".
+    pub kind: DiffKind,
+    pub text: String,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum DiffKind {
+    Same,
+    Added,
+    Removed,
+}
+
+/// What changed from `old` to `new`, line by line (removed lines come before
+/// the lines that replace them). Very long texts that differ throughout come
+/// back as all removed, then all added.
+pub fn line_diff(old: &str, new: &str) -> Vec<DiffLine> {
+    let a: Vec<&str> = old.lines().collect();
+    let b: Vec<&str> = new.lines().collect();
+    let pre = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
+    let post = a[pre..]
+        .iter()
+        .rev()
+        .zip(b[pre..].iter().rev())
+        .take_while(|(x, y)| x == y)
+        .count();
+    let (ma, mb) = (&a[pre..a.len() - post], &b[pre..b.len() - post]);
+    let line = |kind, text: &str| DiffLine {
+        kind,
+        text: text.to_string(),
+    };
+    let mut out: Vec<DiffLine> = a[..pre].iter().map(|t| line(DiffKind::Same, t)).collect();
+    if ma.len().saturating_mul(mb.len()) > 4_000_000 {
+        out.extend(ma.iter().map(|t| line(DiffKind::Removed, t)));
+        out.extend(mb.iter().map(|t| line(DiffKind::Added, t)));
+    } else {
+        // Longest common subsequence, from the end.
+        let (n, m) = (ma.len(), mb.len());
+        let mut lcs = vec![0u32; (n + 1) * (m + 1)];
+        for i in (0..n).rev() {
+            for j in (0..m).rev() {
+                lcs[i * (m + 1) + j] = if ma[i] == mb[j] {
+                    lcs[(i + 1) * (m + 1) + j + 1] + 1
+                } else {
+                    lcs[(i + 1) * (m + 1) + j].max(lcs[i * (m + 1) + j + 1])
+                };
+            }
+        }
+        let (mut i, mut j) = (0, 0);
+        while i < n || j < m {
+            if i < n && j < m && ma[i] == mb[j] {
+                out.push(line(DiffKind::Same, ma[i]));
+                i += 1;
+                j += 1;
+            } else if j == m || (i < n && lcs[(i + 1) * (m + 1) + j] >= lcs[i * (m + 1) + j + 1]) {
+                out.push(line(DiffKind::Removed, ma[i]));
+                i += 1;
+            } else {
+                out.push(line(DiffKind::Added, mb[j]));
+                j += 1;
+            }
+        }
+    }
+    out.extend(a[a.len() - post..].iter().map(|t| line(DiffKind::Same, t)));
+    out
+}
+
+/// Lines added and removed in a diff.
+pub fn diff_counts(diff: &[DiffLine]) -> (usize, usize) {
+    let count = |k| diff.iter().filter(|d| d.kind == k).count();
+    (count(DiffKind::Added), count(DiffKind::Removed))
+}
+
+/// A chart from the network made safe: line breaks as `\n`, no other control
+/// characters except tabs, at most [`MAX_CHART_BYTES`].
+fn clean_chart(text: &str) -> Option<String> {
+    if text.len() > MAX_CHART_BYTES {
+        return None;
+    }
+    Some(
+        text.replace("\r\n", "\n")
+            .replace('\r', "\n")
+            .chars()
+            .filter(|c| !c.is_control() || *c == '\n' || *c == '\t')
+            .collect(),
+    )
 }
 
 /// JSON text of a message.
@@ -365,6 +504,9 @@ pub enum LeaderEvent {
     Cue(Cue),
     /// The band's mark was set (`Some`) or cleared.
     Mark(Option<Mark>),
+    /// A member suggested a change to a chart; the leader takes it
+    /// ([`Leader::answer`]) or not.
+    Suggested(Suggestion),
     /// A member wrote a note for the band; the leader's app keeps it with the
     /// song (`song.note_add` with scope "band"), which sends it to everyone.
     Note {
@@ -396,6 +538,9 @@ pub struct Leader {
     /// The last scroll position sent.
     scroll: Option<(SongId, Spot)>,
     band_cues: Vec<String>,
+    /// Waiting suggestions and the connection each came from.
+    suggestions: Vec<(ConnId, Suggestion)>,
+    next_suggestion: u32,
 }
 
 impl Leader {
@@ -413,7 +558,38 @@ impl Leader {
             mark: None,
             scroll: None,
             band_cues: Vec::new(),
+            suggestions: Vec::new(),
+            next_suggestion: 1,
         }
+    }
+
+    /// Members' suggestions waiting for an answer, oldest first.
+    pub fn suggestions(&self) -> Vec<Suggestion> {
+        self.suggestions.iter().map(|(_, s)| s.clone()).collect()
+    }
+
+    /// Take (`accepted`, after the app saved the chart) or decline a
+    /// suggestion; the member hears which.
+    pub fn answer(&mut self, id: u32, accepted: bool) -> Vec<LeaderOut> {
+        let Some(at) = self.suggestions.iter().position(|(_, s)| s.id == id) else {
+            return Vec::new();
+        };
+        let (conn, s) = self.suggestions.remove(at);
+        if !self.members.contains_key(&conn) {
+            return Vec::new();
+        }
+        let state = if accepted {
+            SuggestionState::Accepted
+        } else {
+            SuggestionState::Declined
+        };
+        vec![LeaderOut::Send {
+            conn,
+            text: encode(&ToFollower::Suggestion {
+                song: s.song,
+                state,
+            }),
+        }]
     }
 
     pub fn session(&self) -> &str {
@@ -651,6 +827,45 @@ impl Leader {
                     }));
                 }
             }
+            ToLeader::Suggest { song, chart, base } => {
+                let Some(m) = self.members.get(&conn) else {
+                    return out;
+                };
+                let (Some(chart), Some(base)) = (clean_chart(&chart), clean_chart(&base)) else {
+                    out.push(LeaderOut::Event(LeaderEvent::Rejected {
+                        conn,
+                        reason: "chart too large".into(),
+                    }));
+                    return out;
+                };
+                if chart.trim().is_empty() || chart == base {
+                    return out;
+                }
+                // A member's newer suggestion for the same song replaces the older one.
+                self.suggestions
+                    .retain(|(c, s)| !(*c == conn && s.song == song));
+                if self.suggestions.len() >= MAX_SUGGESTIONS {
+                    self.suggestions.remove(0);
+                }
+                let s = Suggestion {
+                    id: self.next_suggestion,
+                    from: m.name.clone(),
+                    song,
+                    chart,
+                    base,
+                    at_ms: now_ms,
+                };
+                self.next_suggestion += 1;
+                self.suggestions.push((conn, s.clone()));
+                out.push(LeaderOut::Send {
+                    conn,
+                    text: encode(&ToFollower::Suggestion {
+                        song,
+                        state: SuggestionState::Received,
+                    }),
+                });
+                out.push(LeaderOut::Event(LeaderEvent::Suggested(s)));
+            }
             ToLeader::ClearMark => {
                 if self.members.contains_key(&conn) {
                     out.extend(self.put_mark(None));
@@ -730,6 +945,7 @@ impl Leader {
         });
         out.extend(self.members.keys().map(|&conn| LeaderOut::Close { conn }));
         self.members.clear();
+        self.suggestions.clear();
         out
     }
 }
@@ -753,6 +969,11 @@ pub enum FollowerEvent {
     Marked,
     /// The leader's cue buttons for everyone changed.
     BandCues,
+    /// The leader got, took or declined this member's suggestion.
+    Suggestion {
+        song: SongId,
+        state: SuggestionState,
+    },
     Ended {
         reason: String,
     },
@@ -774,6 +995,8 @@ pub struct Follower {
     mark: Option<Mark>,
     scroll: Option<(SongId, Spot)>,
     band_cues: Vec<String>,
+    /// The last suggestion sent and what became of it (`None`: not heard yet).
+    suggestion: Option<(SongId, Option<SuggestionState>)>,
 }
 
 impl Follower {
@@ -873,6 +1096,26 @@ impl Follower {
         })
     }
 
+    /// Suggest `chart` (whole, ChordPro) for `song`, changed from `base`;
+    /// returns the message to send.
+    pub fn suggest(&mut self, song: SongId, chart: &str, base: &str) -> String {
+        self.suggestion = Some((song, None));
+        encode(&ToLeader::Suggest {
+            song,
+            chart: chart.to_string(),
+            base: base.to_string(),
+        })
+    }
+
+    /// What became of the last suggestion for `song`: `Some(None)` while the
+    /// leader has not answered, `None` if there was none.
+    pub fn suggestion(&self, song: SongId) -> Option<Option<SuggestionState>> {
+        match self.suggestion {
+            Some((s, state)) if s == song => Some(state),
+            _ => None,
+        }
+    }
+
     /// Clear the band's mark; returns the message to send.
     pub fn clear_mark(&self) -> String {
         encode(&ToLeader::ClearMark)
@@ -963,6 +1206,10 @@ impl Follower {
             ToFollower::BandCues { cues } => {
                 self.band_cues = cue_templates(&cues);
                 vec![FollowerEvent::BandCues]
+            }
+            ToFollower::Suggestion { song, state } => {
+                self.suggestion = Some((song, Some(state)));
+                vec![FollowerEvent::Suggestion { song, state }]
             }
             ToFollower::Bye { reason } => {
                 self.member = None;

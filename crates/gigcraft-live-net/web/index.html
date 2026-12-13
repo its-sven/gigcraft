@@ -36,6 +36,10 @@
   .led.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 25%, transparent); }
   input, textarea { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; min-height: 44px; width: 100%; }
   textarea { resize: vertical; min-height: 88px; }
+  textarea.code { font-family: ui-monospace, Menlo, monospace; font-size: 14px; min-height: 50vh; white-space: pre; overflow-wrap: normal; overflow-x: auto; }
+  .suggest { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0 4px; }
+  .suggest button { min-height: 36px; padding: 0 12px; font-size: 15px; }
+  .suggest small { color: var(--dim); }
   .hidden { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .muted { color: var(--dim); font-size: 14px; }
@@ -214,7 +218,9 @@ const T = de ? {
   note: "Notiz", noteTitle: "Notiz für die Band", noteHint: "Erscheint bei allen unter der Zeile oben auf deinem Bildschirm:",
   cueTitle: "Cue an die Band", fromLeader: "Vom Leader", mine: "Meine", edit: "Bearbeiten", done: "Fertig", addCue: "Cue hinzufügen", newCue: "Neuer Cue", builtIn: "Standard-Cues", up: "Nach oben", down: "Nach unten", remove: "Entfernen", display: "Anzeige", size: "Textgröße", simple: "Einfache Akkorde",
   simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Springt mit, wenn der Leader scrollt",
-  band: "Band", readyOf: "bereit", leader: "Leader", close: "Schließen"
+  band: "Band", readyOf: "bereit", leader: "Leader", close: "Schließen",
+  suggest: "Änderung vorschlagen", suggestTitle: "Änderung vorschlagen", suggestHint: "Das ist das Chart des Leaders (ChordPro: Akkorde in [Klammern] vor der Silbe). Der Leader sieht, was du geändert hast.",
+  suggestSend: "An den Leader schicken", sent: "Geschickt – der Leader entscheidet", accepted: "Der Leader hat deine Änderung übernommen.", declined: "Der Leader bleibt bei der eigenen Fassung.", taken: "Änderung übernommen", refused: "Änderung abgelehnt"
 } : {
   intro: "Follow the band leader's setlist and chart on this device.", name: "Your name", instrument: "Instrument",
   join: "Join", ready: "Ready", send: "Send", cue: "Cue", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song", rehearsal: "Rehearsal: the leader picks the next song",
@@ -227,7 +233,9 @@ const T = de ? {
   note: "Note", noteTitle: "Note for the band", noteHint: "Shows for everyone under the line at the top of your screen:",
   cueTitle: "Cue to the band", fromLeader: "From the leader", mine: "Mine", edit: "Edit", done: "Done", addCue: "Add cue", newCue: "New cue", builtIn: "Built-in cues", up: "Move up", down: "Move down", remove: "Remove", display: "Display", size: "Text size", simple: "Simple chords",
   simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Moves along when the leader scrolls",
-  band: "Band", readyOf: "ready", leader: "Leader", close: "Close"
+  band: "Band", readyOf: "ready", leader: "Leader", close: "Close",
+  suggest: "Suggest a change", suggestTitle: "Suggest a change", suggestHint: "This is the leader's chart (ChordPro: chords in [brackets] before the syllable). The leader sees what you changed.",
+  suggestSend: "Send to the leader", sent: "Sent – the leader decides", accepted: "The leader took your change.", declined: "The leader kept their version.", taken: "Change taken", refused: "Change declined"
 };
 document.documentElement.lang = de ? "de" : "en";
 document.querySelectorAll("[data-t]").forEach(el => { el.textContent = T[el.dataset.t]; });
@@ -247,6 +255,8 @@ let ws = null, me = null, snapshot = null, ready = false, breakEnds = null, want
 // The band's mark, the leader's last scroll position, and whether to follow it.
 let mark = null, leaderSpot = null, follow = store.get("gc.follow") !== "0";
 let simple = store.get("gc.simple") === "1", members = [], leaderName = "";
+// The last suggested change: its song and "sent", "received", "accepted" or "declined".
+let suggestion = null;
 // Cue buttons: this device's own (saved here) and the leader's for everyone.
 let bandCues = [];
 function cleanCues(list) {
@@ -353,6 +363,12 @@ function onMessage(m) {
     case "band_cues":
       bandCues = cleanCues(m.cues);
       break;
+    case "suggestion":
+      suggestion = { song: m.song, state: m.state };
+      if (m.state === "accepted") toast(leaderName + ": " + T.taken);
+      if (m.state === "declined") toast(leaderName + ": " + T.refused);
+      render();
+      break;
     case "bye":
       wantOpen = false;
       setStatus(false, T.ended + (m.reason ? " – " + m.reason : ""));
@@ -428,6 +444,15 @@ function render() {
   if (c.time_signature) facts.append(readout(T.time, c.time_signature));
   if (facts.childNodes.length) main.append(facts);
   if (c.gig_notes) main.append(el("div", "note", c.gig_notes));
+  const sg = el("div", "suggest");
+  const sb = el("button", "", "");
+  sb.append(icon("note"), el("span", "", T.suggest));
+  sb.onclick = () => suggestSheet(c, sb);
+  sg.append(sb);
+  if (suggestion && suggestion.song === c.song) {
+    sg.append(el("small", "", suggestion.state === "accepted" ? T.accepted : suggestion.state === "declined" ? T.declined : T.sent));
+  }
+  main.append(sg);
   if (c.part_names && c.part_names.length > 1) {
     const parts = el("div", "parts");
     c.part_names.forEach((p, i) => {
@@ -842,6 +867,29 @@ $("noteBtn").onclick = () => {
   }, $("noteBtn"));
 };
 $("noteBtn").title = T.noteHint;
+// Change the leader's chart; the leader sees the change and takes it or not.
+function suggestSheet(c, opener) {
+  const base = c.chart_source || "";
+  sheet(T.suggestTitle + ": " + c.title, s => {
+    s.append(el("p", "muted", T.suggestHint));
+    const area = el("textarea", "code");
+    area.value = base; area.spellcheck = false;
+    area.setAttribute("autocapitalize", "off"); area.setAttribute("autocorrect", "off");
+    area.setAttribute("aria-label", T.suggestTitle);
+    const row = el("div", "row");
+    const go = el("button", "primary", T.suggestSend);
+    const check = () => { go.disabled = area.value === base || !area.value.trim(); };
+    area.oninput = check; check();
+    go.onclick = () => {
+      send({ type: "suggest", song: c.song, chart: area.value, base });
+      suggestion = { song: c.song, state: "sent" };
+      closeSheet();
+      render();
+    };
+    row.append(el("span", "grow"), go);
+    s.append(area, row);
+  }, opener);
+}
 window.addEventListener("resize", renderMark);
 if ($("name").value) $("go").focus(); else $("name").focus();
 </script>

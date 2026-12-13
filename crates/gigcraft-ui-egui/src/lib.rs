@@ -19,6 +19,7 @@ mod rig_ui;
 mod setlist_view;
 mod song_view;
 mod stage_display;
+mod suggest_ui;
 mod theme;
 
 use gigcraft_commands::{Engine, Outcome};
@@ -197,6 +198,10 @@ pub struct GigCraftApp {
     pub(crate) simple_chords: bool,
     /// The tab page being loaded now.
     details_fetch: Option<DetailsFetch>,
+    /// egui's clock at the last frame shown, and when that was (egui's input
+    /// stands still while the window is hidden).
+    #[cfg(not(target_arch = "wasm32"))]
+    clock: Option<(f64, std::time::Instant)>,
 }
 
 /// A tab page being loaded: (song id, also the chart?, the answer).
@@ -230,6 +235,8 @@ impl GigCraftApp {
             font_size: 20.0,
             message: None,
             chart_cache: chart_view::Cache::default(),
+            #[cfg(not(target_arch = "wasm32"))]
+            clock: None,
             song_draft: None,
             setlist_ui: setlist_view::State::default(),
             perform: None,
@@ -1304,13 +1311,35 @@ pub(crate) fn welcome_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui) {
     }
 }
 
+impl GigCraftApp {
+    /// Seconds on egui's clock, running on while the window is hidden.
+    fn clock(&mut self, ctx: &egui::Context) -> f64 {
+        let t = ctx.input(|i| i.time);
+        #[cfg(not(target_arch = "wasm32"))]
+        {
+            let now = std::time::Instant::now();
+            match self.clock {
+                Some((shown, at)) if shown == t => return t + now.duration_since(at).as_secs_f64(),
+                _ => self.clock = Some((t, now)),
+            }
+        }
+        t
+    }
+}
+
 impl eframe::App for GigCraftApp {
+    /// Pedals and the band keep working while the window is hidden or
+    /// covered (eframe then calls only this, not `ui`).
+    fn logic(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
+        let time = self.clock(ctx);
+        rig_ui::pump(self, ctx, time);
+        live_ui::pump(self, ctx, time);
+    }
+
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let time = ui.input(|i| i.time);
         self.chart_cache.simplify = self.simple_chords;
-        rig_ui::pump(self, ui.ctx(), time);
         rig_ui::window(self, ui.ctx(), time);
-        live_ui::pump(self, ui.ctx(), time);
         self.poll_backups();
         self.poll_playlist(ui.ctx());
         self.poll_details(ui.ctx());

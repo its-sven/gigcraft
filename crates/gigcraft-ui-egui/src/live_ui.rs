@@ -104,6 +104,10 @@ pub(crate) struct LiveUi {
     pub(crate) rehearsal: Option<Value>,
     /// "Save as setlist": the name being typed.
     save_name: Option<String>,
+    /// Following: a suggested change being written.
+    pub(crate) draft: Option<crate::suggest_ui::Draft>,
+    /// Leading: the suggestion whose changes are shown.
+    pub(crate) open_suggestion: Option<u32>,
 }
 
 /// Where the Live panel sits.
@@ -375,6 +379,20 @@ impl LiveUi {
     }
 }
 
+pub(crate) fn log_line(app: &mut GigCraftApp, line: String) {
+    log(app, line);
+}
+
+/// Show `cue` big for a few seconds.
+pub(crate) fn show_banner(app: &mut GigCraftApp, cue: Cue, time: f64) {
+    app.live.banner = Some((cue, time));
+}
+
+/// Hand the leader's messages to the network.
+pub(crate) fn send_outs(app: &mut GigCraftApp, outs: Vec<LeaderOut>) {
+    carry_out(app, outs, 0.0);
+}
+
 fn log(app: &mut GigCraftApp, line: String) {
     let log = &mut app.live.log;
     log.push(line);
@@ -442,6 +460,7 @@ fn carry_out(app: &mut GigCraftApp, outs: Vec<LeaderOut>, time: f64) {
                         log(app, tr!("{name} added a note", name = from));
                     }
                 }
+                LeaderEvent::Suggested(s) => crate::suggest_ui::on_suggested(app, &s, time),
                 LeaderEvent::Rejected { conn, reason } => {
                     log(app, format!("#{conn}: {reason}"));
                 }
@@ -593,6 +612,7 @@ fn follower_event(app: &mut GigCraftApp, e: FollowerEvent, time: f64) {
             }
         }
         FollowerEvent::Cue(cue) => app.live.banner = Some((cue, time)),
+        FollowerEvent::Suggestion { state, .. } => crate::suggest_ui::on_answer(app, state, time),
         FollowerEvent::Ended { reason } => {
             log(app, tr!("Session ended: {reason}", reason = reason));
             if let Mode::Following { status, .. } = &mut app.live.mode {
@@ -1367,6 +1387,7 @@ fn body(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) -> Option<&'static 
     }
     if matches!(app.live.mode, Mode::Leading { .. }) {
         ui.separator();
+        crate::suggest_ui::leader_section(app, ui);
         rehearsal_section(app, ui, time);
     }
     if !matches!(app.live.mode, Mode::Off) {
@@ -1554,6 +1575,9 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     if let Some(t) = song.tempo_bpm {
                         crate::theme::readout(ui, "BPM", &format!("{t:.0}"), size * 0.8);
                     }
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        crate::suggest_ui::follower_button(app, ui, song);
+                    });
                 });
                 if song.part_names.len() > 1 {
                     ui.horizontal_wrapped(|ui| {
@@ -1667,9 +1691,11 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             io.send_to_leader(msg);
         }
     }
+    crate::suggest_ui::draft_window(app, ui.ctx());
     if leave {
         stop(app, time);
         app.live.mode = Mode::Off;
+        app.live.draft = None;
     }
 }
 

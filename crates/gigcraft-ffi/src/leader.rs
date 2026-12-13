@@ -139,6 +139,38 @@ impl LeaderCore {
         serde_json::to_string(&lock(&self.leader).members()).unwrap_or_else(|_| "[]".into())
     }
 
+    /// Members' suggested chart changes, each compared with the chart in the
+    /// library: `[{"id","from","song","title","chart","added","removed",
+    /// "stale" (the chart changed after the member started), "diff":[{"kind","text"}]}]`.
+    pub fn suggestions_json(&self, core: Arc<Core>) -> String {
+        let list = lock(&self.leader).suggestions();
+        let engine = core.lock();
+        let lib = engine.library();
+        let rows: Vec<serde_json::Value> = list
+            .iter()
+            .map(|s| {
+                let current = lib.chart(s.song).unwrap_or_default();
+                let diff = gigcraft_live::line_diff(current, &s.chart);
+                let (added, removed) = gigcraft_live::diff_counts(&diff);
+                serde_json::json!({
+                    "id": s.id, "from": s.from, "song": s.song,
+                    "title": lib.song(s.song).map(|x| x.title.clone()).unwrap_or_default(),
+                    "chart": s.chart, "added": added, "removed": removed,
+                    "stale": !s.base.is_empty() && s.base != current,
+                    "diff": diff,
+                })
+            })
+            .collect();
+        serde_json::to_string(&rows).unwrap_or_else(|_| "[]".into())
+    }
+
+    /// Answer a suggestion: `accepted` once the app saved its chart (the member
+    /// is told either way).
+    pub fn answer(&self, id: u32, accepted: bool) -> String {
+        let outs = lock(&self.leader).answer(id, accepted);
+        self.carry_out(outs)
+    }
+
     /// The leader's chart is at section `block`, `fraction` of the way in:
     /// followers who follow the scrolling go there (sent only on real moves).
     pub fn scroll(&self, song_id: String, block: u32, fraction: f32) {
@@ -206,6 +238,7 @@ impl LeaderCore {
                     LeaderEvent::Cue(c) => serde_json::json!({"type": "cue", "from": c.from, "text": c.text}),
                     LeaderEvent::Mark(m) => serde_json::json!({"type": "mark", "mark": m}),
                     LeaderEvent::Note { from, text, .. } => serde_json::json!({"type": "note", "from": from, "text": text}),
+                    LeaderEvent::Suggested(s) => serde_json::json!({"type": "suggestion", "id": s.id, "from": s.from, "song": s.song}),
                     LeaderEvent::Rejected { reason, .. } => serde_json::json!({"type": "rejected", "reason": reason}),
                 }),
             }

@@ -2,6 +2,14 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.13
+
+- **Edit together, live:** while a song is shared, the leader's edits (chart, key, title, tempo) reach every screen at once – in a rehearsal the band always sees the song as it is now.
+- **Band members suggest changes:** "Suggest a change" (desktop: next to the song title; iPhone/iPad: … menu; browser: under the song's facts) opens the leader's chart to edit. The leader gets it under "Suggested changes" in the Live panel/sheet with who changed what – added lines green, removed lines red – and takes it or declines. Taken changes are saved in the leader's library like any edit (undo works) and reach everyone; the member is told either way.
+- A warning shows when the leader changed the chart after the member started, so newer lines are not replaced by mistake.
+- iPhone/iPad leader: cues and suggestions from the band show as a banner on every screen (tap it for the Live sheet); the Live button changes while suggestions wait.
+- Desktop: a live session and pedals keep working while the GigCraft window is covered or minimized – before, band members could not join until the window was visible again.
+
 ## 0.2.12
 
 - **Play single songs together, no setlist needed:** while leading a live session, "Share" on any song (desktop: next to Edit; iPhone/iPad: the button in the top bar) and the band jumps to it at once – in GigCraft and in the browser.

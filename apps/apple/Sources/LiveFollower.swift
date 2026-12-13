@@ -58,6 +58,8 @@ final class LiveFollower {
     var jump: BandMark?
     /// Where the leader's chart is.
     private(set) var leaderScroll: LiveScroll?
+    /// The last suggestion sent: its song and "sent", "received", "accepted" or "declined".
+    private(set) var suggestion: (song: String, state: String)?
 
     /// Called when the leader moves to another part (send own presets).
     var onPartChanged: (() -> Void)?
@@ -94,6 +96,7 @@ final class LiveFollower {
         cue = nil
         mark = nil
         leaderScroll = nil
+        suggestion = nil
     }
 
     func toggleReady() {
@@ -118,6 +121,13 @@ final class LiveFollower {
     func setMark(song: String?, spot: ChartSpot = ChartSpot(block: 0, fraction: 0)) {
         guard let core else { return }
         send(core.markMessage(songId: song ?? "", block: UInt32(max(0, spot.block)), fraction: Float(spot.fraction), text: ""))
+    }
+
+    /// Suggest a changed chart for `song` (started from the leader's `base`).
+    func suggest(song: String, chart: String, base: String) {
+        guard let core, let msg = core.suggestMessage(songId: song, chart: chart, base: base) else { return }
+        send(msg)
+        suggestion = (song, "sent")
     }
 
 
@@ -186,6 +196,11 @@ final class LiveFollower {
                 ready = core.ready()
             case "cue":
                 cue = (e["from"] as? String ?? "", e["text"] as? String ?? "", Date())
+            case "suggestion":
+                let state = e["state"] as? String ?? ""
+                suggestion = (e["song"] as? String ?? "", state)
+                if state == "accepted" { cue = (leader, String(localized: "Change taken"), Date()) }
+                if state == "declined" { cue = (leader, String(localized: "Change declined"), Date()) }
             case "ended":
                 let reason = e["reason"] as? String ?? ""
                 status = String(localized: "Session ended: \(reason)")

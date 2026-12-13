@@ -473,6 +473,13 @@ final class LibraryModel {
 
     func bump() { revision += 1 }
 
+    /// Leading: take a band member's chart change (saved like an edit, so undo works).
+    func take(_ s: LiveSuggestion) {
+        guard updateSong(s.song, fields: [:], chart: s.chart) != nil else { return }
+        bump()
+        leader.answer(s.id, accepted: true)
+    }
+
     /// True while an editor is open; outside changes are then loaded afterwards.
     var isEditing = false
 

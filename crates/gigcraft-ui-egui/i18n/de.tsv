@@ -590,3 +590,27 @@
 	Rehearsal: share the next song	Probe: nächsten Song teilen
 	Rehearsal: the leader picks the next song	Probe: Der Leader wählt den nächsten Song
 	No setlist? Open a song and press Share: the band jumps to it. Every song you share joins the list under Songs in this session – save it as a setlist afterwards.	Keine Setlist? Song öffnen und „Teilen“ drücken: Die Band springt hin. Jeder geteilte Song kommt in die Liste unter „Songs in dieser Sitzung“ – danach als Setlist speichern.
+	(deleted song)	(gelöschter Song)
+	Band members changed the chart. Take a change and it is in your library and on every screen (undo works as usual).	Bandmitglieder haben das Chart geändert. Übernimmst du eine Änderung, ist sie in deiner Bibliothek und auf allen Bildschirmen (Rückgängig geht wie immer).
+	Change the leader's chart of this song; the leader sees your change and takes it or not	Das Chart des Leaders für diesen Song ändern; der Leader sieht deine Änderung und übernimmt sie oder nicht
+	Decline	Ablehnen
+	Hide the changes	Änderungen ausblenden
+	Keep your version; the member is told	Deine Fassung behalten; das Mitglied erfährt es
+	Save this chart in your library and show it to everyone	Dieses Chart in deiner Bibliothek speichern und allen zeigen
+	Send to the leader	An den Leader schicken
+	Sent your change to "{title}" to the leader	Deine Änderung an „{title}“ ist beim Leader
+	Sent – the leader decides	Geschickt – der Leader entscheidet
+	Show the changes	Änderungen zeigen
+	Suggest a change	Änderung vorschlagen
+	Suggest a change to "{title}"	Änderung an „{title}“ vorschlagen
+	Suggested changes	Vorgeschlagene Änderungen
+	Take it	Übernehmen
+	The leader kept their version.	Der Leader bleibt bei der eigenen Fassung.
+	The leader took your change.	Der Leader hat deine Änderung übernommen.
+	This is the leader's chart (ChordPro: chords in [brackets] before the syllable). The leader sees what you changed.	Das ist das Chart des Leaders (ChordPro: Akkorde in [Klammern] vor der Silbe). Der Leader sieht, was du geändert hast.
+	Took {name}'s change to "{title}"	Änderung von {name} an „{title}“ übernommen
+	You changed this chart after {name} started; taking it replaces your newer lines (shown in red).	Du hast das Chart geändert, nachdem {name} angefangen hat; Übernehmen ersetzt deine neueren Zeilen (rot).
+	Your edits reach the band at once. Band members can change the chart too (Suggest a change): you see what they changed under Suggested changes and take it or not.	Deine Änderungen erreichen die Band sofort. Bandmitglieder können das Chart auch ändern (Änderung vorschlagen): Unter „Vorgeschlagene Änderungen“ siehst du, was sie geändert haben, und übernimmst es oder nicht.
+	suggests a change to "{title}"	schlägt eine Änderung an „{title}“ vor
+	Change taken	Änderung übernommen
+	Change declined	Änderung abgelehnt

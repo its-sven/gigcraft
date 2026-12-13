@@ -307,6 +307,7 @@ impl FollowerCore {
                 E::Scrolled => serde_json::json!({"type": "scrolled"}),
                 E::Marked => serde_json::json!({"type": "marked"}),
                 E::BandCues => serde_json::json!({"type": "band_cues"}),
+                E::Suggestion { song, state } => serde_json::json!({"type": "suggestion", "song": song, "state": state}),
                 E::Ended { reason } => serde_json::json!({"type": "ended", "reason": reason}),
             })
             .collect();
@@ -358,6 +359,26 @@ impl FollowerCore {
             self.lock()
                 .note(song, block as usize, line as usize, &line_text, &text),
         )
+    }
+
+    /// The message with a suggested chart for `song_id` (changed from `base`,
+    /// the leader's chart); the leader takes it or not.
+    pub fn suggest_message(&self, song_id: String, chart: String, base: String) -> Option<String> {
+        let song = song_id.parse().ok()?;
+        Some(self.lock().suggest(song, &chart, &base))
+    }
+
+    /// What became of the last suggestion for `song_id`: "sent" (no answer
+    /// yet), "received", "accepted", "declined", or nothing.
+    pub fn suggestion_state(&self, song_id: String) -> Option<String> {
+        let song = song_id.parse().ok()?;
+        self.lock().suggestion(song).map(|state| match state {
+            None => "sent".to_string(),
+            Some(s) => serde_json::to_value(s)
+                .ok()
+                .and_then(|v| v.as_str().map(str::to_string))
+                .unwrap_or_default(),
+        })
     }
 
     /// The message that marks a place for everyone (`song_id` empty: clear it).

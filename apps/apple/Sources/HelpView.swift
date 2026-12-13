@@ -53,6 +53,7 @@ struct HelpView: View {
             "The band leader starts Live → Start live session – on a computer, iPad or iPhone – and gets an address and a QR code.",
             "Follow (antenna icon) lists the leaders on your network – or enter the address. You see the leader's song with your own chart, and your own presets go to your devices.",
             "No setlist? While leading, open a song and tap Share with the band (top bar): the band jumps to it. Every song you share joins Songs in this session in the Live sheet – save it as a setlist afterwards.",
+            "Editing together: the leader's edits reach the band at once. Band members can change the chart too (… menu → Suggest a change); the leader sees what changed under Suggested changes in the Live sheet and takes it or not.",
             "Ready tells the leader you are ready for this song; Cue sends a short message to every screen.",
             "Everyone's chart scrolls with the leader's; switch it off in the … menu to scroll yourself. Mark here (… menu) puts a line with your name at the top of your chart on every screen – handy in rehearsal; Clear mark removes it.",
             "Without the app, band members can open the address in Safari.",

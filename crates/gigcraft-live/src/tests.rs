@@ -397,3 +397,84 @@ fn the_leader_gives_the_band_cue_buttons() {
     let many: Vec<String> = (0..40).map(|i| format!("Cue {i}")).collect();
     assert_eq!(cue_templates(&many).len(), MAX_CUE_TEMPLATES);
 }
+
+#[test]
+fn a_member_suggests_a_change_and_the_leader_decides() {
+    let mut l = Leader::new("s1", "Sven");
+    join(&mut l, 7, "Anna");
+    let mut f = Follower::new("Anna", "Bass");
+    let song: SongId = "00000000-0000-0000-0000-000000000001".parse().unwrap();
+    let base = "{title: Song}\n[G]One\n[C]Two\n";
+    let chart = "{title: Song}\n[G]One\n[D]Two, better\n[C]Three\n";
+    let out = l.on_text(7, &f.suggest(song, chart, base), 5);
+    // Anna hears it arrived; the leader's app gets it.
+    let msgs = sent(&out, 7);
+    assert!(matches!(
+        &msgs[0],
+        ToFollower::Suggestion {
+            state: SuggestionState::Received,
+            ..
+        }
+    ));
+    assert_eq!(f.suggestion(song), Some(None));
+    f.on_message(msgs[0].clone());
+    assert_eq!(f.suggestion(song), Some(Some(SuggestionState::Received)));
+    let s = match out.last() {
+        Some(LeaderOut::Event(LeaderEvent::Suggested(s))) => s.clone(),
+        other => panic!("{other:?}"),
+    };
+    assert_eq!((s.from.as_str(), s.chart.as_str()), ("Anna", chart));
+    assert_eq!(l.suggestions().len(), 1);
+    // A newer one for the same song replaces it.
+    let chart2 = chart.replace("Three", "Four");
+    let out = l.on_text(7, &f.suggest(song, &chart2, base), 6);
+    assert_eq!(l.suggestions().len(), 1);
+    assert!(
+        matches!(out.last(), Some(LeaderOut::Event(LeaderEvent::Suggested(s))) if s.chart == chart2)
+    );
+    // Unchanged or empty charts are not suggestions.
+    assert!(l.on_text(7, &f.suggest(song, base, base), 0).is_empty());
+    assert!(l.on_text(7, &f.suggest(song, "  \n", base), 0).is_empty());
+    // The leader takes it; Anna hears so.
+    let id = l.suggestions()[0].id;
+    let out = l.answer(id, true);
+    let msgs = sent(&out, 7);
+    let events = f.on_message(msgs[0].clone());
+    assert_eq!(
+        events,
+        vec![FollowerEvent::Suggestion {
+            song,
+            state: SuggestionState::Accepted
+        }]
+    );
+    assert!(l.suggestions().is_empty());
+    assert!(l.answer(id, false).is_empty());
+    // Strangers cannot suggest.
+    assert!(l.on_text(9, &f.suggest(song, chart, base), 0).is_empty());
+}
+
+#[test]
+fn diffs_show_what_changed_line_by_line() {
+    let old = "a\nb\nc\nd";
+    let new = "a\nB\nc\nd\ne";
+    let diff = line_diff(old, new);
+    let kinds: Vec<(DiffKind, &str)> = diff.iter().map(|d| (d.kind, d.text.as_str())).collect();
+    assert_eq!(
+        kinds,
+        vec![
+            (DiffKind::Same, "a"),
+            (DiffKind::Removed, "b"),
+            (DiffKind::Added, "B"),
+            (DiffKind::Same, "c"),
+            (DiffKind::Same, "d"),
+            (DiffKind::Added, "e"),
+        ]
+    );
+    assert_eq!(diff_counts(&diff), (2, 1));
+    assert!(
+        line_diff("x\ny", "x\ny")
+            .iter()
+            .all(|d| d.kind == DiffKind::Same)
+    );
+    assert_eq!(diff_counts(&line_diff("", "one\ntwo")), (2, 0));
+}

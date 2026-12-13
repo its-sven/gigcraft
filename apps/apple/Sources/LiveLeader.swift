@@ -19,6 +19,9 @@ final class LiveLeader: NSObject, NetServiceDelegate {
     var jump: BandMark?
     /// A band member's note was kept with the song.
     var onNote: (() -> Void)?
+    /// Band members' suggested chart changes, waiting for an answer.
+    private(set) var suggestions: [LiveSuggestion] = []
+    private var library: Core?
 
     private var core: LeaderCore?
     private var timer: Timer?
@@ -37,6 +40,7 @@ final class LiveLeader: NSObject, NetServiceDelegate {
             return
         }
         core = leader
+        self.library = library
         active = true
         started = Date()
         announce(name: name.isEmpty ? String(localized: "Band leader") : name, port: Int32(leader.port()))
@@ -56,6 +60,20 @@ final class LiveLeader: NSObject, NetServiceDelegate {
         roster = []
         cue = nil
         mark = nil
+        suggestions = []
+    }
+
+    /// Compare the waiting suggestions with the library again.
+    func refreshSuggestions() {
+        guard let core, let library else { suggestions = []; return }
+        suggestions = (try? Self.decoder.decode([LiveSuggestion].self, from: Data(core.suggestionsJson(core: library).utf8))) ?? []
+    }
+
+    /// Answer a suggestion (`accepted` once its chart is saved); the member is told.
+    func answer(_ id: Int, accepted: Bool) {
+        guard let core else { return }
+        handle(core.answer(id: UInt32(max(0, id)), accepted: accepted))
+        refreshSuggestions()
     }
 
     /// The leader's chart is at `spot`: followers who follow the scrolling go there.
@@ -109,6 +127,11 @@ final class LiveLeader: NSObject, NetServiceDelegate {
                 cue = (e["from"] as? String ?? "", e["text"] as? String ?? "", Date())
             case "note":
                 onNote?()
+            case "suggestion":
+                refreshSuggestions()
+                let from = e["from"] as? String ?? ""
+                let title = suggestions.last(where: { $0.from == from })?.title ?? ""
+                cue = (from, String(localized: "suggests a change to \"\(title)\""), Date())
             case "mark":
                 refreshMark()
                 if let mark { jump = mark }

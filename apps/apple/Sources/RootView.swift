@@ -77,8 +77,11 @@ struct RootView: View {
                     Button { showingSettings = true } label: { Label("Library", systemImage: "folder") }
                 }
                 ToolbarItem(placement: .bottomBar) {
-                    Button { joiningLive = true } label: { Label("Live", systemImage: "antenna.radiowaves.left.and.right") }
-                        .accessibilityHint("Lead the band or follow a band leader on the same Wi-Fi")
+                    Button { joiningLive = true } label: {
+                        Label("Live", systemImage: model.leader.suggestions.isEmpty ? "antenna.radiowaves.left.and.right" : "square.and.pencil.circle.fill")
+                    }
+                    .accessibilityHint("Lead the band or follow a band leader on the same Wi-Fi")
+                    .accessibilityValue(model.leader.suggestions.isEmpty ? Text(verbatim: "") : Text("Suggested changes"))
                 }
                 ToolbarItem(placement: .bottomBar) {
                     Button { showingHelp = true } label: { Label("Help", systemImage: "questionmark.circle") }
@@ -120,6 +123,25 @@ struct RootView: View {
         }
         .sheet(isPresented: $showingSettings) { LibrarySettingsView() }
         .sheet(isPresented: $joiningLive) { JoinLiveView() }
+        // Leading off stage: cues and suggested changes from the band show here
+        // (tap: the Live sheet with the suggestions).
+        .overlay(alignment: .top) {
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                if model.performState == nil, let cue = model.leader.cue, ctx.date.timeIntervalSince(cue.at) < 8 {
+                    Button { joiningLive = true } label: {
+                        Text(verbatim: "\(cue.from): \(cue.text)")
+                            .font(.headline)
+                            .foregroundStyle(.black)
+                            .padding()
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .background(Color.accentColor, in: .rect(cornerRadius: 12))
+                            .padding(.horizontal)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint("Opens Live")
+                }
+            }
+        }
         .onAppear { if UserDefaults.standard.bool(forKey: "gcShowJoin") { joiningLive = true } }
         .onAppear {
             // `-gcLead YES`: start leading a live session (tests, screenshots).
