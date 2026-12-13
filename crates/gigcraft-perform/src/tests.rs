@@ -177,3 +177,62 @@ fn markers_find_their_part() {
     assert_eq!(part_for_marker(&parts, "Versed"), None);
     assert_eq!(part_for_marker(&parts, "Bridge"), None);
 }
+
+#[test]
+fn a_rehearsal_grows_as_songs_are_shared() {
+    let a = gigcraft_model::Song::new("A");
+    let b = gigcraft_model::Song::new("B");
+    let mut sh = Show::rehearsal("Rehearsal");
+    assert!(sh.rehearsal && sh.items.is_empty());
+    let fx = sh.share(&a);
+    assert_eq!(fx.first(), Some(&Effect::Show { index: 0 }));
+    sh.share(&b);
+    assert_eq!((sh.items.len(), sh.index), (2, 1));
+    // Sharing a song again goes back to it instead of adding it twice.
+    sh.share(&a);
+    assert_eq!((sh.items.len(), sh.index), (2, 0));
+    assert!(matches!(&sh.items[1], Item::Song { number: 2, .. }));
+    // Removing the current song moves on to the one in its place.
+    sh.remove(0);
+    assert_eq!((sh.items.len(), sh.index), (1, 0));
+    assert!(matches!(&sh.items[0], Item::Song { title, number: 1, .. } if title == "B"));
+    let list = sh.to_setlist("Tuesday");
+    assert_eq!(list.name, "Tuesday");
+    assert_eq!(list.sets.len(), 1);
+    assert!(
+        matches!(&list.sets[0].entries[..], [gigcraft_model::Entry::Song(e)] if e.song == b.id)
+    );
+}
+
+#[test]
+fn a_request_in_a_rehearsal_joins_the_list() {
+    let a = gigcraft_model::Song::new("A");
+    let b = gigcraft_model::Song::new("B");
+    let c = gigcraft_model::Song::new("C");
+    let mut sh = Show::rehearsal("Rehearsal");
+    sh.share(&a);
+    sh.share(&b);
+    sh.goto(0, 0);
+    // "Next" goes right after the current song, numbered like the rest.
+    assert!(sh.insert(&c, false).is_empty());
+    let titles: Vec<_> = sh
+        .items
+        .iter()
+        .filter_map(|i| match i {
+            Item::Song {
+                title,
+                number,
+                extra,
+                ..
+            } => Some((title.as_str(), *number, *extra)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        titles,
+        vec![("A", 1, false), ("C", 2, false), ("B", 3, false)]
+    );
+    // "Now" on a song already there goes to it.
+    sh.insert(&b, true);
+    assert_eq!((sh.index, sh.items.len()), (2, 3));
+}

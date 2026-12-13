@@ -12,6 +12,8 @@ struct JoinLiveView: View {
     @State private var browser = LeaderBrowser()
     @State private var leaderCue = ""
     @State private var editingCues = false
+    @State private var savingRehearsal = false
+    @State private var saveName = ""
     @AppStorage(CueTemplates.shareKey) private var shareCues = false
 
     /// Lead the band from this device.
@@ -69,6 +71,54 @@ struct JoinLiveView: View {
         }
     }
 
+    /// Leading: the songs shared in this session, a rehearsal you can keep.
+    @ViewBuilder
+    private var rehearsalSection: some View {
+        let st = model.performState ?? model.rehearsalState
+        Section {
+            if let st, st["rehearsal"] as? Bool == true {
+                let index = st["index"] as? Int ?? 0
+                let items = st["items"] as? [[String: Any]] ?? []
+                ForEach(Array(items.enumerated()), id: \.offset) { i, item in
+                    Button { if i != index { model.rehearsal(goto: i) } } label: {
+                        HStack {
+                            Text(verbatim: "\(i + 1).").monospacedDigit().foregroundStyle(.secondary)
+                            Text(verbatim: item["title"] as? String ?? "")
+                                .foregroundStyle(i == index ? Color.accentColor : .primary)
+                                .fontWeight(i == index ? .semibold : .regular)
+                            Spacer()
+                            if let key = item["key"] as? String { Text(verbatim: key).foregroundStyle(.secondary) }
+                            if i == index { Image(systemName: "dot.radiowaves.left.and.right").foregroundStyle(Color.accentColor) }
+                        }
+                    }
+                    .accessibilityHint("The band jumps to this song")
+                    .swipeActions { Button("Take it off the list", role: .destructive) { model.rehearsal(remove: i) } }
+                }
+                if model.performState == nil {
+                    Button { model.rehearsalOnStage(); dismiss() } label: { Label("On stage", systemImage: "music.mic") }
+                }
+                Button { saveName = String(localized: "Rehearsal \(Date.now.formatted(date: .numeric, time: .omitted))"); savingRehearsal = true } label: {
+                    Label("Save as setlist…", systemImage: "square.and.arrow.down")
+                }
+                Button("End rehearsal", role: .destructive) { model.stopPerform() }
+            } else if let st {
+                Text("The band follows your setlist \"\(st["name"] as? String ?? "")\". \"Share\" on a song plays it now as a request.")
+                    .font(.callout).foregroundStyle(.secondary)
+            } else {
+                Text("No setlist needed: open a song and press \"Share\" – the band jumps to it. Every song you share is added here.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+        } header: {
+            Text("Songs in this session")
+        }
+        .alert("Save as setlist…", isPresented: $savingRehearsal) {
+            TextField("Setlist name", text: $saveName)
+            Button("Save") { model.saveRehearsal(name: saveName.trimmingCharacters(in: .whitespaces)) }
+                .disabled(saveName.trimmingCharacters(in: .whitespaces).isEmpty)
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -77,6 +127,7 @@ struct JoinLiveView: View {
                     TextField("Instrument", text: $instrument, prompt: Text("Bass, Drums, Vocals…"))
                 } header: { Text("You") }
                 leadSection
+                if model.leader.active { rehearsalSection }
                 if !model.leader.active {
                 Section {
                     if browser.leaders.isEmpty {
@@ -300,7 +351,11 @@ struct FollowView: View {
 
     private func footer(_ live: LiveFollower, size: Double) -> some View {
         let nextText: String = {
-            guard let n = live.snapshot?.next else { return String(localized: "Last song") }
+            guard let n = live.snapshot?.next else {
+                return live.snapshot?.rehearsal == true
+                    ? String(localized: "Rehearsal: the leader picks the next song")
+                    : String(localized: "Last song")
+            }
             switch n.type {
             case "song": return String(localized: "Up next: \((n.title ?? "") + (n.key.map { "  [\($0)]" } ?? ""))")
             case "break": return String(localized: "Up next: break \(n.minutes ?? 0) min")

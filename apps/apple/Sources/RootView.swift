@@ -153,7 +153,7 @@ struct RootView: View {
                     }
             }
         }
-        .fullScreenCover(isPresented: Binding(get: { model.performState != nil }, set: { if !$0 { model.stopPerform() } })) {
+        .fullScreenCover(isPresented: Binding(get: { model.performState != nil }, set: { if !$0 { model.leaveStage() } })) {
             PerformView().environment(model)
         }
         .onChange(of: model.editRequest) { _, id in

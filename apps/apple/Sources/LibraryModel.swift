@@ -505,15 +505,73 @@ final class LibraryModel {
     var performSetlist: String?
     private(set) var lastSent: [String] = []
 
+    /// A rehearsal running while the stage is closed (`perform.*` result):
+    /// the songs shared with the band so far, the current one.
+    var rehearsalState: [String: Any]?
+
+    /// The song the band is on, if a show or rehearsal runs.
+    var sharedSong: String? {
+        ((performState ?? rehearsalState)?["current"] as? [String: Any])?["song"] as? String
+    }
+
     func startPerform(_ setlistId: String, at index: Int? = nil) {
         var params: [String: Any] = ["setlist": setlistId]
         if let index { params["index"] = index }
         guard let out = run("perform.start", params), let r = out["result"] as? [String: Any] else { return }
+        rehearsalState = nil
         apply(r)
         performSetlist = setlistId
     }
 
+    /// Share a song with the band: a rehearsal starts if nothing runs; on
+    /// stage it plays now.
+    func share(song: String) {
+        guard let out = run("perform.share", ["song": song, "name": String(localized: "Rehearsal")]),
+              let r = out["result"] as? [String: Any] else { return }
+        apply(r, onStage: performState != nil)
+    }
+
+    /// The rehearsal list: go to a song, or take one off.
+    func rehearsal(goto index: Int) {
+        guard let out = run("perform.goto", ["index": index]), let r = out["result"] as? [String: Any] else { return }
+        apply(r, onStage: performState != nil)
+    }
+
+    func rehearsal(remove index: Int) {
+        guard let out = run("perform.remove", ["index": index]), let r = out["result"] as? [String: Any] else { return }
+        apply(r, onStage: performState != nil)
+    }
+
+    /// Keep the rehearsal as a setlist.
+    @discardableResult
+    func saveRehearsal(name: String) -> Bool {
+        guard run("setlist.from_show", ["name": name]) != nil else { return false }
+        refreshSetlists()
+        return true
+    }
+
+    /// Go on stage with the running rehearsal.
+    func rehearsalOnStage() {
+        guard let st = rehearsalState else { return }
+        rehearsalState = nil
+        performState = st
+    }
+
+    /// Leave the stage: a rehearsal keeps running (the band stays on the
+    /// song), a setlist show ends.
+    func leaveStage() {
+        // Already off stage (the full-screen view reports its dismissal too).
+        guard performState != nil else { return }
+        guard performState?["rehearsal"] as? Bool == true else { return stopPerform() }
+        audio.stop()
+        rig.playback(false)
+        autoScrolling = false
+        rehearsalState = performState
+        performState = nil
+    }
+
     func perform(_ action: String) {
+        if action == "exit", performState?["rehearsal"] as? Bool == true { return leaveStage() }
         guard let out = run("perform.action", ["action": action]), let r = out["result"] as? [String: Any] else { return }
         if (r["running"] as? Bool) == false {
             stopPerform()
@@ -539,12 +597,14 @@ final class LibraryModel {
         rig.setTempo(nil)
         rig.playback(false)
         performState = nil
+        rehearsalState = nil
         performSetlist = nil
         autoScrolling = false
         lastSent = []
     }
 
-    private func apply(_ result: [String: Any]) {
+    private func apply(_ result: [String: Any], onStage: Bool = true) {
+        if (result["running"] as? Bool) == false { return stopPerform() }
         for effect in result["effects"] as? [[String: Any]] ?? [] {
             switch effect["type"] as? String {
             case "panic":
@@ -566,7 +626,7 @@ final class LibraryModel {
                 "\(a["device"] as? String ?? ""): program \(a["program"].map { "\($0)" } ?? "?"), ch \(a["channel"].map { "\($0)" } ?? "?")"
             }
         }
-        performState = result
+        if onStage { performState = result } else { rehearsalState = result }
         followAudio()
         let cur = result["current"] as? [String: Any]
         rig.setTempo(cur?["type"] as? String == "song" ? cur?["tempo_bpm"] as? Double : nil)

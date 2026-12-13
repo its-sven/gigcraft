@@ -75,10 +75,54 @@ pub(crate) fn start(app: &mut GigCraftApp, setlist: SetlistId, index: Option<usi
         rig_effects(app, &out.result, 0.0);
         ui.state = out.result;
         app.perform = Some(ui);
+        app.live.rehearsal = None;
+    }
+}
+
+/// A perform command from outside the stage view (sharing a song, the
+/// rehearsal list in the Live panel): the rig follows; the stage shows the
+/// result if it is open, otherwise the Live panel keeps it.
+pub(crate) fn run_show(app: &mut GigCraftApp, cmd: &str, params: Value, now: f64) {
+    let Some(out) = app.run(cmd, params) else {
+        return;
+    };
+    if out.result["running"] != true {
+        crate::audio_ui::panic(app);
+        app.perform = None;
+        app.live.rehearsal = None;
+        return;
+    }
+    rig_effects(app, &out.result, now);
+    if let Some(p) = app.perform.as_mut() {
+        apply_effects(p, &out.result, now);
+        p.state = out.result;
+    } else {
+        app.live.rehearsal = Some(out.result);
+    }
+}
+
+/// Go on stage with the running rehearsal.
+pub(crate) fn enter(app: &mut GigCraftApp) {
+    if let Some(state) = app.live.rehearsal.take() {
+        app.perform = Some(PerformUi {
+            state,
+            pending_scroll: Some(0.0),
+            ..PerformUi::default()
+        });
     }
 }
 
 pub(crate) fn act(app: &mut GigCraftApp, action: Action, now: f64) {
+    // Leaving the stage in a rehearsal: it keeps running, the band stays on
+    // the song, and the Live panel lists it.
+    if action == Action::Exit
+        && let Some(p) = app.perform.as_ref()
+        && p.state["rehearsal"] == true
+    {
+        crate::audio_ui::panic(app);
+        app.live.rehearsal = app.perform.take().map(|p| p.state);
+        return;
+    }
     let name = serde_json::to_value(action).unwrap_or(Value::Null);
     let Some(out) = app.run("perform.action", json!({ "action": name })) else {
         return;
@@ -512,6 +556,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
             }
             ui.separator();
             let next = &st["next"];
+            let rehearsal = st["rehearsal"] == true;
             let next_text = match next["type"].as_str() {
                 Some("song") => tr!(
                     "Up next: {title}",
@@ -526,6 +571,7 @@ pub(crate) fn show(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                 ),
                 Some("break") => tr!("Up next: break {minutes} min", minutes = next["minutes"]),
                 Some(_) => tr!("Up next: (missing song)").into(),
+                None if rehearsal => tr!("Rehearsal: share the next song").into(),
                 None => tr!("Last song").into(),
             };
             ui.label(egui::RichText::new(next_text).size(size * 0.8));

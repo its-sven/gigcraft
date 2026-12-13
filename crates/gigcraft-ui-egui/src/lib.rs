@@ -131,6 +131,8 @@ pub struct Start {
     pub play: bool,
     /// Where the Live panel sits for this run: "window", "side" or "apart".
     pub live_panel: Option<String>,
+    /// Leading: share the `song` with the band right away (a rehearsal).
+    pub share: bool,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -309,6 +311,11 @@ impl GigCraftApp {
         }
         if let Some(place) = &start.live_panel {
             live_ui::set_place(&mut app, place);
+        }
+        if start.share
+            && let Some(id) = app.song
+        {
+            live_ui::share(&mut app, id, 0.0);
         }
         app.stage.mode = match start.screen2.as_deref() {
             Some("chart") => stage_display::Mode::Chart,

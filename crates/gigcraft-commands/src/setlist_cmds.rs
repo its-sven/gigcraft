@@ -29,6 +29,20 @@ pub(crate) fn run(
             list.notes = p.opt_str("notes")?.unwrap_or_default().to_string();
             save(e, tx, list)
         }
+        "setlist.from_show" => {
+            // The running show (a rehearsal, say) kept as a setlist.
+            let name = p.str("name")?.trim().to_string();
+            let list = e
+                .show
+                .as_ref()
+                .ok_or_else(|| {
+                    CommandError::Rejected(
+                        "nothing is running (perform.start or perform.share)".into(),
+                    )
+                })?
+                .to_setlist(&name);
+            save(e, tx, list)
+        }
         "setlist.update" => {
             let mut list = find(e, p.id("id")?)?.clone();
             let fields = p.opt_object("fields")?.cloned().unwrap_or_default();

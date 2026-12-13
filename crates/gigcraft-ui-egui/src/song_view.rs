@@ -237,6 +237,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let size = app.font_size;
     let mut edit = false;
     let mut trash = false;
+    let mut share = false;
+    let leading = matches!(app.live.mode, crate::live_ui::Mode::Leading { .. });
+    let shared = leading && crate::live_ui::shared_song(app) == Some(id);
     let mut scroll_toggle = false;
     let mut save_key: Option<i8> = None;
     let now = ui.input(|i| i.time);
@@ -253,6 +256,22 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             edit = crate::icons::button(ui, crate::icons::PENCIL_SIMPLE, tr!("Edit"))
                 .on_hover_text(tr!("Change fields, parts, presets and the chart"))
                 .clicked();
+            if leading {
+                let label = if shared {
+                    tr!("Band is here")
+                } else {
+                    tr!("Share")
+                };
+                share = ui
+                    .add(egui::Button::selectable(
+                        shared,
+                        crate::icons::with(crate::icons::SHARE_NETWORK, label),
+                    ))
+                    .on_hover_text(tr!(
+                        "Share this song in the live session: the band jumps to it at once"
+                    ))
+                    .clicked();
+            }
             ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
                 let wide = ui.available_width() > 420.0;
                 ui.add(
@@ -538,6 +557,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     );
     if scroll_toggle {
         app.song_scroll.toggle(now);
+    }
+    if share && !shared {
+        crate::live_ui::share(app, id, now);
     }
     if edit {
         app.song_draft = Draft::load(app, id);

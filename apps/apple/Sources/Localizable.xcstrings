@@ -3923,6 +3923,166 @@
           }
         }
       }
+    },
+    "Rehearsal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe"
+          }
+        }
+      }
+    },
+    "Rehearsal %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe %@"
+          }
+        }
+      }
+    },
+    "Band is here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Band ist hier"
+          }
+        }
+      }
+    },
+    "Share with the band": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit der Band teilen"
+          }
+        }
+      }
+    },
+    "Share this song in the live session: the band jumps to it at once": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Song in der Live-Sitzung teilen: Die Band springt sofort hin"
+          }
+        }
+      }
+    },
+    "The band jumps to this song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Band springt zu diesem Song"
+          }
+        }
+      }
+    },
+    "Take it off the list": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von der Liste nehmen"
+          }
+        }
+      }
+    },
+    "Save as setlist…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Setlist speichern…"
+          }
+        }
+      }
+    },
+    "End rehearsal": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe beenden"
+          }
+        }
+      }
+    },
+    "Setlist name": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name der Setlist"
+          }
+        }
+      }
+    },
+    "Songs in this session": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Songs in dieser Sitzung"
+          }
+        }
+      }
+    },
+    "The band follows your setlist \"%@\". \"Share\" on a song plays it now as a request.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Band folgt deiner Setlist „%@“. „Teilen“ an einem Song spielt ihn jetzt als Wunsch."
+          }
+        }
+      }
+    },
+    "No setlist needed: open a song and press \"Share\" – the band jumps to it. Every song you share is added here.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Setlist nötig: Song öffnen und „Teilen“ drücken – die Band springt hin. Jeder geteilte Song kommt hier dazu."
+          }
+        }
+      }
+    },
+    "Rehearsal: the leader picks the next song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe: Der Leader wählt den nächsten Song"
+          }
+        }
+      }
+    },
+    "Rehearsal: share the next song": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Probe: nächsten Song teilen"
+          }
+        }
+      }
+    },
+    "No setlist? While leading, open a song and tap Share with the band (top bar): the band jumps to it. Every song you share joins Songs in this session in the Live sheet – save it as a setlist afterwards.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Setlist? Als Leader einen Song öffnen und oben „Mit der Band teilen“ tippen: Die Band springt hin. Jeder geteilte Song kommt im Live-Blatt unter „Songs in dieser Sitzung“ dazu – danach als Setlist speichern."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

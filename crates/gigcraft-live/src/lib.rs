@@ -63,6 +63,9 @@ pub type ConnId = u64;
 pub struct Snapshot {
     pub setlist: SetlistId,
     pub setlist_name: String,
+    /// A rehearsal: songs the leader shares one by one, no setlist behind.
+    #[serde(default)]
+    pub rehearsal: bool,
     /// Position in the running order, from 0.
     pub index: usize,
     /// Items in the running order.

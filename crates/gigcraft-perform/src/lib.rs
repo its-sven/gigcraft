@@ -163,9 +163,134 @@ pub struct Show {
     pub items: Vec<Item>,
     pub index: usize,
     pub part: usize,
+    /// A rehearsal: no setlist behind it; songs are added as the leader
+    /// shares them ([`Show::share`]).
+    pub rehearsal: bool,
 }
 
 impl Show {
+    /// An empty rehearsal called `name`; [`Show::share`] fills it.
+    #[must_use]
+    pub fn rehearsal(name: impl Into<String>) -> Self {
+        Self {
+            setlist: SetlistId::new(),
+            name: name.into(),
+            set_names: Vec::new(),
+            items: Vec::new(),
+            index: 0,
+            part: 0,
+            rehearsal: true,
+        }
+    }
+
+    /// Share `song` with the band: a rehearsal goes to it, adding it at the
+    /// end the first time; a setlist plays it now as a request.
+    pub fn share(&mut self, song: &Song) -> Vec<Effect> {
+        if !self.rehearsal {
+            return match self.find(song.id) {
+                Some(i) if i == self.index => self.goto(i, self.part),
+                _ => self.insert(song, true),
+            };
+        }
+        if let Some(i) = self.find(song.id) {
+            return self.goto(i, if i == self.index { self.part } else { 0 });
+        }
+        let number = self.items.len() + 1;
+        self.items.push(Item::Song {
+            song: song.id,
+            title: song.title.clone(),
+            artist: song.artist.clone(),
+            key: song.key.clone(),
+            tempo_bpm: song.tempo_bpm,
+            gig_notes: String::new(),
+            part_names: song.parts.iter().map(|p| p.name.clone()).collect(),
+            optional: false,
+            set: 0,
+            number,
+            extra: false,
+        });
+        self.goto(self.items.len() - 1, 0)
+    }
+
+    /// Take item `index` out of a rehearsal; the current song stays on
+    /// (removing it moves on to the one now in its place).
+    pub fn remove(&mut self, index: usize) -> Vec<Effect> {
+        if index >= self.items.len() {
+            return Vec::new();
+        }
+        self.items.remove(index);
+        self.renumber();
+        if self.items.is_empty() {
+            self.index = 0;
+            self.part = 0;
+            return vec![Effect::Edge];
+        }
+        if index < self.index {
+            self.index -= 1;
+            Vec::new()
+        } else if index == self.index {
+            let i = self.index.min(self.items.len() - 1);
+            self.goto(i, 0)
+        } else {
+            Vec::new()
+        }
+    }
+
+    /// Number a rehearsal's songs 1, 2, 3… in their order.
+    fn renumber(&mut self) {
+        let mut n = 0;
+        for item in &mut self.items {
+            if let Item::Song { number, .. } = item {
+                n += 1;
+                *number = n;
+            }
+        }
+    }
+
+    /// The show as a setlist called `name`: one set, songs with their gig
+    /// key and notes, breaks as they are.
+    #[must_use]
+    pub fn to_setlist(&self, name: &str) -> Setlist {
+        let mut list = Setlist::new(name);
+        let mut set = gigcraft_model::Set {
+            name: "Set 1".into(),
+            entries: Vec::new(),
+        };
+        for item in &self.items {
+            match item {
+                Item::Song {
+                    song,
+                    key,
+                    tempo_bpm,
+                    gig_notes,
+                    optional,
+                    ..
+                } => set.entries.push(Entry::Song(gigcraft_model::SongEntry {
+                    song: *song,
+                    key: key.clone(),
+                    tempo_bpm: *tempo_bpm,
+                    notes: gig_notes.clone(),
+                    optional: *optional,
+                })),
+                Item::Break { label, minutes, .. } => set.entries.push(Entry::Break {
+                    label: label.clone(),
+                    minutes: *minutes,
+                }),
+                Item::Missing { song, .. } => {
+                    set.entries.push(Entry::Song(gigcraft_model::SongEntry {
+                        song: *song,
+                        key: None,
+                        tempo_bpm: None,
+                        notes: String::new(),
+                        optional: false,
+                    }));
+                }
+            }
+        }
+        list.sets = vec![set];
+        list
+    }
+
     /// Flatten `setlist`, looking songs up with `song`. Starts at the first item.
     pub fn new<'a>(setlist: &Setlist, song: impl Fn(SongId) -> Option<&'a Song>) -> Self {
         let mut items = Vec::new();
@@ -212,6 +337,7 @@ impl Show {
             items,
             index: 0,
             part: 0,
+            rehearsal: false,
         }
     }
 
@@ -345,6 +471,32 @@ impl Show {
     /// current item and, with `now`, go there; else it simply comes next.
     /// The setlist itself does not change.
     pub fn insert(&mut self, song: &Song, now: bool) -> Vec<Effect> {
+        if self.rehearsal {
+            // A rehearsal has no setlist to protect: "now" shares it, "next"
+            // puts it right after the current song as a regular entry.
+            if now || self.items.is_empty() || self.find(song.id).is_some() {
+                return self.share(song);
+            }
+            let at = self.index + 1;
+            self.items.insert(
+                at,
+                Item::Song {
+                    song: song.id,
+                    title: song.title.clone(),
+                    artist: song.artist.clone(),
+                    key: song.key.clone(),
+                    tempo_bpm: song.tempo_bpm,
+                    gig_notes: String::new(),
+                    part_names: song.parts.iter().map(|p| p.name.clone()).collect(),
+                    optional: false,
+                    set: 0,
+                    number: 0,
+                    extra: false,
+                },
+            );
+            self.renumber();
+            return Vec::new();
+        }
         let set = match self.current() {
             Some(Item::Song { set, .. } | Item::Break { set, .. } | Item::Missing { set, .. }) => {
                 *set

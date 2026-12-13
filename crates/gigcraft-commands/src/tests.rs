@@ -889,3 +889,34 @@ fn live_songs_carry_their_simple_chords() {
     // Chords that are already simple are left out.
     assert!(!simple.contains_key("C"));
 }
+
+#[test]
+fn sharing_songs_without_a_setlist_makes_a_rehearsal() {
+    let (_d, mut e) = engine();
+    let a = run(&mut e, "song.create", json!({"title": "First"})).result["id"].clone();
+    let b = run(&mut e, "song.create", json!({"title": "Second"})).result["id"].clone();
+    let r = run(&mut e, "perform.share", json!({"song": a, "name": "Probe"})).result;
+    assert_eq!(r["rehearsal"], true);
+    assert_eq!(r["name"], "Probe");
+    assert_eq!(r["current"]["title"], "First");
+    let r = run(&mut e, "perform.share", json!({"song": b})).result;
+    assert_eq!(r["current"]["title"], "Second");
+    assert_eq!(r["items"].as_array().map(Vec::len), Some(2));
+    // The band sees it as a rehearsal.
+    let snap = run(&mut e, "perform.snapshot", json!({})).result;
+    assert_eq!(snap["snapshot"]["rehearsal"], true);
+    assert_eq!(snap["snapshot"]["count"], 2);
+    // Kept as a setlist, in the order played.
+    let sl = run(&mut e, "setlist.from_show", json!({"name": "Probe 13.12."})).result["id"].clone();
+    let got = run(&mut e, "setlist.get", json!({"id": sl})).result;
+    let entries = got["sets"][0]["entries"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    assert_eq!(entries.len(), 2);
+    assert_eq!(entries[0]["song"], a);
+    // Taking a song out.
+    let r = run(&mut e, "perform.remove", json!({"index": 0})).result;
+    assert_eq!(r["items"].as_array().map(Vec::len), Some(1));
+    assert_eq!(r["current"]["title"], "Second");
+}

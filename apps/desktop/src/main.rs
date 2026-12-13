@@ -1,6 +1,6 @@
 //! GigCraft desktop app.
 //!
-//! `gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help]`
+//! `gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live [--share] | --join ADDRESS] [--live-panel window|side|apart] [--show-help]`
 
 // No console window behind the app on Windows (release builds).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -36,6 +36,7 @@ fn parse_args() -> Result<Start, String> {
             "--play" => start.play = true,
             "--join" => start.join = Some(value("--join")?),
             "--live-panel" => start.live_panel = Some(value("--live-panel")?),
+            "--share" => start.share = true,
             "-h" | "--help" => {
                 return Err(
                     "usage: gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help]".into(),

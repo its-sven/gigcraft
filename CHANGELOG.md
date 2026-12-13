@@ -2,6 +2,15 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.12
+
+- **Play single songs together, no setlist needed:** while leading a live session, "Share" on any song (desktop: next to Edit; iPhone/iPad: the button in the top bar) and the band jumps to it at once – in GigCraft and in the browser.
+- **Songs in this session:** every shared song joins a rehearsal list in the Live panel (desktop) or Live sheet (iPhone/iPad). Tap a song to send the band there, take songs off, go on stage with it, or save it as a setlist afterwards. Leaving the stage keeps the rehearsal running.
+- During a setlist, "Share" plays the song now as a request; in a rehearsal, "Play another song" adds it to the list.
+- Band members see "Rehearsal" and "the leader picks the next song" instead of "Last song".
+- Desktop: the docked Live panel takes at most half the window and floats when the window is narrow.
+- iPhone/iPad: fixed a word at the end of a chart line that could wrap onto the next line's text.
+
 ## 0.2.11
 
 - **Ultimate Guitar bar lines:** a chord line above a bar line (`|     |     |`) becomes one line with the chords inside the bars (`| Bm C#m D E | F#m E D C#m |`) instead of chords floating over empty bars. Charts imported before keep their old layout; remove the chart and load it again to get the new one.

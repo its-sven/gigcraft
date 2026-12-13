@@ -204,7 +204,7 @@
 const de = (navigator.language || "").toLowerCase().startsWith("de");
 const T = de ? {
   intro: "Folge der Setliste und dem Chart des Bandleaders auf diesem Gerät.", name: "Dein Name", instrument: "Instrument",
-  join: "Beitreten", ready: "Bereit", send: "Senden", cue: "Cue", key: "Tonart", song: "Song", time: "Takt", next: "Als Nächstes", last: "Letzter Song",
+  join: "Beitreten", ready: "Bereit", send: "Senden", cue: "Cue", key: "Tonart", song: "Song", time: "Takt", next: "Als Nächstes", last: "Letzter Song", rehearsal: "Probe: Der Leader wählt den nächsten Song",
   brk: "Pause", missing: "Song fehlt in der Bibliothek des Leaders", waiting: "Warte auf den Start der Show…",
   connecting: "Verbinde…", offline: "Getrennt – verbinde neu…", ended: "Sitzung beendet", noChart: "Kein Chart.",
   cues: ["Letzter Refrain", "Refrain nochmal", "Solo verlängern", "Langsamer", "Schneller", "Stopp nach dem Takt"],
@@ -217,7 +217,7 @@ const T = de ? {
   band: "Band", readyOf: "bereit", leader: "Leader", close: "Schließen"
 } : {
   intro: "Follow the band leader's setlist and chart on this device.", name: "Your name", instrument: "Instrument",
-  join: "Join", ready: "Ready", send: "Send", cue: "Cue", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song",
+  join: "Join", ready: "Ready", send: "Send", cue: "Cue", key: "Key", song: "Song", time: "Time", next: "Up next", last: "Last song", rehearsal: "Rehearsal: the leader picks the next song",
   brk: "Break", missing: "Song missing from the leader's library", waiting: "Waiting for the show to start…",
   connecting: "Connecting…", offline: "Disconnected – reconnecting…", ended: "Session ended", noChart: "No chart.",
   cues: ["Last chorus", "Chorus again", "Extend solo", "Slower", "Faster", "Stop after this bar"],
@@ -400,7 +400,7 @@ function render() {
   $("pos").setAttribute("aria-label", (snapshot.index + 1) + " " + T.of + " " + snapshot.count);
   const n = snapshot.next, next = $("next");
   next.textContent = "";
-  if (!n) next.textContent = T.last;
+  if (!n) next.textContent = snapshot.rehearsal ? T.rehearsal : T.last;
   else {
     next.append(T.next + ": ");
     next.append(el("b", "", n.type === "song" ? n.title : n.type === "break" ? (n.label || T.brk) : "—"));

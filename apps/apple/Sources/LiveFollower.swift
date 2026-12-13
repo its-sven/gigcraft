@@ -23,6 +23,7 @@ struct LiveSlot: Decodable, Equatable {
 /// Where the leader's show is (`gigcraft_live::Snapshot`).
 struct LiveSnapshot: Decodable, Equatable {
     var setlistName: String
+    var rehearsal: Bool?
     var index: Int
     var count: Int
     var part: Int

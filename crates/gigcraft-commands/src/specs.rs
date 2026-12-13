@@ -195,6 +195,12 @@ static SPECS: &[CommandSpec] = &[
         ],
     },
     CommandSpec {
+        id: "setlist.from_show",
+        summary: "Keep the running show (a rehearsal, say) as a new setlist",
+        mutates: true,
+        params: &[p("name", "string", true, "name of the new setlist")],
+    },
+    CommandSpec {
         id: "setlist.update",
         summary: "Change name, date or notes of a setlist",
         mutates: true,
@@ -474,6 +480,31 @@ static SPECS: &[CommandSpec] = &[
                 "go there now (default) or put it next",
             ),
         ],
+    },
+    CommandSpec {
+        id: "perform.share",
+        summary: "Share a song with the band: without a show this starts a rehearsal that grows as songs are shared; in a setlist it plays now as a request",
+        mutates: false,
+        params: &[
+            p("song", "string", true, "song id"),
+            p(
+                "name",
+                "string",
+                false,
+                "name of a new rehearsal (default \"Rehearsal\")",
+            ),
+        ],
+    },
+    CommandSpec {
+        id: "perform.remove",
+        summary: "Take a song out of the running rehearsal",
+        mutates: false,
+        params: &[p(
+            "index",
+            "integer",
+            true,
+            "position in the rehearsal, from 0",
+        )],
     },
     CommandSpec {
         id: "perform.state",

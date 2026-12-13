@@ -4,6 +4,7 @@ fn snap(setlist: SetlistId, index: usize, part: usize) -> Snapshot {
     Snapshot {
         setlist,
         setlist_name: "Demo Gig".into(),
+        rehearsal: false,
         index,
         count: 5,
         part,

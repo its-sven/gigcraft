@@ -82,7 +82,7 @@ struct PerformView: View {
         .onKeyPress(.upArrow) { model.perform("previous"); return .handled }
         .onKeyPress(.pageDown) { model.perform("next"); return .handled }
         .onKeyPress(.pageUp) { model.perform("previous"); return .handled }
-        .onKeyPress(.escape) { model.stopPerform(); return .handled }
+        .onKeyPress(.escape) { model.leaveStage(); return .handled }
         .onKeyPress("p") { model.perform("playback"); return .handled }
         .onKeyPress("s") { model.perform("auto_scroll"); return .handled }
         .onAppear {
@@ -113,7 +113,7 @@ struct PerformView: View {
                     HStack {
                         Text(name).bold().lineLimit(1)
                         Spacer()
-                        Button("Exit") { model.stopPerform() }.bold()
+                        Button("Exit") { model.leaveStage() }.bold()
                     }
                     HStack(spacing: 8) {
                         song
@@ -143,7 +143,7 @@ struct PerformView: View {
                     }
                     moreMenu
                     Button("Panic", role: .destructive) { model.perform("panic") }
-                    Button("Exit") { model.stopPerform() }.bold()
+                    Button("Exit") { model.leaveStage() }.bold()
                 }
             }
         }
@@ -361,7 +361,11 @@ struct PerformView: View {
     private func footer(_ st: [String: Any], size: Double) -> some View {
         let next = st["next"] as? [String: Any]
         let nextText: String = {
-            guard let next else { return String(localized: "Last song") }
+            guard let next else {
+                return st["rehearsal"] as? Bool == true
+                    ? String(localized: "Rehearsal: share the next song")
+                    : String(localized: "Last song")
+            }
             switch next["type"] as? String {
             case "song":
                 let title = (next["title"] as? String ?? "") + ((next["key"] as? String).map { "  [\($0)]" } ?? "")

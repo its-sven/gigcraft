@@ -325,6 +325,9 @@ fn page(app: &mut GigCraftApp, ui: &mut egui::Ui, topic: Topic) {
                         "Band members open the address in a browser on their phone or tablet – no app needed – and see the current song with chords in the gig key."
                     ),
                     tr!("Start Perform as usual. Every move reaches the band at once."),
+                    tr!(
+                        "No setlist? Open a song and press Share: the band jumps to it. Every song you share joins the list under Songs in this session – save it as a setlist afterwards."
+                    ),
                 ],
             );
             bullets(

@@ -9,6 +9,7 @@ use crate::{GigCraftApp, chart_view};
 use gigcraft_live::{
     ConnId, Cue, Follower, FollowerEvent, Leader, LeaderEvent, LeaderOut, Slot, Snapshot, Spot,
 };
+use gigcraft_model::SongId;
 use serde_json::Value;
 
 /// Network events of a hosted session.
@@ -98,6 +99,11 @@ pub(crate) struct LiveUi {
     edit_cues: bool,
     /// Where the Live panel sits.
     pub(crate) place: Place,
+    /// A rehearsal runs while the stage view is closed: the last
+    /// `perform.*` result (songs shared so far, the current one).
+    pub(crate) rehearsal: Option<Value>,
+    /// "Save as setlist": the name being typed.
+    save_name: Option<String>,
 }
 
 /// Where the Live panel sits.
@@ -454,9 +460,13 @@ fn member_label(m: &gigcraft_live::Member) -> String {
 
 /// The key of what the leader last published, to send only on change.
 fn show_key(app: &GigCraftApp) -> String {
-    match &app.perform {
-        Some(p) => {
-            let st = p.state();
+    match app
+        .perform
+        .as_ref()
+        .map(|p| p.state())
+        .or(app.live.rehearsal.as_ref())
+    {
+        Some(st) => {
             let rev = app.engine.as_ref().map_or(0, |e| e.revision());
             format!(
                 "{}/{}/{}/{}/{rev}",
@@ -489,7 +499,7 @@ fn lead_pump(app: &mut GigCraftApp, time: f64) {
     let key = show_key(app);
     let changed = matches!(&app.live.mode, Mode::Leading { published, .. } if published.as_deref() != Some(key.as_str()));
     if changed {
-        let snapshot: Option<Snapshot> = if app.perform.is_some() {
+        let snapshot: Option<Snapshot> = if app.perform.is_some() || app.live.rehearsal.is_some() {
             app.run("perform.snapshot", Value::Null)
                 .and_then(|o| serde_json::from_value(o.result["snapshot"].clone()).ok())
         } else {
@@ -898,8 +908,17 @@ fn qr_image(ui: &mut egui::Ui, modules: &[Vec<bool>], size: f32) {
 
 /// The Live panel: start a session or join one. It floats, docks at the
 /// right edge or has a window of its own (see [`Place`]).
+/// Below this window width a docked panel leaves the song too little room;
+/// the panel floats instead.
+const SIDE_MIN_WINDOW: f32 = 900.0;
+
+/// The side panel fits next to the song in a window this wide.
+fn side_fits(ctx: &egui::Context) -> bool {
+    ctx.content_rect().width() >= SIDE_MIN_WINDOW
+}
+
 pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
-    if !app.live.open || app.live.place == Place::Side {
+    if !app.live.open || (app.live.place == Place::Side && side_fits(ctx)) {
         return;
     }
     let mut open = true;
@@ -938,12 +957,16 @@ pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
 
 /// The Live panel docked at the right edge (call before the central panel).
 pub(crate) fn side_panel(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
-    if !app.live.open || app.live.place != Place::Side {
+    if !app.live.open || app.live.place != Place::Side || !side_fits(ui.ctx()) {
         return;
     }
     let mut action = None;
+    // At most half the window, so the song stays readable next to it.
+    let room = ui.available_width();
+    let max = (room * 0.5).max(280.0);
     egui::Panel::right("live-side")
-        .default_size(380.0)
+        .default_size(380.0_f32.min(max))
+        .size_range(280.0_f32.min(max)..=max)
         .resizable(true)
         .show(ui, |ui| {
             ui.horizontal(|ui| {
@@ -974,9 +997,176 @@ fn act(app: &mut GigCraftApp, action: Option<&str>, time: f64) {
     }
 }
 
+/// Share a song with the band (song view, library): a rehearsal starts if
+/// nothing runs; on stage it plays now.
+pub(crate) fn share(app: &mut GigCraftApp, song: SongId, time: f64) {
+    let name = tr!("Rehearsal").to_string();
+    crate::perform::run_show(
+        app,
+        "perform.share",
+        serde_json::json!({ "song": song.to_string(), "name": name }),
+        time,
+    );
+    let title = app
+        .live
+        .rehearsal
+        .as_ref()
+        .or(app.perform.as_ref().map(|p| p.state()))
+        .and_then(|s| s["current"]["title"].as_str().map(str::to_string));
+    if let Some(t) = title {
+        app.live
+            .log
+            .push(tr!("Shared with the band: {title}", title = t).to_string());
+    }
+}
+
+/// The song the band is on right now, if a show or rehearsal runs.
+pub(crate) fn shared_song(app: &GigCraftApp) -> Option<SongId> {
+    let st = app
+        .perform
+        .as_ref()
+        .map(|p| p.state())
+        .or(app.live.rehearsal.as_ref())?;
+    st["current"]["song"].as_str()?.parse().ok()
+}
+
+/// Leading: the songs shared in this session, a rehearsal you can keep.
+fn rehearsal_section(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
+    enum Do {
+        Goto(usize),
+        Remove(usize),
+        Stage,
+        Save(String),
+        End,
+    }
+    let state = app
+        .perform
+        .as_ref()
+        .map(|p| p.state().clone())
+        .or_else(|| app.live.rehearsal.clone());
+    let on_stage = app.perform.is_some();
+    let mut todo: Option<Do> = None;
+    crate::theme::section(ui, tr!("Songs in this session"));
+    match &state {
+        None => {
+            ui.small(tr!(
+                "No setlist needed: open a song and press \"Share\" – the band jumps to it. Every song you share is added here."
+            ));
+        }
+        Some(st) if st["rehearsal"] != true => {
+            ui.small(tr!(
+                "The band follows your setlist \"{name}\". \"Share\" on a song plays it now as a request.",
+                name = st["name"].as_str().unwrap_or_default()
+            ));
+        }
+        Some(st) => {
+            let index = st["index"].as_u64().unwrap_or(0) as usize;
+            let items = st["items"].as_array().cloned().unwrap_or_default();
+            for (i, item) in items.iter().enumerate() {
+                ui.horizontal(|ui| {
+                    let mut text =
+                        format!("{}. {}", i + 1, item["title"].as_str().unwrap_or_default());
+                    if let Some(k) = item["key"].as_str() {
+                        text.push_str(&format!("  ·  {k}"));
+                    }
+                    if ui
+                        .selectable_label(i == index, text)
+                        .on_hover_text(tr!("The band jumps to this song"))
+                        .clicked()
+                        && i != index
+                    {
+                        todo = Some(Do::Goto(i));
+                    }
+                    if crate::icons::icon_button(ui, crate::icons::X, tr!("Take it off the list"))
+                        .clicked()
+                    {
+                        todo = Some(Do::Remove(i));
+                    }
+                });
+            }
+            ui.horizontal_wrapped(|ui| {
+                if !on_stage
+                    && crate::icons::button(ui, crate::icons::MICROPHONE_STAGE, tr!("On stage"))
+                        .on_hover_text(tr!("Big stage view with parts, presets and backing tracks"))
+                        .clicked()
+                {
+                    todo = Some(Do::Stage);
+                }
+                if crate::icons::button(ui, crate::icons::FLOPPY_DISK, tr!("Save as setlist…"))
+                    .on_hover_text(tr!("Keep these songs in this order as a new setlist"))
+                    .clicked()
+                {
+                    let date = gigcraft_store::format_date(
+                        std::time::SystemTime::now()
+                            .duration_since(std::time::UNIX_EPOCH)
+                            .map_or(0, |d| d.as_secs()),
+                    );
+                    app.live.save_name = Some(tr!("Rehearsal {date}", date = date).to_string());
+                }
+                if crate::icons::button(ui, crate::icons::STOP, tr!("End rehearsal"))
+                    .on_hover_text(tr!("The band waits for the next song or setlist"))
+                    .clicked()
+                {
+                    todo = Some(Do::End);
+                }
+            });
+            if let Some(mut name) = app.live.save_name.take() {
+                let mut keep = true;
+                ui.horizontal(|ui| {
+                    let r = ui.add(
+                        egui::TextEdit::singleline(&mut name)
+                            .desired_width(220.0)
+                            .hint_text(tr!("Setlist name")),
+                    );
+                    let enter = r.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+                    if (crate::icons::button(ui, crate::icons::CHECK, tr!("Save")).clicked()
+                        || enter)
+                        && !name.trim().is_empty()
+                    {
+                        todo = Some(Do::Save(name.trim().to_string()));
+                    }
+                    if crate::icons::icon_button(ui, crate::icons::X, tr!("Cancel")).clicked() {
+                        keep = false;
+                    }
+                });
+                if keep {
+                    app.live.save_name = Some(name);
+                }
+            }
+        }
+    }
+    match todo {
+        Some(Do::Goto(i)) => {
+            crate::perform::run_show(app, "perform.goto", serde_json::json!({ "index": i }), time)
+        }
+        Some(Do::Remove(i)) => crate::perform::run_show(
+            app,
+            "perform.remove",
+            serde_json::json!({ "index": i }),
+            time,
+        ),
+        Some(Do::Stage) => crate::perform::enter(app),
+        Some(Do::Save(name)) => {
+            if app
+                .run("setlist.from_show", serde_json::json!({ "name": name }))
+                .is_some()
+            {
+                app.live.save_name = None;
+                app.live
+                    .log
+                    .push(tr!("Saved as setlist: {name}", name = name).to_string());
+            }
+        }
+        Some(Do::End) => {
+            crate::perform::run_show(app, "perform.stop", Value::Null, time);
+        }
+        None => {}
+    }
+}
+
 /// Float, dock or own window.
 fn place_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui) {
-    ui.horizontal(|ui| {
+    ui.horizontal_wrapped(|ui| {
         ui.small(tr!("Show as"));
         for (place, icon, label, hint) in [
             (
@@ -1024,11 +1214,12 @@ fn body(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) -> Option<&'static 
         return None;
     }
     egui::Grid::new("live-me").num_columns(2).show(ui, |ui| {
+        let w = (ui.available_width() - 110.0).clamp(120.0, 280.0);
         ui.label(tr!("Your name"));
-        ui.text_edit_singleline(&mut app.live.name);
+        ui.add(egui::TextEdit::singleline(&mut app.live.name).desired_width(w));
         ui.end_row();
         ui.label(tr!("Instrument"));
-        ui.text_edit_singleline(&mut app.live.instrument);
+        ui.add(egui::TextEdit::singleline(&mut app.live.instrument).desired_width(w));
         ui.end_row();
     });
     ui.separator();
@@ -1105,7 +1296,13 @@ fn body(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) -> Option<&'static 
             let first = urls.first().cloned();
             // Smaller in a docked panel.
             let narrow = ui.available_width() < 460.0;
-            ui.horizontal(|ui| {
+            // Very narrow (a docked panel): the code above the addresses.
+            let layout = if ui.available_width() < 400.0 {
+                egui::Layout::top_down(egui::Align::Min)
+            } else {
+                egui::Layout::left_to_right(egui::Align::Min)
+            };
+            ui.with_layout(layout, |ui| {
                 if let Some(url) = &first
                     && let Some(q) = app.hooks.live.as_ref().and_then(|io| io.qr(url))
                 {
@@ -1167,6 +1364,10 @@ fn body(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) -> Option<&'static 
                 action = Some("stop");
             }
         }
+    }
+    if matches!(app.live.mode, Mode::Leading { .. }) {
+        ui.separator();
+        rehearsal_section(app, ui, time);
     }
     if !matches!(app.live.mode, Mode::Off) {
         ui.separator();
@@ -1306,6 +1507,9 @@ pub(crate) fn follow_view(app: &mut GigCraftApp, ui: &mut egui::Ui) {
                     tr!("Up next: break {minutes} min", minutes = minutes)
                 }
                 Some(Slot::Missing) => tr!("Up next: (missing song)").into(),
+                None if snap.as_ref().is_some_and(|s| s.rehearsal) => {
+                    tr!("Rehearsal: the leader picks the next song").into()
+                }
                 None => tr!("Last song").into(),
             };
             ui.label(egui::RichText::new(text).size(size * 0.8));

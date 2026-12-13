@@ -121,6 +121,15 @@ struct SongDetailView: View {
                     Button { step(1) } label: { Image(systemName: "plus") }
                         .accessibilityLabel("Transpose up")
                 }
+                if model.leader.active {
+                    let here = model.sharedSong == songId
+                    Button { if !here { model.share(song: songId) } } label: {
+                        Image(systemName: here ? "dot.radiowaves.left.and.right" : "shareplay")
+                    }
+                    .tint(here ? .accentColor : nil)
+                    .accessibilityLabel(here ? "Band is here" : "Share with the band")
+                    .accessibilityHint("Share this song in the live session: the band jumps to it at once")
+                }
                 Button { model.autoScrolling.toggle() } label: {
                     Image(systemName: model.autoScrolling ? "pause.circle.fill" : "arrow.down.circle")
                 }
@@ -425,13 +434,16 @@ func scaled(_ size: Double) -> Double {
 struct FlowLayout: Layout {
     /// Room between children and between rows.
     var spacing: CGFloat = 0
+    /// The bounds can come back a fraction of a point narrower than the size
+    /// measured; without this the last word wraps onto the next line's text.
+    private static let slack: CGFloat = 1
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let width = proposal.width ?? .infinity
         var x: CGFloat = 0, y: CGFloat = 0, row: CGFloat = 0, maxX: CGFloat = 0
         for s in subviews {
             let size = s.sizeThatFits(.unspecified)
-            if x + size.width > width, x > 0 { x = 0; y += row + spacing; row = 0 }
+            if x + size.width > width + Self.slack, x > 0 { x = 0; y += row + spacing; row = 0 }
             x += size.width; row = max(row, size.height); maxX = max(maxX, x)
             x += spacing
         }
@@ -442,7 +454,7 @@ struct FlowLayout: Layout {
         var x = bounds.minX, y = bounds.minY, row: CGFloat = 0
         for s in subviews {
             let size = s.sizeThatFits(.unspecified)
-            if x + size.width > bounds.maxX, x > bounds.minX { x = bounds.minX; y += row + spacing; row = 0 }
+            if x + size.width > bounds.maxX + Self.slack, x > bounds.minX { x = bounds.minX; y += row + spacing; row = 0 }
             s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(size))
             x += size.width + spacing; row = max(row, size.height)
         }

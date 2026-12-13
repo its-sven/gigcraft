@@ -14,7 +14,7 @@ pub(crate) fn run(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, Com
             at: now,
             song: *song,
             title: title.clone(),
-            setlist: Some(s.setlist),
+            setlist: (!s.rehearsal).then_some(s.setlist),
             setlist_name: s.name.clone(),
         }),
         _ => None,
@@ -79,6 +79,32 @@ fn run_show(e: &mut Engine, id: &str, p: &Params<'_>) -> Result<Value, CommandEr
                 .cloned()
                 .ok_or_else(|| CommandError::NotFound(format!("no song with id {sid}")))?;
             let effects = running(e)?.insert(&song, now);
+            Ok(report(e, &effects))
+        }
+        "perform.share" => {
+            // Share a song with the band: without a show this starts a
+            // rehearsal that grows as songs are shared.
+            let sid: gigcraft_model::SongId = p.id("song")?;
+            let song = e
+                .lib
+                .song(sid)
+                .cloned()
+                .ok_or_else(|| CommandError::NotFound(format!("no song with id {sid}")))?;
+            let show = e.show.get_or_insert_with(|| {
+                Show::rehearsal(p.opt_str("name").ok().flatten().unwrap_or("Rehearsal"))
+            });
+            let effects = show.share(&song);
+            Ok(report(e, &effects))
+        }
+        "perform.remove" => {
+            let index = p.opt_usize("index")?.unwrap_or(0);
+            let show = running(e)?;
+            if !show.rehearsal {
+                return Err(CommandError::Rejected(
+                    "only a rehearsal's songs can be removed; the setlist stays as it is".into(),
+                ));
+            }
+            let effects = show.remove(index);
             Ok(report(e, &effects))
         }
         "perform.state" => Ok(report(e, &[])),
@@ -165,8 +191,27 @@ fn report(e: &Engine, effects: &[Effect]) -> Value {
         }
         Item::Missing { .. } => json!({ "type": "missing" }),
     });
+    let items: Vec<Value> = show
+        .items
+        .iter()
+        .map(|i| match i {
+            Item::Song {
+                song,
+                title,
+                artist,
+                key,
+                ..
+            } => json!({ "type": "song", "song": song.to_string(), "title": title, "artist": artist, "key": key }),
+            Item::Break { label, minutes, .. } => {
+                json!({ "type": "break", "label": label, "minutes": minutes })
+            }
+            Item::Missing { .. } => json!({ "type": "missing" }),
+        })
+        .collect();
     json!({
         "running": true,
+        "rehearsal": show.rehearsal,
+        "items": items,
         "setlist": show.setlist.to_string(),
         "name": show.name,
         "index": show.index,
@@ -272,6 +317,7 @@ pub(crate) fn snapshot(e: &Engine) -> Option<Snapshot> {
     Some(Snapshot {
         setlist: show.setlist,
         setlist_name: show.name.clone(),
+        rehearsal: show.rehearsal,
         index: show.index,
         count: show.items.len(),
         part: show.part,
