@@ -275,6 +275,11 @@ impl FollowerCore {
         self.lock().leader().to_string()
     }
 
+    /// A cue button list made safe (trimmed, no empty entries or duplicates).
+    pub fn clean_cue_templates(&self, list: Vec<String>) -> Vec<String> {
+        gigcraft_live::cue_templates(&list)
+    }
+
     /// A cue to the band; returns the message to send.
     pub fn cue_message(&self, text: String) -> String {
         self.lock().cue(&text)
@@ -301,6 +306,7 @@ impl FollowerCore {
                 E::Cue(c) => serde_json::json!({"type": "cue", "from": c.from, "text": c.text}),
                 E::Scrolled => serde_json::json!({"type": "scrolled"}),
                 E::Marked => serde_json::json!({"type": "marked"}),
+                E::BandCues => serde_json::json!({"type": "band_cues"}),
                 E::Ended { reason } => serde_json::json!({"type": "ended", "reason": reason}),
             })
             .collect();
@@ -312,6 +318,11 @@ impl FollowerCore {
         self.lock()
             .snapshot()
             .and_then(|s| serde_json::to_string(s).ok())
+    }
+
+    /// The cue buttons the leader gives everyone.
+    pub fn band_cues(&self) -> Vec<String> {
+        self.lock().band_cues().to_vec()
     }
 
     /// The band (`[{"id","name","instrument","ready"}]`).

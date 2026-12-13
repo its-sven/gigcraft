@@ -110,7 +110,8 @@
   .sheet h2 button { min-height: 36px; padding: 0 8px; background: transparent; border-color: transparent; color: var(--dim); }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .grid button { text-align: left; }
-  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+  .row input.grow { min-width: 0; flex: 1 1 140px; }
   .row .grow { flex: 1; }
   .setting { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
   .setting:first-of-type { border-top: 0; }
@@ -122,6 +123,12 @@
   .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: #fff; transition: transform .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
   .switch[aria-checked="true"] { background: var(--ok); }
   .switch[aria-checked="true"]::after { transform: translateX(20px); }
+  .sub { font-size: 12px; font-weight: 650; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); margin: 14px 0 6px; }
+  .sub:first-of-type { margin-top: 0; }
+  .edit-row { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+  .edit-row input { flex: 1; min-width: 0; }
+  .edit-row button { min-width: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+  .edit-row button:disabled { opacity: .35; }
   .members { list-style: none; margin: 0; padding: 0; }
   .members li { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
   .members li:first-child { border-top: 0; }
@@ -152,6 +159,8 @@
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M4 12 20 4l-6 16-3-7z"/></symbol>
 </svg>
 <div id="toast" role="alert"></div>
@@ -203,7 +212,7 @@ const T = de ? {
   followShort: "Folgen", follow: "Mitscrollen", followHint: "Dem Scrollen des Leaders folgen", mark: "Markieren", clearMark: "Marker löschen", fromHere: "Ab hier",
   markHint: "Die Stelle oben auf deinem Bildschirm für die ganze Band markieren",
   note: "Notiz", noteTitle: "Notiz für die Band", noteHint: "Erscheint bei allen unter der Zeile oben auf deinem Bildschirm:",
-  cueTitle: "Cue an die Band", display: "Anzeige", size: "Textgröße", simple: "Einfache Akkorde",
+  cueTitle: "Cue an die Band", fromLeader: "Vom Leader", mine: "Meine", edit: "Bearbeiten", done: "Fertig", addCue: "Cue hinzufügen", newCue: "Neuer Cue", builtIn: "Standard-Cues", up: "Nach oben", down: "Nach unten", remove: "Entfernen", display: "Anzeige", size: "Textgröße", simple: "Einfache Akkorde",
   simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Springt mit, wenn der Leader scrollt",
   band: "Band", readyOf: "bereit", leader: "Leader", close: "Schließen"
 } : {
@@ -216,7 +225,7 @@ const T = de ? {
   followShort: "Follow", follow: "Follow", followHint: "Follow the leader's scrolling", mark: "Mark", clearMark: "Clear mark", fromHere: "From here",
   markHint: "Mark the place at the top of your screen for the whole band",
   note: "Note", noteTitle: "Note for the band", noteHint: "Shows for everyone under the line at the top of your screen:",
-  cueTitle: "Cue to the band", display: "Display", size: "Text size", simple: "Simple chords",
+  cueTitle: "Cue to the band", fromLeader: "From the leader", mine: "Mine", edit: "Edit", done: "Done", addCue: "Add cue", newCue: "New cue", builtIn: "Built-in cues", up: "Move up", down: "Move down", remove: "Remove", display: "Display", size: "Text size", simple: "Simple chords",
   simpleHint: "Cmaj7 → C, D7sus4 → D, G/B → G", followSub: "Moves along when the leader scrolls",
   band: "Band", readyOf: "ready", leader: "Leader", close: "Close"
 };
@@ -238,6 +247,22 @@ let ws = null, me = null, snapshot = null, ready = false, breakEnds = null, want
 // The band's mark, the leader's last scroll position, and whether to follow it.
 let mark = null, leaderSpot = null, follow = store.get("gc.follow") !== "0";
 let simple = store.get("gc.simple") === "1", members = [], leaderName = "";
+// Cue buttons: this device's own (saved here) and the leader's for everyone.
+let bandCues = [];
+function cleanCues(list) {
+  const out = [];
+  for (const c of list || []) {
+    const t = String(c).replace(/[\u0000-\u001f]/g, "").trim().slice(0, 200);
+    if (t && !out.includes(t)) out.push(t);
+    if (out.length === 24) break;
+  }
+  return out;
+}
+function myCues() {
+  try { const l = JSON.parse(store.get("gc.cues") || "null"); if (Array.isArray(l)) return cleanCues(l); } catch (_) {}
+  return T.cues.slice();
+}
+function saveCues(list) { store.set("gc.cues", list == null ? "" : JSON.stringify(cleanCues(list))); }
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -288,6 +313,7 @@ function onMessage(m) {
       mark = m.mark || null;
       for (const p of pending.splice(0)) ws.send(JSON.stringify(p));
       leaderName = m.leader;
+      bandCues = cleanCues(m.band_cues);
       $("leader").textContent = "♪ " + m.leader;
       break;
     case "state": {
@@ -323,6 +349,9 @@ function onMessage(m) {
       mark = m.mark || null;
       renderMark();
       if (mark) glide.to(mark.song, mark.spot, true);
+      break;
+    case "band_cues":
+      bandCues = cleanCues(m.cues);
       break;
     case "bye":
       wantOpen = false;
@@ -699,25 +728,68 @@ $("band").onclick = () => sheet(T.band, s => {
   s.append(ul);
 }, $("band"));
 
-$("cueBtn").onclick = () => sheet(T.cueTitle, s => {
-  const grid = el("div", "grid");
-  for (const c of T.cues) {
-    const b = el("button", "", c);
-    b.onclick = () => { send({ type: "cue", text: c }); closeSheet(); };
-    grid.append(b);
-  }
-  s.append(grid);
-  const row = el("div", "row");
-  const input = el("input", "grow");
-  input.maxLength = 200; input.placeholder = T.ph; input.setAttribute("aria-label", T.cueTitle);
-  const go = iconButton("send", T.send);
-  go.className = "primary";
-  const fire = () => { const t = input.value.trim(); if (t) { send({ type: "cue", text: t }); closeSheet(); } };
-  go.onclick = fire;
-  input.onkeydown = e => { if (e.key === "Enter") fire(); };
-  row.append(input, go);
-  s.append(row);
-}, $("cueBtn"));
+function cueSheet(editing) {
+  sheet(T.cueTitle, s => {
+    const grid = list => {
+      const g = el("div", "grid");
+      for (const c of list) {
+        const b = el("button", "", c);
+        b.onclick = () => { send({ type: "cue", text: c }); closeSheet(); };
+        g.append(b);
+      }
+      return g;
+    };
+    if (editing) {
+      const list = myCues();
+      const rows = el("div");
+      const draw = () => {
+        rows.textContent = "";
+        list.forEach((c, i) => {
+          const r = el("div", "edit-row");
+          const input = el("input");
+          input.value = c; input.maxLength = 200; input.setAttribute("aria-label", T.cueTitle + " " + (i + 1));
+          input.oninput = () => { list[i] = input.value; saveCues(list.filter(x => x.trim())); };
+          const up = iconButton("up", T.up), down = iconButton("down", T.down), x = iconButton("x", T.remove);
+          up.disabled = i === 0; down.disabled = i === list.length - 1;
+          up.onclick = () => { [list[i - 1], list[i]] = [list[i], list[i - 1]]; saveCues(list); draw(); };
+          down.onclick = () => { [list[i + 1], list[i]] = [list[i], list[i + 1]]; saveCues(list); draw(); };
+          x.onclick = () => { list.splice(i, 1); saveCues(list); draw(); };
+          r.append(input, up, down, x);
+          rows.append(r);
+        });
+      };
+      draw();
+      s.append(rows);
+      const row = el("div", "row");
+      const add = el("button", "", "+ " + T.addCue);
+      add.onclick = () => { if (list.length < 24) { list.push(T.newCue); saveCues(list); draw(); rows.lastChild.querySelector("input").select(); } };
+      const reset = el("button", "", T.builtIn);
+      reset.onclick = () => { saveCues(null); list.splice(0, list.length, ...T.cues); draw(); };
+      const done = el("button", "primary", T.done);
+      done.onclick = () => cueSheet(false);
+      row.append(add, reset, el("span", "grow"), done);
+      s.append(row);
+      return;
+    }
+    if (bandCues.length) {
+      s.append(el("div", "sub", T.fromLeader), grid(bandCues), el("div", "sub", T.mine));
+    }
+    s.append(grid(myCues()));
+    const row = el("div", "row");
+    const input = el("input", "grow");
+    input.maxLength = 200; input.placeholder = T.ph; input.setAttribute("aria-label", T.cueTitle);
+    const go = iconButton("send", T.send);
+    go.className = "primary";
+    const fire = () => { const t = input.value.trim(); if (t) { send({ type: "cue", text: t }); closeSheet(); } };
+    go.onclick = fire;
+    input.onkeydown = e => { if (e.key === "Enter") fire(); };
+    const edit = iconButton("note", T.edit);
+    edit.onclick = () => cueSheet(true);
+    row.append(input, go, edit);
+    s.append(row);
+  }, $("cueBtn"));
+}
+$("cueBtn").onclick = () => cueSheet(false);
 
 $("go").onclick = () => {
   const name = $("name").value.trim();

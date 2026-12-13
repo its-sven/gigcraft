@@ -11,6 +11,8 @@ struct JoinLiveView: View {
     @State private var invalid = false
     @State private var browser = LeaderBrowser()
     @State private var leaderCue = ""
+    @State private var editingCues = false
+    @AppStorage(CueTemplates.shareKey) private var shareCues = false
 
     /// Lead the band from this device.
     @ViewBuilder
@@ -25,7 +27,7 @@ struct JoinLiveView: View {
                     }
                     VStack(alignment: .leading, spacing: 6) {
                         Text("Band members open this address on the same Wi-Fi:").font(.callout)
-                        ForEach(leader.urls, id: \.self) { Text(verbatim: $0).font(.body.monospaced()).textSelection(.enabled) }
+                        ForEach(leader.urls, id: \.self) { Text(verbatim: $0).font(.footnote.monospaced()).lineLimit(1).minimumScaleFactor(0.6).textSelection(.enabled) }
                         if leader.urls.isEmpty { Text("No network found. Connect to a Wi-Fi or a router.").foregroundStyle(.orange) }
                     }
                 }
@@ -41,6 +43,14 @@ struct JoinLiveView: View {
                     TextField("Cue to the band", text: $leaderCue)
                     Button("Send") { leader.sendCue(leaderCue); leaderCue = "" }.disabled(leaderCue.isEmpty)
                 }
+                Menu {
+                    ForEach(CueTemplates.list, id: \.self) { c in Button(c) { leader.sendCue(c) } }
+                } label: {
+                    Label("Cue", systemImage: "megaphone")
+                }
+                Button { editingCues = true } label: { Label("Edit cues…", systemImage: "pencil") }
+                Toggle("Give the band my cue buttons", isOn: $shareCues)
+                    .onChange(of: shareCues) { _, on in leader.setBandCues(on ? CueTemplates.list : []) }
                 Button("End live session", role: .destructive) { leader.stop() }
             } else {
                 Button {
@@ -114,6 +124,9 @@ struct JoinLiveView: View {
                 }
             }
             .navigationTitle("Live")
+            .sheet(isPresented: $editingCues) {
+                CueEditor { list in if shareCues { model.leader.setBandCues(list) } }
+            }
             .onAppear { browser.start() }
             .onDisappear { browser.stop() }
             .toolbar {
@@ -144,9 +157,8 @@ struct FollowView: View {
     @AppStorage("gc.live.followScroll") private var followScroll = true
     @Environment(\.horizontalSizeClass) private var sizeClass
 
-    private static let quickCues: [LocalizedStringResource] = [
-        "Last chorus", "Chorus again", "Extend solo", "Slower", "Faster", "Stop after this bar",
-    ]
+    @State private var myCues = CueTemplates.list
+    @State private var editingCues = false
 
     var body: some View {
         let live = model.live
@@ -175,6 +187,7 @@ struct FollowView: View {
         .onAppear { UIApplication.shared.isIdleTimerDisabled = true }
         .onDisappear { UIApplication.shared.isIdleTimerDisabled = false }
         .sheet(item: $noteSheet) { NoteEditorView(sheet: $0).environment(model) }
+        .sheet(isPresented: $editingCues, onDismiss: { myCues = CueTemplates.list }) { CueEditor() }
         .statusBarHidden()
         .preferredColorScheme(.dark)
         .alert("Cue to the band", isPresented: $askingCue) {
@@ -296,11 +309,17 @@ struct FollowView: View {
         }()
         let controls = HStack(spacing: 12) {
             Menu {
-                ForEach(Array(Self.quickCues.enumerated()), id: \.offset) { _, c in
-                    Button(String(localized: c)) { live.sendCue(String(localized: c)) }
+                if !live.bandCues.isEmpty {
+                    Section("From the leader") {
+                        ForEach(live.bandCues, id: \.self) { c in Button(c) { live.sendCue(c) } }
+                    }
+                }
+                Section(live.bandCues.isEmpty ? "" : String(localized: "Mine")) {
+                    ForEach(myCues, id: \.self) { c in Button(c) { live.sendCue(c) } }
                 }
                 Divider()
                 Button("Other…") { askingCue = true }
+                Button { editingCues = true } label: { Label("Edit cues…", systemImage: "pencil") }
             } label: {
                 Label("Cue", systemImage: "megaphone").frame(minHeight: 34)
             }

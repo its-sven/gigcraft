@@ -50,6 +50,8 @@ final class LiveFollower {
     private(set) var ready = false
     private(set) var cue: (from: String, text: String, at: Date)?
     /// The band's mark, if one is set.
+    /// The cue buttons the leader gives everyone.
+    private(set) var bandCues: [String] = []
     private(set) var mark: BandMark?
     /// A new mark: scroll there once.
     var jump: BandMark?
@@ -165,7 +167,10 @@ final class LiveFollower {
             case "joined":
                 leader = e["leader"] as? String ?? ""
                 status = String(localized: "connected")
+                bandCues = core.bandCues()
                 mark = core.markJson().flatMap { try? JSONDecoder().decode(BandMark.self, from: Data($0.utf8)) }
+            case "band_cues":
+                bandCues = core.bandCues()
             case "marked":
                 mark = core.markJson().flatMap { try? JSONDecoder().decode(BandMark.self, from: Data($0.utf8)) }
                 if let mark { jump = mark }

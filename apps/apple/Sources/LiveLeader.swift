@@ -41,6 +41,7 @@ final class LiveLeader: NSObject, NetServiceDelegate {
         started = Date()
         announce(name: name.isEmpty ? String(localized: "Band leader") : name, port: Int32(leader.port()))
         timer = Timer.scheduledTimer(withTimeInterval: 0.15, repeats: true) { [weak self] _ in self?.pump(library) }
+        if UserDefaults.standard.bool(forKey: CueTemplates.shareKey) { setBandCues(CueTemplates.list) }
     }
 
     func stop() {
@@ -71,6 +72,12 @@ final class LiveLeader: NSObject, NetServiceDelegate {
 
     private func refreshMark() {
         mark = core?.markJson().flatMap { try? JSONDecoder().decode(BandMark.self, from: Data($0.utf8)) }
+    }
+
+    /// Give everyone these cue buttons (empty: take them away).
+    func setBandCues(_ list: [String]) {
+        guard let core else { return }
+        handle(core.setBandCues(cues: list))
     }
 
     func sendCue(_ text: String) {

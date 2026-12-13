@@ -363,3 +363,36 @@ fn followers_see_the_leaders_scrolling_and_the_band_mark() {
         .is_empty()
     );
 }
+
+#[test]
+fn the_leader_gives_the_band_cue_buttons() {
+    let mut l = Leader::new("s1", "Sven");
+    join(&mut l, 7, "Anna");
+    let list: Vec<String> = vec![
+        " Bridge! ".into(),
+        String::new(),
+        "Bridge!".into(),
+        "Outro".into(),
+    ];
+    let out = l.set_band_cues(&list);
+    let msgs = sent(&out, 7);
+    assert!(
+        matches!(&msgs[0], ToFollower::BandCues { cues } if cues == &["Bridge!", "Outro"]),
+        "cleaned and without duplicates: {msgs:?}"
+    );
+    // The same list again sends nothing.
+    assert!(l.set_band_cues(&list).is_empty());
+    // A late joiner gets them in the welcome; the follower keeps them.
+    let out = join(&mut l, 8, "Ben");
+    let mut f = Follower::new("Ben", "");
+    for m in sent(&out, 8) {
+        f.on_message(m);
+    }
+    assert_eq!(f.band_cues(), ["Bridge!", "Outro"]);
+    let events = f.on_message(ToFollower::BandCues { cues: Vec::new() });
+    assert_eq!(events, vec![FollowerEvent::BandCues]);
+    assert!(f.band_cues().is_empty());
+    assert_eq!(cue_templates(&vec!["x"; 40]).len(), 1);
+    let many: Vec<String> = (0..40).map(|i| format!("Cue {i}")).collect();
+    assert_eq!(cue_templates(&many).len(), MAX_CUE_TEMPLATES);
+}

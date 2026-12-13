@@ -241,11 +241,9 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
     let mut save_key: Option<i8> = None;
     let now = ui.input(|i| i.time);
     let length = song.duration_secs;
+    // Buttons first (right), then the title in the room that is left, cut
+    // short with "…" when the window is narrow (a docked Live panel).
     ui.horizontal(|ui| {
-        ui.heading(egui::RichText::new(&song.title).size(size * 1.4));
-        if !song.artist.is_empty() {
-            ui.label(egui::RichText::new(&song.artist).size(size));
-        }
         ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
             trash = crate::icons::button(ui, crate::icons::TRASH, tr!("Move to trash"))
                 .on_hover_text(tr!(
@@ -255,9 +253,23 @@ pub(crate) fn view(app: &mut GigCraftApp, ui: &mut egui::Ui, id: SongId) {
             edit = crate::icons::button(ui, crate::icons::PENCIL_SIMPLE, tr!("Edit"))
                 .on_hover_text(tr!("Change fields, parts, presets and the chart"))
                 .clicked();
+            ui.with_layout(egui::Layout::left_to_right(egui::Align::Center), |ui| {
+                let wide = ui.available_width() > 420.0;
+                ui.add(
+                    egui::Label::new(egui::RichText::new(&song.title).size(size * 1.4).heading())
+                        .truncate(),
+                )
+                .on_hover_text(&song.title);
+                if wide && !song.artist.is_empty() {
+                    ui.add(
+                        egui::Label::new(egui::RichText::new(&song.artist).size(size)).truncate(),
+                    );
+                }
+            });
         });
     });
-    ui.horizontal(|ui| {
+    // Readouts and tools flow onto a second line when the room runs out.
+    ui.horizontal_wrapped(|ui| {
         let mut facts: Vec<(&str, String)> = Vec::new();
         if let Some(k) = chart.chart.key.clone().or_else(|| song.key.clone()) {
             facts.push((tr!("Key"), k));

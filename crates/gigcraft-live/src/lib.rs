@@ -226,6 +226,9 @@ pub enum ToFollower {
         cues: Vec<Cue>,
         #[serde(default)]
         mark: Option<Mark>,
+        /// The leader's cue buttons for everyone (beside each member's own).
+        #[serde(default)]
+        band_cues: Vec<String>,
     },
     State {
         seq: u64,
@@ -243,6 +246,10 @@ pub enum ToFollower {
     /// The band's mark was set or cleared.
     Mark {
         mark: Option<Mark>,
+    },
+    /// The leader's cue buttons for everyone changed.
+    BandCues {
+        cues: Vec<String>,
     },
     Bye {
         reason: String,
@@ -284,6 +291,36 @@ pub enum ToLeader {
         text: String,
     },
     Ping,
+}
+
+/// The cue buttons a device starts with (each app shows them translated).
+pub const DEFAULT_CUES: [&str; 6] = [
+    "Last chorus",
+    "Chorus again",
+    "Extend solo",
+    "Slower",
+    "Faster",
+    "Stop after this bar",
+];
+
+/// Most cue buttons in one list.
+pub const MAX_CUE_TEMPLATES: usize = 24;
+
+/// A cue button list made safe: trimmed, no control characters or empty
+/// entries, no duplicates, each as long as a cue may be, at most
+/// [`MAX_CUE_TEMPLATES`].
+pub fn cue_templates<S: AsRef<str>>(list: &[S]) -> Vec<String> {
+    let mut out: Vec<String> = Vec::new();
+    for c in list {
+        let c = clean(c.as_ref(), MAX_CUE_CHARS);
+        if !c.is_empty() && !out.contains(&c) {
+            out.push(c);
+        }
+        if out.len() == MAX_CUE_TEMPLATES {
+            break;
+        }
+    }
+    out
 }
 
 /// JSON text of a message.
@@ -355,6 +392,7 @@ pub struct Leader {
     mark: Option<Mark>,
     /// The last scroll position sent.
     scroll: Option<(SongId, Spot)>,
+    band_cues: Vec<String>,
 }
 
 impl Leader {
@@ -371,6 +409,7 @@ impl Leader {
             cues: Vec::new(),
             mark: None,
             scroll: None,
+            band_cues: Vec::new(),
         }
     }
 
@@ -391,6 +430,21 @@ impl Leader {
 
     pub fn cues(&self) -> &[Cue] {
         &self.cues
+    }
+
+    /// The cue buttons the leader gives everyone.
+    pub fn band_cues(&self) -> &[String] {
+        &self.band_cues
+    }
+
+    /// Give the band these cue buttons (an empty list takes them away).
+    pub fn set_band_cues(&mut self, cues: &[String]) -> Vec<LeaderOut> {
+        let cues = cue_templates(cues);
+        if cues == self.band_cues {
+            return Vec::new();
+        }
+        self.band_cues = cues.clone();
+        self.to_all(&ToFollower::BandCues { cues })
     }
 
     pub fn snapshot(&self) -> Option<&Snapshot> {
@@ -528,6 +582,7 @@ impl Leader {
                         member: id,
                         cues: self.cues.clone(),
                         mark: self.mark.clone(),
+                        band_cues: self.band_cues.clone(),
                     }),
                 });
                 out.push(LeaderOut::Send {
@@ -693,6 +748,8 @@ pub enum FollowerEvent {
     Scrolled,
     /// The band's mark changed.
     Marked,
+    /// The leader's cue buttons for everyone changed.
+    BandCues,
     Ended {
         reason: String,
     },
@@ -713,6 +770,7 @@ pub struct Follower {
     ready: bool,
     mark: Option<Mark>,
     scroll: Option<(SongId, Spot)>,
+    band_cues: Vec<String>,
 }
 
 impl Follower {
@@ -768,6 +826,11 @@ impl Follower {
 
     pub fn ready(&self) -> bool {
         self.ready
+    }
+
+    /// The cue buttons the leader gives everyone.
+    pub fn band_cues(&self) -> &[String] {
+        &self.band_cues
     }
 
     /// The band's mark, if one is set.
@@ -829,9 +892,11 @@ impl Follower {
                 member,
                 cues,
                 mark,
+                band_cues,
                 ..
             } => {
                 self.mark = mark;
+                self.band_cues = cue_templates(&band_cues);
                 if self.session.as_deref() != Some(session.as_str()) {
                     self.seq = 0;
                     self.snapshot = None;
@@ -891,6 +956,10 @@ impl Follower {
             ToFollower::Mark { mark } => {
                 self.mark = mark;
                 vec![FollowerEvent::Marked]
+            }
+            ToFollower::BandCues { cues } => {
+                self.band_cues = cue_templates(&cues);
+                vec![FollowerEvent::BandCues]
             }
             ToFollower::Bye { reason } => {
                 self.member = None;

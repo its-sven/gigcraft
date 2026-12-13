@@ -211,26 +211,88 @@ pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
                             }
                             ChartLine::Lyrics { segments } => {
                                 let any_chord = segments.iter().any(|s| s.chord.is_some());
-                                ui.horizontal_wrapped(|ui| {
-                                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
-                                    for seg in segments {
-                                        ui.vertical(|ui| {
-                                            if any_chord {
-                                                let chord = seg.chord.as_deref().unwrap_or(" ");
-                                                ui.label(
-                                                    egui::RichText::new(format!("{chord} "))
-                                                        .size(size)
-                                                        .strong()
-                                                        .color(chord_color),
-                                                );
-                                            }
-                                            let text = if seg.text.is_empty() {
-                                                " "
+                                // Word by word, each with its chord above:
+                                // lines break between words, measured here
+                                // (egui's own wrapping cannot keep a chord
+                                // and its word together).
+                                let font = egui::FontId::proportional(size);
+                                let painter = ui.painter().clone();
+                                let width = |t: &str| {
+                                    painter
+                                        .layout_no_wrap(t.to_string(), font.clone(), chord_color)
+                                        .size()
+                                        .x
+                                };
+                                let units = word_units(segments);
+                                let unit_width = |unit: &Word<'_>| {
+                                    unit.iter()
+                                        .map(|(c, t)| {
+                                            let cw = if any_chord {
+                                                width(&format!("{} ", c.unwrap_or(" ")))
                                             } else {
-                                                seg.text.as_str()
+                                                0.0
                                             };
-                                            ui.label(egui::RichText::new(text).size(size));
-                                        });
+                                            cw.max(width(t))
+                                        })
+                                        .sum::<f32>()
+                                };
+                                let room = ui.available_width().max(size * 4.0);
+                                let mut rows: Vec<Vec<&Word<'_>>> = vec![Vec::new()];
+                                let mut used = 0.0;
+                                for unit in &units {
+                                    let w = unit_width(unit);
+                                    if used + w > room && rows.last().is_some_and(|r| !r.is_empty())
+                                    {
+                                        rows.push(Vec::new());
+                                        used = 0.0;
+                                    }
+                                    used += w;
+                                    if let Some(r) = rows.last_mut() {
+                                        r.push(unit);
+                                    }
+                                }
+                                ui.vertical(|ui| {
+                                    ui.spacing_mut().item_spacing = egui::vec2(0.0, 0.0);
+                                    for row in rows {
+                                        ui.with_layout(
+                                            egui::Layout::left_to_right(egui::Align::Min),
+                                            |ui| {
+                                                ui.spacing_mut().item_spacing =
+                                                    egui::vec2(0.0, 0.0);
+                                                for (chord, text) in row.into_iter().flatten() {
+                                                    ui.vertical(|ui| {
+                                                        if any_chord {
+                                                            ui.add(
+                                                                egui::Label::new(
+                                                                    egui::RichText::new(format!(
+                                                                        "{} ",
+                                                                        chord.unwrap_or(" ")
+                                                                    ))
+                                                                    .size(size)
+                                                                    .strong()
+                                                                    .color(chord_color),
+                                                                )
+                                                                .extend(),
+                                                            );
+                                                        }
+                                                        let text = if text.is_empty() {
+                                                            " "
+                                                        } else {
+                                                            text
+                                                        };
+                                                        ui.add(
+                                                            egui::Label::new(
+                                                                egui::RichText::new(
+                                                                    text.to_string(),
+                                                                )
+                                                                .size(size),
+                                                            )
+                                                            .extend(),
+                                                        );
+                                                    });
+                                                }
+                                            },
+                                        );
                                     }
                                 });
                             }
@@ -301,4 +363,78 @@ pub(crate) fn show_full(ui: &mut egui::Ui, chart: &Chart, size: f32, opts: Optio
         );
     }
     Shown { tops, action }
+}
+/// One piece of a word: the chord above it (if any) and its text.
+pub(crate) type Piece<'a> = (Option<&'a str>, &'a str);
+/// A word of a lyrics line, in pieces.
+pub(crate) type Word<'a> = Vec<Piece<'a>>;
+
+/// A lyrics line as words, each a list of (chord, text) pieces: the first
+/// piece of a segment carries its chord, and a chord inside a word
+/// ("Lan[C]terns") keeps the word in one piece.
+pub(crate) fn word_units(segments: &[gigcraft_chordpro::Segment]) -> Vec<Word<'_>> {
+    let mut out: Vec<Word<'_>> = Vec::new();
+    for seg in segments {
+        let chord = seg.chord.as_deref();
+        let mut pieces = split_words(&seg.text);
+        if pieces.is_empty() {
+            pieces.push("");
+        }
+        for (i, text) in pieces.into_iter().enumerate() {
+            let glue = i == 0
+                && out
+                    .last()
+                    .and_then(|u| u.last())
+                    .is_some_and(|(_, t)| !t.is_empty() && !t.ends_with(char::is_whitespace));
+            let piece = (if i == 0 { chord } else { None }, text);
+            match out.last_mut() {
+                Some(unit) if glue => unit.push(piece),
+                _ => out.push(vec![piece]),
+            }
+        }
+    }
+    out
+}
+
+/// "on the  water" → ["on ", "the  ", "water"].
+fn split_words(text: &str) -> Vec<&str> {
+    let mut out = Vec::new();
+    let mut start = 0;
+    let mut in_space = false;
+    for (i, c) in text.char_indices() {
+        if c.is_whitespace() {
+            in_space = true;
+        } else if in_space {
+            out.push(&text[start..i]);
+            start = i;
+            in_space = false;
+        }
+    }
+    if start < text.len() {
+        out.push(&text[start..]);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn lines_break_between_words() {
+        let chart = gigcraft_chordpro::parse("[G]Lan[C]terns on the [D]water", 0).chart;
+        let gigcraft_chordpro::ChartLine::Lyrics { segments } = &chart.blocks[0].lines[0] else {
+            panic!("lyrics");
+        };
+        let units = word_units(segments);
+        assert_eq!(
+            units,
+            vec![
+                vec![(Some("G"), "Lan"), (Some("C"), "terns ")],
+                vec![(None, "on ")],
+                vec![(None, "the ")],
+                vec![(Some("D"), "water")],
+            ]
+        );
+    }
 }

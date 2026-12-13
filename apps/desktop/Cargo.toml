@@ -21,5 +21,10 @@ gigcraft-audio.workspace = true
 gigcraft-audio-cpal.workspace = true
 ureq = { version = "3", default-features = false, features = ["rustls"] }
 
+# Keep the Live and Screen 2 windows as windows (macOS would make them tabs).
+[target.'cfg(target_os = "macos")'.dependencies]
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSResponder", "NSWindow"] }
+
 [lints]
 workspace = true

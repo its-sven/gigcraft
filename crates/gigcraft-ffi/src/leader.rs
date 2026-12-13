@@ -128,6 +128,12 @@ impl LeaderCore {
         self.carry_out(outs)
     }
 
+    /// Give everyone these cue buttons (an empty list takes them away).
+    pub fn set_band_cues(&self, cues: Vec<String>) -> String {
+        let outs = lock(&self.leader).set_band_cues(&cues);
+        self.carry_out(outs)
+    }
+
     /// The band (`[{"id","name","instrument","ready"}]`).
     pub fn roster_json(&self) -> String {
         serde_json::to_string(&lock(&self.leader).members()).unwrap_or_else(|_| "[]".into())

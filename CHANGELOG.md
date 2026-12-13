@@ -2,6 +2,15 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.11
+
+- **Ultimate Guitar bar lines:** a chord line above a bar line (`|     |     |`) becomes one line with the chords inside the bars (`| Bm C#m D E | F#m E D C#m |`) instead of chords floating over empty bars. Charts imported before keep their old layout; remove the chart and load it again to get the new one.
+- **Your own cue buttons:** add, rename, sort and delete cue templates – on the desktop, on iPhone/iPad and in the browser viewer (each device keeps its own; "Built-in cues" brings the standard set back).
+- **The leader's cue buttons for the whole band:** with "Give the band my cue buttons" every member sees the leader's set ("From the leader") next to their own ("Mine").
+- **Live panel your way (desktop):** show it as a floating window, docked as a side panel next to the song, or as its own window to put on another screen. The choice is kept.
+- Song view on narrow windows: the title is cut short with "…" instead of covering the buttons, the readouts wrap, and chart lines break between words with the chords above their words.
+- iPhone/iPad: the leader's addresses fit on one line each.
+
 ## 0.2.10
 
 - **Web viewer made for phones** (band members without the app): a clear top bar (connection, setlist, song number, Follow, display settings) and a bottom bar with four big buttons – Note, Mark, Cue, Ready – with icons; cues, notes, display settings and the band list open as sheets instead of browser pop-ups; "Band 2/4 ready" at a glance; a band mark can be cleared right on its label.

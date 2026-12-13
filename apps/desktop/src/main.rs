@@ -1,6 +1,6 @@
 //! GigCraft desktop app.
 //!
-//! `gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--show-help]`
+//! `gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help]`
 
 // No console window behind the app on Windows (release builds).
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
@@ -35,9 +35,10 @@ fn parse_args() -> Result<Start, String> {
             "--screen2" => start.screen2 = Some(value("--screen2")?),
             "--play" => start.play = true,
             "--join" => start.join = Some(value("--join")?),
+            "--live-panel" => start.live_panel = Some(value("--live-panel")?),
             "-h" | "--help" => {
                 return Err(
-                    "usage: gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--show-help]".into(),
+                    "usage: gigcraft [LIBRARY] [--song TITLE|ID [--edit]] [--setlist NAME|ID [--perform]] [--rig] [--lang en|de] [--live | --join ADDRESS] [--live-panel window|side|apart] [--show-help]".into(),
                 );
             }
             _ if text.starts_with('-') => return Err(format!("unknown option {text}")),
@@ -47,7 +48,18 @@ fn parse_args() -> Result<Start, String> {
     Ok(start)
 }
 
+/// macOS can merge an app's windows into tabs; the Live panel and Screen 2
+/// are meant to be windows of their own (another screen, a projector).
+#[cfg(target_os = "macos")]
+fn no_window_tabs() {
+    if let Some(mtm) = objc2::MainThreadMarker::new() {
+        objc2_app_kit::NSWindow::setAllowsAutomaticWindowTabbing(false, mtm);
+    }
+}
+
 fn main() -> eframe::Result {
+    #[cfg(target_os = "macos")]
+    no_window_tabs();
     let start = match parse_args() {
         Ok(s) => s,
         Err(msg) => {

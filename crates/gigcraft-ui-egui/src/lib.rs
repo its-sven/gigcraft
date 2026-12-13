@@ -129,6 +129,8 @@ pub struct Start {
     pub screen2: Option<String>,
     /// Press Play once the first song's backing tracks are loaded.
     pub play: bool,
+    /// Where the Live panel sits for this run: "window", "side" or "apart".
+    pub live_panel: Option<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -304,6 +306,9 @@ impl GigCraftApp {
         app.help.open = start.help;
         if start.show_live {
             app.live.open = true;
+        }
+        if let Some(place) = &start.live_panel {
+            live_ui::set_place(&mut app, place);
         }
         app.stage.mode = match start.screen2.as_deref() {
             Some("chart") => stage_display::Mode::Chart,
@@ -1318,6 +1323,7 @@ impl eframe::App for GigCraftApp {
         }
         audio_ui::pump(self, ui.ctx());
         live_ui::window(self, ui.ctx(), time);
+        live_ui::side_panel(self, ui, time);
         help::window(self, ui.ctx());
         notes_ui::window(self, ui.ctx());
         self.history_window(ui.ctx());

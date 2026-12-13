@@ -90,6 +90,62 @@ pub(crate) struct LiveUi {
     pub(crate) view: ChartPos,
     /// A new band mark: scroll there once.
     pub(crate) jump: Option<Spot>,
+    /// This device's cue buttons; `None`: the built-in ones, translated.
+    pub(crate) cues: Option<Vec<String>>,
+    /// Leading: give the band my cue buttons too.
+    pub(crate) share_cues: bool,
+    /// The cue button editor is open.
+    edit_cues: bool,
+    /// Where the Live panel sits.
+    pub(crate) place: Place,
+}
+
+/// Where the Live panel sits.
+#[derive(Debug, Default, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Place {
+    /// A window inside the app window.
+    #[default]
+    Float,
+    /// Docked at the right edge of the app window.
+    Side,
+    /// A window of its own, to put anywhere (another screen).
+    Apart,
+}
+
+impl Place {
+    fn store(self) -> &'static str {
+        match self {
+            Self::Float => "float",
+            Self::Side => "side",
+            Self::Apart => "apart",
+        }
+    }
+
+    fn parse(s: &str) -> Self {
+        match s {
+            "side" => Self::Side,
+            "apart" => Self::Apart,
+            _ => Self::Float,
+        }
+    }
+}
+
+/// Where the Live panel sits: "window", "side" or "apart" (start option).
+pub(crate) fn set_place(app: &mut GigCraftApp, place: &str) {
+    app.live.place = Place::parse(place);
+}
+
+impl LiveUi {
+    /// This device's cue buttons.
+    pub(crate) fn my_cues(&self) -> Vec<String> {
+        match &self.cues {
+            Some(list) => list.clone(),
+            None => gigcraft_live::DEFAULT_CUES
+                .iter()
+                .map(|c| crate::i18n::t(c).to_string())
+                .collect(),
+        }
+    }
 }
 
 /// Where a chart view is: block tops, height, scroll offset.
@@ -313,15 +369,6 @@ impl LiveUi {
     }
 }
 
-const QUICK_CUES: [&str; 6] = [
-    "Last chorus",
-    "Chorus again",
-    "Extend solo",
-    "Slower",
-    "Faster",
-    "Stop after this bar",
-];
-
 fn log(app: &mut GigCraftApp, line: String) {
     let log = &mut app.live.log;
     log.push(line);
@@ -341,6 +388,7 @@ pub(crate) fn pump(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
     }
     ctx.request_repaint_after(std::time::Duration::from_millis(100));
     if matches!(app.live.mode, Mode::Leading { .. }) {
+        sync_band_cues(app, time);
         lead_pump(app, time);
     } else {
         follow_pump(app, time);
@@ -523,7 +571,7 @@ fn follower_event(app: &mut GigCraftApp, e: FollowerEvent, time: f64) {
                 send_own_presets(app, time);
             }
         }
-        FollowerEvent::Roster | FollowerEvent::Scrolled => {}
+        FollowerEvent::Roster | FollowerEvent::Scrolled | FollowerEvent::BandCues => {}
         FollowerEvent::Marked => {
             let mark = match &app.live.mode {
                 Mode::Following { follower, .. } => follower.mark().cloned(),
@@ -666,19 +714,79 @@ fn send_cue(app: &mut GigCraftApp, text: &str, time: f64) {
     }
 }
 
+/// Leading with "give the band my cue buttons": keep the band's set current.
+fn sync_band_cues(app: &mut GigCraftApp, time: f64) {
+    let list = if app.live.share_cues {
+        app.live.my_cues()
+    } else {
+        Vec::new()
+    };
+    if let Mode::Leading { leader, .. } = &mut app.live.mode {
+        let outs = leader.set_band_cues(&list);
+        if !outs.is_empty() {
+            carry_out(app, outs, time);
+        }
+    }
+}
+
 fn cue_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
     let mut send = None;
+    let band: Vec<String> = match &app.live.mode {
+        Mode::Following { follower, .. } => follower.band_cues().to_vec(),
+        _ => Vec::new(),
+    };
+    if !band.is_empty() {
+        ui.small(tr!("From the leader"));
+        ui.horizontal_wrapped(|ui| {
+            for c in &band {
+                if ui
+                    .button(c)
+                    .on_hover_text(tr!("Show this to the whole band"))
+                    .clicked()
+                {
+                    send = Some(c.clone());
+                }
+            }
+        });
+        ui.small(tr!("Mine"));
+    }
     ui.horizontal_wrapped(|ui| {
-        for c in QUICK_CUES {
+        for c in app.live.my_cues() {
             if ui
-                .button(crate::i18n::t(c))
+                .button(&c)
                 .on_hover_text(tr!("Show this to the whole band"))
                 .clicked()
             {
-                send = Some(crate::i18n::t(c).to_string());
+                send = Some(c);
             }
         }
+        let label = if app.live.edit_cues {
+            tr!("Done")
+        } else {
+            tr!("Edit cues")
+        };
+        if crate::named(
+            ui.small_button(crate::icons::with(crate::icons::PENCIL_SIMPLE, label)),
+            label,
+        )
+        .on_hover_text(tr!("Add, change, sort or remove your cue buttons"))
+        .clicked()
+        {
+            app.live.edit_cues = !app.live.edit_cues;
+        }
     });
+    if app.live.edit_cues {
+        cue_editor(app, ui);
+    }
+    if matches!(app.live.mode, Mode::Leading { .. }) {
+        ui.checkbox(
+            &mut app.live.share_cues,
+            tr!("Give the band my cue buttons"),
+        )
+        .on_hover_text(tr!(
+            "Everyone sees your buttons next to their own, in the apps and in the browser"
+        ));
+    }
     ui.horizontal(|ui| {
         let r = ui.add(
             egui::TextEdit::singleline(&mut app.live.cue_text)
@@ -697,6 +805,71 @@ fn cue_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
     });
     if let Some(text) = send {
         send_cue(app, &text, time);
+    }
+}
+
+/// Edit this device's cue buttons: text, order, remove, add, reset.
+fn cue_editor(app: &mut GigCraftApp, ui: &mut egui::Ui) {
+    let mut list = app.live.my_cues();
+    let before = list.clone();
+    let mut remove = None;
+    let mut swap = None;
+    let n = list.len();
+    egui::Frame::group(ui.style()).show(ui, |ui| {
+        for (i, c) in list.iter_mut().enumerate() {
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::TextEdit::singleline(c)
+                        .desired_width(220.0)
+                        .char_limit(gigcraft_live::MAX_CUE_CHARS),
+                );
+                let up = ui.add_enabled(i > 0, egui::Button::new(crate::icons::ARROW_UP).small());
+                if crate::named(up, tr!("Move up")).clicked() {
+                    swap = Some((i, i - 1));
+                }
+                let down = ui.add_enabled(
+                    i + 1 < n,
+                    egui::Button::new(crate::icons::ARROW_DOWN).small(),
+                );
+                if crate::named(down, tr!("Move down")).clicked() {
+                    swap = Some((i, i + 1));
+                }
+                if crate::named(ui.small_button(crate::icons::TRASH), tr!("Remove"))
+                    .on_hover_text(tr!("Remove"))
+                    .clicked()
+                {
+                    remove = Some(i);
+                }
+            });
+        }
+        ui.horizontal(|ui| {
+            if n < gigcraft_live::MAX_CUE_TEMPLATES
+                && crate::icons::button(ui, crate::icons::PLUS, tr!("Add cue")).clicked()
+            {
+                list.push(tr!("New cue").to_string());
+            }
+            if crate::icons::button(
+                ui,
+                crate::icons::ARROW_COUNTER_CLOCKWISE,
+                tr!("Built-in cues"),
+            )
+            .on_hover_text(tr!("Go back to the cue buttons GigCraft comes with"))
+            .clicked()
+            {
+                app.live.cues = None;
+                list = app.live.my_cues();
+            }
+        });
+    });
+    if let Some((a, b)) = swap {
+        list.swap(a, b);
+    }
+    if let Some(i) = remove {
+        list.remove(i);
+    }
+    if list != before {
+        // Empty texts stay while typing; they are left out when shown or sent.
+        app.live.cues = Some(list);
     }
 }
 
@@ -723,157 +896,289 @@ fn qr_image(ui: &mut egui::Ui, modules: &[Vec<bool>], size: f32) {
     }
 }
 
-/// The Live window: start a session or join one.
+/// The Live panel: start a session or join one. It floats, docks at the
+/// right edge or has a window of its own (see [`Place`]).
 pub(crate) fn window(app: &mut GigCraftApp, ctx: &egui::Context, time: f64) {
-    if !app.live.open {
+    if !app.live.open || app.live.place == Place::Side {
         return;
     }
     let mut open = true;
-    let mut action: Option<&str> = None;
-    egui::Window::new(tr!("Live: play together"))
-        .open(&mut open)
-        .default_width(520.0)
-        .show(ctx, |ui| {
-            if app.hooks.live.is_none() {
-                ui.colored_label(
-                    ui.visuals().warn_fg_color,
-                    tr!("Live sessions need the desktop app."),
-                );
-                return;
-            }
-            egui::Grid::new("live-me").num_columns(2).show(ui, |ui| {
-                ui.label(tr!("Your name"));
-                ui.text_edit_singleline(&mut app.live.name);
-                ui.end_row();
-                ui.label(tr!("Instrument"));
-                ui.text_edit_singleline(&mut app.live.instrument);
-                ui.end_row();
+    let mut action = None;
+    if app.live.place == Place::Apart {
+        let builder = egui::ViewportBuilder::default()
+            .with_title(tr!("GigCraft – Live"))
+            .with_inner_size([460.0, 760.0]);
+        ctx.show_viewport_immediate(
+            egui::ViewportId::from_hash_of("gigcraft-live"),
+            builder,
+            |ui, _class| {
+                if ui.input(|i| i.viewport().close_requested()) {
+                    open = false;
+                }
+                egui::CentralPanel::default().show(ui, |ui| {
+                    egui::ScrollArea::vertical().show(ui, |ui| {
+                        action = body(app, ui, time);
+                    });
+                });
+            },
+        );
+    } else {
+        egui::Window::new(tr!("Live: play together"))
+            .open(&mut open)
+            .default_width(520.0)
+            .show(ctx, |ui| {
+                egui::ScrollArea::vertical().show(ui, |ui| {
+                    action = body(app, ui, time);
+                });
+            });
+    }
+    app.live.open = open;
+    act(app, action, time);
+}
+
+/// The Live panel docked at the right edge (call before the central panel).
+pub(crate) fn side_panel(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) {
+    if !app.live.open || app.live.place != Place::Side {
+        return;
+    }
+    let mut action = None;
+    egui::Panel::right("live-side")
+        .default_size(380.0)
+        .resizable(true)
+        .show(ui, |ui| {
+            ui.horizontal(|ui| {
+                ui.strong(tr!("Live: play together"));
+                ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                    if crate::named(ui.small_button(crate::icons::X), tr!("Close"))
+                        .on_hover_text(tr!("Close"))
+                        .clicked()
+                    {
+                        app.live.open = false;
+                    }
+                });
             });
             ui.separator();
-            match &app.live.mode {
-                Mode::Off => {
-                    crate::theme::section(ui, tr!("Lead the band"));
-                    ui.label(tr!("Band members follow your setlist on their phones, tablets or computers – on the same Wi-Fi, no app needed."));
-                    if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::BROADCAST, tr!("Start live session")))), tr!("Start live session")).on_hover_text(tr!("Serve the band viewer on this network and show its address and QR code")).clicked() {
-                        action = Some("host");
-                    }
-                    ui.add_space(8.0);
-                    crate::theme::section(ui, tr!("Follow a leader"));
-                    let found = app
-                        .hooks
-                        .live
-                        .as_mut()
-                        .map(|io| io.browse())
-                        .unwrap_or_default();
-                    if found.is_empty() {
-                        ui.horizontal(|ui| {
-                            ui.spinner();
-                            ui.small(tr!("Looking for leaders on this network…"));
-                        });
-                    }
-                    for (name, address) in &found {
-                        ui.horizontal(|ui| {
-                            let p = crate::theme::pal(ui);
-                            crate::theme::led(ui, p.ok, name);
-                            ui.label(egui::RichText::new(name).strong());
-                            ui.small(address);
-                            if crate::named(ui.add(crate::theme::primary(&crate::icons::with(crate::icons::USERS_THREE, tr!("Join")))), tr!("Join"))
-                                .on_hover_text(tr!("Follow this leader"))
-                                .clicked()
-                            {
-                                app.live.address = address.clone();
-                                action = Some("join");
-                            }
-                        });
-                    }
-                    ui.small(tr!("Or enter the address the leader's screen shows:"));
-                    ui.horizontal(|ui| {
-                        ui.add(
-                            egui::TextEdit::singleline(&mut app.live.address)
-                                .hint_text("192.168.1.20:8787")
-                                .desired_width(220.0),
-                        );
-                        if crate::icons::button(ui, crate::icons::USERS_THREE, tr!("Join")).on_hover_text(tr!("Follow the leader at this address")).clicked() {
-                            action = Some("join");
-                        }
-                    });
-                    ui.small(tr!("You see the leader's song with your own chart and key, and your own presets are sent for your devices."));
-                }
-                Mode::Leading { leader, urls, .. } => {
-                    let first = urls.first().cloned();
-                    ui.horizontal(|ui| {
-                        if let Some(url) = &first
-                            && let Some(q) = app.hooks.live.as_ref().and_then(|io| io.qr(url))
-                        {
-                            qr_image(ui, &q, 180.0);
-                        }
-                        ui.vertical(|ui| {
-                            ui.label(tr!("Band members open this address on the same Wi-Fi:"));
-                            for url in urls {
-                                ui.label(egui::RichText::new(url).monospace().size(18.0));
-                            }
-                            if urls.is_empty() {
-                                ui.colored_label(
-                                    ui.visuals().warn_fg_color,
-                                    tr!("No network found. Connect to a Wi-Fi or a router."),
-                                );
-                            }
-                            ui.add_space(6.0);
-                            ui.label(tr!("Other GigCraft apps: Live…, then Join with this address."));
-                        });
-                    });
-                    ui.separator();
-                    let members = leader.members();
-                    ui.strong(trn!(
-                        members.len(),
-                        "{n} band member",
-                        "{n} band members"
-                    ));
-                    for m in &members {
-                        ui.horizontal(|ui| {
-                            ui.label(member_label(m));
-                            let p = crate::theme::pal(ui);
-                            if m.ready {
-                                crate::theme::led(ui, p.ok, tr!("ready"));
-                                ui.colored_label(p.ok, tr!("ready"));
-                            } else {
-                                crate::theme::led(ui, p.dim, tr!("not ready"));
-                            }
-                        });
-                    }
-                    ui.separator();
-                    if crate::icons::button(ui, crate::icons::STOP, tr!("End live session")).on_hover_text(tr!("Tell everyone the session is over and stop serving")).clicked() {
-                        action = Some("stop");
-                    }
-                }
-                Mode::Following {
-                    address, status, ..
-                } => {
-                    ui.label(tr!("Following {address}", address = address));
-                    ui.label(status.as_str());
-                    if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Leave")).on_hover_text(tr!("Stop following the leader")).clicked() {
-                        action = Some("stop");
-                    }
-                }
-            }
-            if !matches!(app.live.mode, Mode::Off) {
-                ui.separator();
-                crate::theme::section(ui, tr!("Cues"));
-                cue_buttons(app, ui, time);
-            }
-            egui::CollapsingHeader::new(tr!("Log")).show(ui, |ui| {
-                for line in &app.live.log {
-                    ui.small(line);
-                }
+            egui::ScrollArea::vertical().show(ui, |ui| {
+                action = body(app, ui, time);
             });
         });
-    app.live.open = open;
+    act(app, action, time);
+}
+
+fn act(app: &mut GigCraftApp, action: Option<&str>, time: f64) {
     match action {
         Some("host") => start_host(app),
         Some("join") => start_join(app),
         Some("stop") => stop(app, time),
         _ => {}
     }
+}
+
+/// Float, dock or own window.
+fn place_buttons(app: &mut GigCraftApp, ui: &mut egui::Ui) {
+    ui.horizontal(|ui| {
+        ui.small(tr!("Show as"));
+        for (place, icon, label, hint) in [
+            (
+                Place::Float,
+                crate::icons::BROWSER,
+                tr!("Window"),
+                tr!("A window inside GigCraft"),
+            ),
+            (
+                Place::Side,
+                crate::icons::SIDEBAR_SIMPLE,
+                tr!("Side panel"),
+                tr!("Docked at the right edge, next to your song or setlist"),
+            ),
+            (
+                Place::Apart,
+                crate::icons::ARROW_SQUARE_OUT,
+                tr!("Own window"),
+                tr!("A window of its own: put it anywhere, also on another screen"),
+            ),
+        ] {
+            if crate::named(
+                ui.selectable_label(app.live.place == place, crate::icons::with(icon, label)),
+                label,
+            )
+            .on_hover_text(hint)
+            .clicked()
+            {
+                app.live.place = place;
+            }
+        }
+    });
+    ui.separator();
+}
+
+/// What the Live panel shows; returns the button pressed ("host", "join", "stop").
+fn body(app: &mut GigCraftApp, ui: &mut egui::Ui, time: f64) -> Option<&'static str> {
+    let mut action: Option<&'static str> = None;
+    place_buttons(app, ui);
+    if app.hooks.live.is_none() {
+        ui.colored_label(
+            ui.visuals().warn_fg_color,
+            tr!("Live sessions need the desktop app."),
+        );
+        return None;
+    }
+    egui::Grid::new("live-me").num_columns(2).show(ui, |ui| {
+        ui.label(tr!("Your name"));
+        ui.text_edit_singleline(&mut app.live.name);
+        ui.end_row();
+        ui.label(tr!("Instrument"));
+        ui.text_edit_singleline(&mut app.live.instrument);
+        ui.end_row();
+    });
+    ui.separator();
+    match &app.live.mode {
+        Mode::Off => {
+            crate::theme::section(ui, tr!("Lead the band"));
+            ui.label(tr!("Band members follow your setlist on their phones, tablets or computers – on the same Wi-Fi, no app needed."));
+            if crate::named(
+                ui.add(crate::theme::primary(&crate::icons::with(
+                    crate::icons::BROADCAST,
+                    tr!("Start live session"),
+                ))),
+                tr!("Start live session"),
+            )
+            .on_hover_text(tr!(
+                "Serve the band viewer on this network and show its address and QR code"
+            ))
+            .clicked()
+            {
+                action = Some("host");
+            }
+            ui.add_space(8.0);
+            crate::theme::section(ui, tr!("Follow a leader"));
+            let found = app
+                .hooks
+                .live
+                .as_mut()
+                .map(|io| io.browse())
+                .unwrap_or_default();
+            if found.is_empty() {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.small(tr!("Looking for leaders on this network…"));
+                });
+            }
+            for (name, address) in &found {
+                ui.horizontal(|ui| {
+                    let p = crate::theme::pal(ui);
+                    crate::theme::led(ui, p.ok, name);
+                    ui.label(egui::RichText::new(name).strong());
+                    ui.small(address);
+                    if crate::named(
+                        ui.add(crate::theme::primary(&crate::icons::with(
+                            crate::icons::USERS_THREE,
+                            tr!("Join"),
+                        ))),
+                        tr!("Join"),
+                    )
+                    .on_hover_text(tr!("Follow this leader"))
+                    .clicked()
+                    {
+                        app.live.address = address.clone();
+                        action = Some("join");
+                    }
+                });
+            }
+            ui.small(tr!("Or enter the address the leader's screen shows:"));
+            ui.horizontal(|ui| {
+                ui.add(
+                    egui::TextEdit::singleline(&mut app.live.address)
+                        .hint_text("192.168.1.20:8787")
+                        .desired_width(220.0),
+                );
+                if crate::icons::button(ui, crate::icons::USERS_THREE, tr!("Join"))
+                    .on_hover_text(tr!("Follow the leader at this address"))
+                    .clicked()
+                {
+                    action = Some("join");
+                }
+            });
+            ui.small(tr!("You see the leader's song with your own chart and key, and your own presets are sent for your devices."));
+        }
+        Mode::Leading { leader, urls, .. } => {
+            let first = urls.first().cloned();
+            // Smaller in a docked panel.
+            let narrow = ui.available_width() < 460.0;
+            ui.horizontal(|ui| {
+                if let Some(url) = &first
+                    && let Some(q) = app.hooks.live.as_ref().and_then(|io| io.qr(url))
+                {
+                    qr_image(ui, &q, if narrow { 120.0 } else { 180.0 });
+                }
+                ui.vertical(|ui| {
+                    ui.label(tr!("Band members open this address on the same Wi-Fi:"));
+                    for url in urls {
+                        ui.label(egui::RichText::new(url).monospace().size(if narrow {
+                            13.0
+                        } else {
+                            18.0
+                        }));
+                    }
+                    if urls.is_empty() {
+                        ui.colored_label(
+                            ui.visuals().warn_fg_color,
+                            tr!("No network found. Connect to a Wi-Fi or a router."),
+                        );
+                    }
+                    ui.add_space(6.0);
+                    ui.label(tr!(
+                        "Other GigCraft apps: Live…, then Join with this address."
+                    ));
+                });
+            });
+            ui.separator();
+            let members = leader.members();
+            ui.strong(trn!(members.len(), "{n} band member", "{n} band members"));
+            for m in &members {
+                ui.horizontal(|ui| {
+                    ui.label(member_label(m));
+                    let p = crate::theme::pal(ui);
+                    if m.ready {
+                        crate::theme::led(ui, p.ok, tr!("ready"));
+                        ui.colored_label(p.ok, tr!("ready"));
+                    } else {
+                        crate::theme::led(ui, p.dim, tr!("not ready"));
+                    }
+                });
+            }
+            ui.separator();
+            if crate::icons::button(ui, crate::icons::STOP, tr!("End live session"))
+                .on_hover_text(tr!("Tell everyone the session is over and stop serving"))
+                .clicked()
+            {
+                action = Some("stop");
+            }
+        }
+        Mode::Following {
+            address, status, ..
+        } => {
+            ui.label(tr!("Following {address}", address = address));
+            ui.label(status.as_str());
+            if crate::icons::button(ui, crate::icons::SIGN_OUT, tr!("Leave"))
+                .on_hover_text(tr!("Stop following the leader"))
+                .clicked()
+            {
+                action = Some("stop");
+            }
+        }
+    }
+    if !matches!(app.live.mode, Mode::Off) {
+        ui.separator();
+        crate::theme::section(ui, tr!("Cues"));
+        cue_buttons(app, ui, time);
+    }
+    egui::CollapsingHeader::new(tr!("Log")).show(ui, |ui| {
+        for line in &app.live.log {
+            ui.small(line);
+        }
+    });
+    action
 }
 
 /// The latest cue, big, for eight seconds.
@@ -1175,14 +1480,39 @@ pub(crate) fn load(app: &mut GigCraftApp, storage: &dyn eframe::Storage) {
     if let Some(v) = storage.get_string(ADDRESS_KEY) {
         app.live.address = v;
     }
+    if let Some(list) = storage
+        .get_string(CUES_KEY)
+        .and_then(|s| serde_json::from_str::<Vec<String>>(&s).ok())
+    {
+        app.live.cues = Some(gigcraft_live::cue_templates(&list));
+    }
+    app.live.share_cues = storage.get_string(SHARE_CUES_KEY).as_deref() == Some("on");
+    if let Some(v) = storage.get_string(PLACE_KEY) {
+        app.live.place = Place::parse(&v);
+    }
 }
 
 pub(crate) fn save(app: &GigCraftApp, storage: &mut dyn eframe::Storage) {
     storage.set_string(NAME_KEY, app.live.name.clone());
     storage.set_string(INSTRUMENT_KEY, app.live.instrument.clone());
     storage.set_string(ADDRESS_KEY, app.live.address.clone());
+    match &app.live.cues {
+        Some(list) => storage.set_string(
+            CUES_KEY,
+            serde_json::to_string(&gigcraft_live::cue_templates(list)).unwrap_or_default(),
+        ),
+        None => storage.set_string(CUES_KEY, String::new()),
+    }
+    storage.set_string(
+        SHARE_CUES_KEY,
+        if app.live.share_cues { "on" } else { "off" }.into(),
+    );
+    storage.set_string(PLACE_KEY, app.live.place.store().into());
 }
 
 const NAME_KEY: &str = "gigcraft.live_name";
 const INSTRUMENT_KEY: &str = "gigcraft.live_instrument";
 const ADDRESS_KEY: &str = "gigcraft.live_address";
+const CUES_KEY: &str = "gigcraft.live_cues";
+const SHARE_CUES_KEY: &str = "gigcraft.live_share_cues";
+const PLACE_KEY: &str = "gigcraft.live_place";

@@ -378,6 +378,35 @@ pub(crate) fn merge_chords(chord_line: &str, lyric: &str) -> String {
     out.into_iter().collect::<String>().trim_end().to_string()
 }
 
+/// A row of bar lines only (`|     |     |`), as tab sites put under chords.
+pub(crate) fn is_bar_line(line: &str) -> bool {
+    let t = line.trim();
+    t.contains('|') && t.chars().all(|c| c.is_whitespace() || "|/-%.:".contains(c))
+}
+
+/// A chord line and the bar line under it as one line, in column order:
+/// `| Bm C#m D E | F#m E D C#m |`.
+pub(crate) fn merge_bars(chord_line: &str, bar_line: &str) -> String {
+    let chord_line = expand_tabs(chord_line);
+    let bar_line = expand_tabs(bar_line);
+    let mut items: Vec<(usize, u8, String)> = tokens(&chord_line)
+        .into_iter()
+        .map(|(col, t)| (col, 1, t.to_string()))
+        .collect();
+    for (col, c) in bar_line.chars().enumerate() {
+        if !c.is_whitespace() {
+            items.push((col, 0, c.to_string()));
+        }
+    }
+    // A bar at the same column as a chord comes first.
+    items.sort_by_key(|a| (a.0, a.1));
+    items
+        .into_iter()
+        .map(|(_, _, t)| t)
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// A chord line without lyrics: chords in brackets, bar lines kept.
 pub(crate) fn bracket_chord_line(line: &str) -> String {
     let line = expand_tabs(line);
@@ -627,6 +656,15 @@ pub(crate) fn raws_to_chordpro(raws: &[Raw]) -> String {
                 }
             }
             Raw::Chords(line) => {
+                // Chords over a row of bar lines (tab sites write the
+                // rhythm like that): one line with the bars between them.
+                if let Some(Raw::Lyric(bars)) = raws.get(i + 1)
+                    && is_bar_line(bars)
+                {
+                    out.push(bracket_chord_line(&merge_bars(line, bars)));
+                    i += 2;
+                    continue;
+                }
                 if let Some(Raw::Lyric(lyric)) = raws.get(i + 1)
                     && !has_bracket_chords(lyric)
                 {
@@ -711,6 +749,22 @@ mod tests {
         ] {
             assert!(!is_chord(w), "{w}");
         }
+    }
+
+    #[test]
+    fn chords_over_bar_lines_become_one_line() {
+        let text = "  Bm C#m D E  F#m E D C#m\n|           |            |\n";
+        assert_eq!(
+            text_to_chordpro(text),
+            "| [Bm] [C#m] [D] [E] | [F#m] [E] [D] [C#m] |\n"
+        );
+        let text = "  G        G\n|        |          |\n";
+        assert_eq!(text_to_chordpro(text), "| [G] | [G] |\n");
+        // A real lyric line still gets the chords above its words.
+        assert_eq!(
+            text_to_chordpro("G     C\nHello there\n"),
+            "[G]Hello [C]there\n"
+        );
     }
 
     #[test]
