@@ -1041,3 +1041,50 @@ fn text_pdf_and_a_package_another_library_imports() {
     run(&mut other, "edit.undo", Value::Null);
     assert_eq!(other.library().songs().len(), 0);
 }
+
+#[test]
+fn transposed_export_of_a_song_without_a_key() {
+    let (d, mut e) = engine();
+    let id = run(
+        &mut e,
+        "song.create",
+        json!({"title": "No Key", "chart": "[G]La [C]la"}),
+    )
+    .result["id"]
+        .as_str()
+        .expect("id")
+        .to_string();
+    let text = |e: &mut Engine, params: Value| {
+        run(e, "export.song_text", params).result["text"]
+            .as_str()
+            .expect("text")
+            .to_string()
+    };
+
+    // Up a whole tone: G → A, C → D.
+    let up = text(&mut e, json!({"id": id, "transpose": 2}));
+    assert!(up.contains("A  D\nLa la\n"), "{up}");
+    // Normalised like song.chart: 14 is 2.
+    assert_eq!(text(&mut e, json!({"id": id, "transpose": 14})), up);
+    // Without it the chart stays as written.
+    let plain = text(&mut e, json!({"id": id}));
+    assert!(plain.contains("G  C\nLa la\n"), "{plain}");
+    assert!(matches!(
+        e.run("export.song_text", &json!({"id": id, "transpose": "up"})),
+        Err(CommandError::InvalidParams(_))
+    ));
+
+    // The PDF takes it too.
+    let pdf = d.path().join("no-key.pdf");
+    run(
+        &mut e,
+        "export.song_pdf",
+        json!({"id": id, "path": pdf.display().to_string(), "transpose": 2}),
+    );
+    assert!(std::fs::read(&pdf).expect("pdf").starts_with(b"%PDF-1.4"));
+
+    // A song with a key: `key` wins over `transpose`.
+    let keyed = new_song(&mut e, "Keyed", "3:00");
+    let in_a = text(&mut e, json!({"id": keyed, "key": "A", "transpose": 5}));
+    assert!(in_a.contains("A  D\nLa la\n"), "{in_a}");
+}

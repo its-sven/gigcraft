@@ -1,0 +1,82 @@
+# GigCraft Server behind Caddy (automatic HTTPS). See docs/server.md.
+#
+# Put a .env file next to this file:
+#   GIGCRAFT_DOMAIN=band.example.org
+# Optional:
+#   GIGCRAFT_LIBRARY=/home/anna/Sync/GigCraft   (default ./library)
+#   GIGCRAFT_DATA=/srv/gigcraft-data            (default ./data)
+#   GIGCRAFT_UID=1000 and GIGCRAFT_GID=1000     (owner of those folders; default 10001)
+#
+# First admin:  docker compose run --rm gigcraft user add anna --role admin --data /data
+# Start:        docker compose up -d
+
+name: gigcraft
+
+services:
+  gigcraft:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    restart: unless-stopped
+    user: "${GIGCRAFT_UID:-10001}:${GIGCRAFT_GID:-10001}"
+    command:
+      - serve
+      - --library
+      - /library
+      - --data
+      - /data
+      - --listen
+      - 0.0.0.0:8080
+      # Only Caddy can reach port 8080 (see networks), so its
+      # X-Forwarded-For can be trusted.
+      - --trust-proxy
+      - --public-url
+      - https://${GIGCRAFT_DOMAIN:?set GIGCRAFT_DOMAIN in .env, e.g. band.example.org}
+    volumes:
+      - ${GIGCRAFT_LIBRARY:-./library}:/library
+      - ${GIGCRAFT_DATA:-./data}:/data
+    # Uploads and downloads pass through /data/tmp (on disk, not in memory);
+    # the server creates it.
+    environment:
+      TMPDIR: /data/tmp
+    # Only /library, /data and a small /tmp are writable; no extra privileges.
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    init: true
+    # Port 8080 is not published: only Caddy can reach it.
+    networks:
+      - backend
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - gigcraft
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      GIGCRAFT_DOMAIN: ${GIGCRAFT_DOMAIN:?set GIGCRAFT_DOMAIN in .env, e.g. band.example.org}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - backend
+      - web
+
+networks:
+  # No way in or out except through Caddy.
+  backend:
+    internal: true
+  web: {}
+
+volumes:
+  caddy_data:
+  caddy_config:

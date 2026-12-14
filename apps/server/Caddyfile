@@ -1,0 +1,29 @@
+# Caddy in front of GigCraft Server: HTTPS with an automatic certificate,
+# compression, and a few security headers. See docs/server.md.
+# GIGCRAFT_DOMAIN comes from the environment (.env next to docker-compose.yml).
+
+{$GIGCRAFT_DOMAIN} {
+	encode zstd gzip
+
+	# Uploads are limited to 50 MiB by the server; stop anything far bigger here.
+	request_body {
+		max_size 60MB
+	}
+
+	# The server sets its own Content-Security-Policy. "?" only adds a header
+	# when the server did not send it, so nothing is duplicated.
+	header {
+		defer
+		?Strict-Transport-Security "max-age=31536000"
+		?X-Content-Type-Options "nosniff"
+		?Referrer-Policy "no-referrer"
+		?X-Frame-Options "DENY"
+		?Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+		?Cross-Origin-Opener-Policy "same-origin"
+		-Server
+	}
+
+	# Caddy replaces X-Forwarded-For with the real client address, so the
+	# server can trust it (--trust-proxy) for its login rate limits.
+	reverse_proxy gigcraft:8080
+}

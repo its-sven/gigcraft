@@ -2,6 +2,17 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## 0.2.16
+
+- **GigCraft Server – GigCraft in the browser, no app needed** (first version). `gigcraft-server` holds one library and serves it to phones, tablets and laptops: log in and use your songs, charts and setlists from any browser. See [docs/server.md](docs/server.md).
+  - Songs: search, charts with transpose, simple chords and chord diagrams (guitar, ukulele, piano – with the song's capo and tuning), editing, notes on chart lines, attachments, trash.
+  - Setlists: view and edit (sets, breaks, gig key and notes, optional songs), start the stage.
+  - Stage: big chart in the gig key, previous/next with the keyboard, up next; everyone logged in follows the show.
+  - Import (upload a file or paste text) and export (text, ChordPro, PDF, gig book, `.gigcraft` package); the music reference; undo and redo; English and German.
+  - **Secured:** HTTPS through Caddy (Docker Compose setup included), logins with roles (viewer, member, leader, admin – checked by the server on every request), no open admin (the first admin is created on the command line), Argon2id passwords, `HttpOnly`/`SameSite=Strict`/`Secure` session cookies, CSRF protection, login and request rate limits, a strict Content-Security-Policy, no file paths from browsers, no server paths in answers.
+  - Not yet in the browser: MIDI, rig and audio (they need the hardware of an app), leading a live session (next).
+- `export.song_text` and `export.song_pdf` take `transpose` for songs without a key.
+
 ## 0.2.15
 
 - **Chord diagrams:** click (desktop) or tap (iPhone/iPad) any chord in a chart to see how to play it – on guitar, ukulele or piano, with up to six shapes from the open position up the neck (or the inversions on piano), the fingers, barre, muted and open strings, and the chord's notes and intervals.

@@ -107,6 +107,7 @@ Order matters: each step is usable on its own.
 | 12 Import and live window (0.2.11) | done: UG chords over bar lines become one bar line; own cue buttons on desktop, iPhone/iPad and browser, plus the leader's shared set; live panel as window, side panel or own window |
 | 13 Play single songs together (0.2.12) | done: Share on any song while leading (desktop, iPhone/iPad); the band follows at once (apps and browser); shared songs form a rehearsal list that can go on stage or be saved as a setlist |
 | 14 Edit together, live (0.2.13) | done: the leader's edits reach the band at once; members suggest chart changes (desktop, iPhone/iPad, browser), the leader sees a line diff and takes or declines them (undoable) |
+| 17 GigCraft Server (0.2.16) | first version done: `apps/server` with the web app, roles viewer/member/leader/admin, Docker Compose with Caddy; live sessions in the browser are next |
 | 16 Chord diagrams and reference (0.2.15) | done: diagrams for guitar, ukulele and piano at every chord (click or tap), the song's chords above the chart, several shapes worked out from the notes for the song's capo and tuning; a searchable music reference (keys, circle of fifths, scales, intervals, chords, notation, tunings) in English and German on desktop and iPhone/iPad |
 | 15 Export and share (0.2.14) | done: song and setlist as text, PDF (chart, setlist overview with set times, gig book with every chart in the gig's key) and GigCraft package (`.gigcraft`, imported in one step); desktop menus, iPhone/iPad share sheet and Files; the whole library as one package |
 
@@ -141,7 +142,8 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 | 0.2.13 Edit together, live (done) | While a song is shared, the leader's edits (chart, key, parts, sections) reach everyone at once (the revision already triggers a resend). Every member can edit too (Sven, 2026-12-03); a member's edit reaches the leader as a suggestion – who changed what – and lands in the leader's library and on everyone's screen only when the leader accepts it. Everything stays undoable. |
 | 0.2.14 Export and share (done) | Song and setlist as **text** (chords above lyrics, setlist with keys and times), as **PDF** (print-ready chart, setlist overview with set times), and as a **GigCraft package** (`.gigcraft`, one file with songs, charts, notes, parts, attachments and the setlist) that another GigCraft imports in one step – desktop, and iPad/iPhone through the share sheet and Files. Builds on the ChordPro and BandHelper exports and "Copy as text". |
 | 0.2.15 Chord diagrams and reference (done) | Chord diagrams (guitar, ukulele, piano) at the song and the musician's reference page (below). |
-| afterwards | The browser-run server with everything the apps can do (below; next big step), song variants. |
+| 0.2.16 GigCraft Server, first version (done) | `gigcraft-server`: the library in the browser with logins and roles behind HTTPS – songs, charts, chord diagrams, editing, notes, setlists, stage, import/export, reference, undo. |
+| afterwards | Server: leading and following live sessions in the browser, settings per user, attachments to open; then song variants. |
 
 ## Done in 0.2.15: chords and a musician's reference (Sven, 2026-12-03)
 

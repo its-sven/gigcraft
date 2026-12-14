@@ -433,6 +433,12 @@ static SPECS: &[CommandSpec] = &[
                 false,
                 "print in this key (default: the song's)",
             ),
+            p(
+                "transpose",
+                "integer",
+                false,
+                "semitones, −11…11, when the song's key or `key` is unknown",
+            ),
         ],
     },
     CommandSpec {
@@ -447,6 +453,12 @@ static SPECS: &[CommandSpec] = &[
                 "string",
                 false,
                 "print in this key (default: the song's)",
+            ),
+            p(
+                "transpose",
+                "integer",
+                false,
+                "semitones, −11…11, when the song's key or `key` is unknown",
             ),
         ],
     },

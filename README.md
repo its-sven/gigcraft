@@ -69,6 +69,7 @@
 - **Library** of songs (key, tempo, time, duration, capo, tags, notes, custom fields, links, attachments) as plain files; search with phrases and exclusions.
 - **Charts** in ChordPro: chords above lyrics, sections, transposition, capo; PDF charts and images as attachments (PDFKit on iOS).
 - **Chord diagrams** for guitar, ukulele and piano: click or tap a chord in a chart, or show all of the song's chords above it; several shapes per chord, worked out from its notes, for the song's capo and tuning.
+- **GigCraft Server**: the library in any browser, no app needed – songs, charts with chord diagrams, editing, setlists, stage, import/export, reference – behind HTTPS with logins and roles ([docs/server.md](docs/server.md), Docker Compose with Caddy).
 - **Music reference**: circle of fifths, keys and their chords, scales and modes, intervals, chord construction, notation and tunings – searchable, offline, in English and German.
 - **Setlists** with several sets, breaks, key/tempo/note per gig, optional songs, the same song twice, running times; share as text.
 - **Perform mode**: big type, parts, gig notes, chart in the gig key, break countdown, "up next"; Bluetooth page turners and keyboards; MIDI footswitches via MIDI Learn; panic; screen stays on (iOS).
@@ -159,6 +160,7 @@ cargo xtask ci        # format, clippy, tests, layering check
 | `crates/gigcraft-ffi` | the core for Swift (UniFFI) |
 | `crates/gigcraft-ui-egui` | desktop/web interface |
 | `apps/cli`, `apps/desktop`, `apps/apple` | the programs (desktop MIDI: midir; iOS MIDI: CoreMIDI) |
+| `apps/server` | GigCraft Server: the library in the browser (axum, Argon2id logins and roles), its web app (plain JavaScript, no third-party code) and the Docker setup |
 | `device-profiles/` | MIDI device profiles (TOML) – contributions welcome |
 | `xtask` | build tasks |
 

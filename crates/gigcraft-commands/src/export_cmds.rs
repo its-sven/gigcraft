@@ -20,13 +20,23 @@ fn find_setlist(e: &Engine, id: SetlistId) -> Result<&Setlist, CommandError> {
         .ok_or_else(|| CommandError::NotFound(format!("no setlist with id {id}")))
 }
 
-/// A song's chart, moved from the song's key to `key` (if both are known).
-fn chart_in(e: &Engine, song: &Song, key: Option<&str>) -> gigcraft_chordpro::Chart {
-    let semis = match (song.key.as_deref(), key) {
-        (Some(from), Some(to)) => gigcraft_chordpro::semitones_between(from, to).unwrap_or(0),
-        _ => 0,
-    };
+/// A song's chart, moved from the song's key to `key` when both are known,
+/// else by `transpose` semitones (a song without a key, or one that cannot be read).
+fn chart_in(e: &Engine, song: &Song, key: Option<&str>, transpose: i8) -> gigcraft_chordpro::Chart {
+    let semis = song
+        .key
+        .as_deref()
+        .zip(key)
+        .and_then(|(from, to)| gigcraft_chordpro::semitones_between(from, to))
+        .unwrap_or(transpose);
     gigcraft_chordpro::parse(e.lib.chart(song.id).unwrap_or_default(), semis).chart
+}
+
+/// The `transpose` parameter as −5…6 semitones, like `song.chart`.
+fn transpose_param(p: &Params<'_>) -> Result<i8, CommandError> {
+    let semis = p.opt_i64("transpose")?.unwrap_or(0);
+    let semis = i8::try_from(semis.rem_euclid(12)).unwrap_or(0);
+    Ok(if semis > 6 { semis - 12 } else { semis })
 }
 
 fn rejected(path: &Path) -> impl FnOnce(std::io::Error) -> CommandError + '_ {
@@ -56,14 +66,15 @@ pub(crate) fn run(
         "export.song_text" => {
             let song = find_song(e, p.id("id")?)?;
             let key = p.opt_str("key")?.filter(|k| !k.trim().is_empty());
-            let chart = chart_in(e, song, key);
+            let chart = chart_in(e, song, key, transpose_param(p)?);
             Ok(json!({ "text": fmt::export_song_text(song, &chart, key) }))
         }
         "export.song_pdf" => {
             let path = PathBuf::from(p.str("path")?);
             let song = find_song(e, p.id("id")?)?;
             let key = p.opt_str("key")?.filter(|k| !k.trim().is_empty());
-            let pdf = fmt::song_pdf(song, &chart_in(e, song, key), key);
+            let chart = chart_in(e, song, key, transpose_param(p)?);
+            let pdf = fmt::song_pdf(song, &chart, key);
             write_out(&path, &pdf)?;
             Ok(json!({ "path": path.display().to_string(), "bytes": pdf.len() }))
         }
@@ -78,7 +89,7 @@ pub(crate) fn run(
             let engine: &Engine = e;
             let chart_of = |sid: SongId, key: Option<&str>| {
                 let song = engine.lib.song(sid)?;
-                Some(chart_in(engine, song, key))
+                Some(chart_in(engine, song, key, 0))
             };
             let charts = p.opt_bool("charts")?.unwrap_or(false);
             let pdf = fmt::setlist_pdf(

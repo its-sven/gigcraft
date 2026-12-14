@@ -1,9 +1,9 @@
 [workspace]
 resolver = "3"
-members = ["crates/*", "apps/cli", "apps/desktop", "tools/gigcraft-bindgen", "xtask"]
+members = ["crates/*", "apps/cli", "apps/desktop", "apps/server", "tools/gigcraft-bindgen", "xtask"]
 
 [workspace.package]
-version = "0.2.15"
+version = "0.2.16"
 edition = "2024"
 license = "MIT OR Apache-2.0"
 rust-version = "1.95"
@@ -41,6 +41,21 @@ rfd = "0.15"
 midir = "0.11"
 cpal = "0.18"
 
+# Web server (apps/server).
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "query"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "fs", "io-util", "signal", "sync", "time"] }
+tokio-util = { version = "0.7", features = ["io"] }
+tower = { version = "0.5", features = ["util"] }
+hyper = { version = "1", features = ["http1", "server"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http1", "service"] }
+http-body-util = "0.1"
+futures-core = "0.3"
+argon2 = "0.5"
+blake2 = "0.10"
+getrandom = "0.3"
+percent-encoding = "2"
+rpassword = "7"
+
 # craft-libs has no release tag yet; pin one commit for every craft crate.
 craft-jsonrpc = { git = "https://github.com/storytold/craft-libs", rev = "2c81ed850319ef3504ce56d82379b346522af18e" }
 craft-atomic = { git = "https://github.com/storytold/craft-libs", rev = "2c81ed850319ef3504ce56d82379b346522af18e" }
@@ -60,6 +75,13 @@ expect_used = "deny"
 panic = "deny"
 dbg_macro = "deny"
 todo = "deny"
+
+# Password hashing is slow without optimisation; keep tests and debug servers quick.
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3
 
 [profile.release]
 lto = "thin"

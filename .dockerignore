@@ -1,0 +1,29 @@
+# Build context for apps/server/Dockerfile (built from the repo root).
+# Cargo needs every workspace member, so crates/, apps/cli, apps/desktop,
+# tools/ and xtask/ stay in.
+
+# Build output, and hidden files and folders at the top (git, CI, editor state)
+target
+**/target
+dist
+**/*.rs.bk
+.*
+**/.DS_Store
+**/node_modules
+
+# Not part of the server build
+apps/apple
+apps/android
+docs/adr
+docs/plan
+docs/research
+docs/img/*
+!docs/img/icon.png
+
+# Server data that may live next to docker-compose.yml: never send it into a build
+apps/server/library
+apps/server/data
+apps/server/backups
+apps/server/*.tar.gz
+**/.env
+**/.env.*
