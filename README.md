@@ -30,6 +30,10 @@
 |---|---|
 | <img src="docs/img/desktop-chords.png" alt="Desktop song view with the song's chords as guitar diagrams above the chart and the chord window for F: barre on fret 1, Capo 2, shape 1 of 6, chord tones F A C, intervals 1 3 5" width="480"> | |
 
+| GigCraft Server in the browser |
+|---|
+| <img src="docs/img/web-song.png" alt="GigCraft Server in the browser: song with key, tempo and capo, transpose, guitar chord diagrams and chords above the lyrics" width="640"> |
+
 | Perform mode on the desktop | Song editor with live preview |
 |---|---|
 | <img src="docs/img/desktop-perform.png" alt="Desktop perform mode: big chart, gig note, Previous/Next, up next, presets sent" width="480"> | <img src="docs/img/desktop-song-editor.png" alt="Desktop song editor: fields, parts with program changes, ChordPro text and rendered preview side by side" width="480"> |
