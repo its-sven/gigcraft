@@ -5,6 +5,7 @@ Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitH
 ## Unreleased
 
 - GigCraft Server with Docker: on a machine with little memory you can limit the build with `CARGO_BUILD_JOBS=2` in `.env`.
+- Git now ignores the server's library, users, `.env` and backups in `apps/server`, so they cannot be committed by accident.
 
 ## 0.2.16
 

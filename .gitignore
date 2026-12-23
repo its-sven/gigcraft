@@ -17,6 +17,14 @@ apps/android/**/build/
 node_modules/
 dist/
 
+# GigCraft Server: what docs/server.md puts next to docker-compose.yml
+# (password hashes, the band's library, settings, backups)
+/apps/server/.env
+/apps/server/data/
+/apps/server/library/
+/apps/server/backups/
+/apps/server/*.tar.gz
+
 # OS
 .DS_Store
 
