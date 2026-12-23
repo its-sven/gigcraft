@@ -16,7 +16,7 @@ GigCraft in the browser. The server holds one GigCraft library and serves it to 
 
 Not yet: MIDI, rig and audio (backing tracks, click) need hardware and stay in the apps. In stage mode, a leader's start, next and previous reach every signed-in browser at once, and band members see who is there (guests do not). The browser does not yet have the other parts of a live session in the apps: cues, ready state, scroll sync and suggestions.
 
-Stage mode uses a WebSocket on the same address. Caddy and the setup below pass it through; another proxy has to forward the `Upgrade` headers and keep the `Host` header (or set `--public-url`). Without it the stage still follows, by asking every second.
+Stage mode uses a WebSocket on the same address. Caddy and the setup below pass it through; another proxy has to forward the `Upgrade` headers, and behind HTTPS the server needs `--public-url` (the Compose setup sets it). Without it the stage still follows, by asking every second.
 
 ## How it is secured
 
