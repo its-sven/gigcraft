@@ -1311,3 +1311,186 @@ async fn bodies_are_limited_and_checked() {
         .await;
     assert_eq!(r.code(), "bad_request");
 }
+
+/// A server on a real port: WebSockets need a connection to take over.
+struct Served {
+    t: T,
+    port: u16,
+}
+
+async fn served() -> Served {
+    let t = setup();
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let port = listener.local_addr().unwrap().port();
+    tokio::spawn(gigcraft_server::serve(
+        listener,
+        t.app.clone(),
+        std::future::pending(),
+    ));
+    Served { t, port }
+}
+
+type Socket = tungstenite::WebSocket<std::net::TcpStream>;
+
+impl Served {
+    fn connect(&self, cookie: Option<&str>, origin: Option<&str>) -> Result<Socket, u16> {
+        use tungstenite::client::IntoClientRequest;
+        let mut r = format!("ws://127.0.0.1:{}/api/live/ws", self.port)
+            .into_client_request()
+            .unwrap();
+        if let Some(c) = cookie {
+            r.headers_mut().insert(header::COOKIE, c.parse().unwrap());
+        }
+        if let Some(o) = origin {
+            let o = o.replace("PORT", &self.port.to_string());
+            r.headers_mut().insert(header::ORIGIN, o.parse().unwrap());
+        }
+        let stream = std::net::TcpStream::connect(("127.0.0.1", self.port)).unwrap();
+        stream
+            .set_read_timeout(Some(std::time::Duration::from_secs(8)))
+            .unwrap();
+        match tungstenite::client(r, stream) {
+            Ok((ws, _)) => Ok(ws),
+            Err(tungstenite::HandshakeError::Failure(tungstenite::Error::Http(res))) => {
+                Err(res.status().as_u16())
+            }
+            Err(e) => panic!("handshake: {e}"),
+        }
+    }
+
+    fn join(&self, cookie: &str) -> Socket {
+        let mut ws = self.connect(Some(cookie), Some(OWN)).unwrap();
+        say(
+            &mut ws,
+            json!({"type": "join", "protocol": 1, "name": "somebody else"}),
+        );
+        ws
+    }
+}
+
+const OWN: &str = "http://127.0.0.1:PORT";
+
+fn say(ws: &mut Socket, v: Value) {
+    ws.send(tungstenite::Message::Text(v.to_string().into()))
+        .unwrap();
+}
+
+/// The next message of `kind`, or `None` when the server closed.
+fn next_of(ws: &mut Socket, kind: &str) -> Option<Value> {
+    loop {
+        match ws.read() {
+            Ok(tungstenite::Message::Text(s)) => {
+                let v: Value = serde_json::from_str(&s).unwrap();
+                if v["type"] == kind {
+                    return Some(v);
+                }
+            }
+            Ok(tungstenite::Message::Close(_)) => return None,
+            Ok(_) => {}
+            Err(tungstenite::Error::Io(e))
+                if matches!(
+                    e.kind(),
+                    std::io::ErrorKind::WouldBlock | std::io::ErrorKind::TimedOut
+                ) =>
+            {
+                panic!("no {kind} message")
+            }
+            Err(_) => return None,
+        }
+    }
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn live_socket_needs_session_and_own_origin() {
+    let s = served().await;
+    let cookie = login_as(&s.t.app, "leader").await;
+    assert_eq!(s.connect(None, Some(OWN)).unwrap_err(), 401);
+    assert_eq!(s.connect(Some(&cookie), None).unwrap_err(), 403);
+    let foreign = Some("https://evil.example");
+    assert_eq!(s.connect(Some(&cookie), foreign).unwrap_err(), 403);
+    assert!(s.connect(Some(&cookie), Some(OWN)).is_ok());
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn live_socket_pushes_the_show() {
+    let s = served().await;
+    let leader = login_as(&s.t.app, "leader").await;
+    let member = login_as(&s.t.app, "member").await;
+    let viewer = login_as(&s.t.app, "viewer").await;
+    let mut guest = s.join(&viewer);
+    assert!(next_of(&mut guest, "state").unwrap()["snapshot"].is_null());
+    let mut band = s.join(&member);
+    assert!(next_of(&mut band, "welcome").is_some());
+    let roster = next_of(&mut band, "roster").unwrap();
+    let names: Vec<&str> = roster["members"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(names, ["viewer", "member"], "names come from the accounts");
+
+    let list = run(&s.t.app, &leader, "setlist.list", json!({})).await;
+    let setlist = list.json()["result"][0]["id"].clone();
+    let r = run(
+        &s.t.app,
+        &leader,
+        "perform.start",
+        json!({"setlist": setlist}),
+    )
+    .await;
+    assert_eq!(r.status, StatusCode::OK, "{}", r.text());
+    // The empty state from joining first, then the pushed show.
+    let shown = |ws: &mut Socket| loop {
+        let m = next_of(ws, "state").unwrap();
+        if !m["snapshot"].is_null() {
+            break m["snapshot"]["index"].as_u64().unwrap();
+        }
+    };
+    assert_eq!(shown(&mut band), 0);
+    // The guest gets the show, and no band list on the way.
+    loop {
+        if let tungstenite::Message::Text(t) = guest.read().unwrap() {
+            let v: Value = serde_json::from_str(&t).unwrap();
+            assert_ne!(v["type"], "roster");
+            if v["type"] == "state" && !v["snapshot"].is_null() {
+                break;
+            }
+        }
+    }
+    run(
+        &s.t.app,
+        &leader,
+        "perform.action",
+        json!({"action": "next"}),
+    )
+    .await;
+    assert_eq!(shown(&mut band), 1);
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn live_socket_is_bounded_and_ends_with_the_session() {
+    let s = served().await;
+    let cookie = login_as(&s.t.app, "member").await;
+    let mut open: Vec<Socket> = (0..gigcraft_server::MAX_LIVE_PER_USER)
+        .map(|_| s.join(&cookie))
+        .collect();
+    assert_eq!(s.connect(Some(&cookie), Some(OWN)).unwrap_err(), 429);
+    // Too large a message, and anything but joining, close the socket.
+    let mut big = open.pop().unwrap();
+    next_of(&mut big, "welcome").unwrap();
+    say(&mut big, json!({"type": "cue", "text": "x".repeat(10_000)}));
+    assert!(next_of(&mut big, "never").is_none());
+    let mut cue = open.pop().unwrap();
+    say(&mut cue, json!({"type": "cue", "text": "not yet"}));
+    assert!(next_of(&mut cue, "never").is_none());
+    // Signing out ends the other sockets.
+    let out = req(Method::POST, "/api/logout")
+        .cookie(&cookie)
+        .send(&s.t.app)
+        .await;
+    assert!(out.status.is_success(), "{}", out.text());
+    for mut ws in open {
+        assert!(next_of(&mut ws, "never").is_none());
+    }
+}

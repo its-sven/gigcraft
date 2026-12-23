@@ -142,7 +142,7 @@ fn own_origin(headers: &HeaderMap, st: &AppState) -> Option<String> {
 }
 
 /// A present `Origin` header must be our own origin.
-fn origin_ok(headers: &HeaderMap, st: &AppState) -> bool {
+pub(crate) fn origin_ok(headers: &HeaderMap, st: &AppState) -> bool {
     let mut all = headers.get_all(header::ORIGIN).iter();
     let Some(origin) = all.next() else {
         return true;

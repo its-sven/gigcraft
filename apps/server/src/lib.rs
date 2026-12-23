@@ -9,6 +9,7 @@ mod api;
 pub mod engine;
 mod error;
 pub mod limits;
+mod live;
 mod net;
 mod security;
 pub mod sessions;
@@ -83,10 +84,13 @@ impl Config {
     }
 }
 
+pub use live::{MAX_LIVE, MAX_LIVE_PER_USER};
+
 /// Everything the handlers share.
 #[derive(Debug)]
 pub struct AppState {
     lib: engine::Library,
+    live: live::Live,
     /// Held only briefly and never during file access.
     users: Mutex<users::UserStore>,
     /// One reader or writer of `users.toml` at a time.
@@ -296,7 +300,11 @@ pub fn build(config: &Config) -> Result<(Router, Arc<AppState>), String> {
         .map(|n| n.get())
         .unwrap_or(2)
         .clamp(1, 4);
+    let mut session = [0u8; 8];
+    getrandom::fill(&mut session).map_err(|e| format!("no random numbers: {e}"))?;
+    let session = u64::from_le_bytes(session).to_string();
     let state = Arc::new(AppState {
+        live: live::Live::new(session, &name),
         lib: engine::Library::new(Engine::new(library), name, root, scrub),
         users: Mutex::new(store),
         users_file: tokio::sync::Mutex::new(()),
@@ -334,6 +342,7 @@ fn router(state: Arc<AppState>) -> Router {
         .route("/api/commands", get(api::commands))
         .route("/api/run", post(api::run))
         .route("/api/revision", get(api::revision))
+        .route("/api/live/ws", get(live::socket))
         .route("/api/download", post(api::download))
         .route("/api/upload", post(api::upload))
         .route("/api/chord", get(api::chord))

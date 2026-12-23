@@ -190,6 +190,8 @@ fn strip_prefix_paths(text: &str, prefix: &str, alone: &str) -> String {
 pub struct Library {
     engine: Arc<tokio::sync::Mutex<Engine>>,
     status: Arc<RwLock<Status>>,
+    /// Signals every finished command (live sessions).
+    changes: tokio::sync::watch::Sender<()>,
     name: String,
     root: PathBuf,
     scrub: Scrubber,
@@ -211,6 +213,7 @@ impl Library {
         Self {
             engine: Arc::new(tokio::sync::Mutex::new(engine)),
             status,
+            changes: tokio::sync::watch::Sender::new(()),
             name,
             root,
             scrub,
@@ -241,10 +244,26 @@ impl Library {
             .unwrap_or_else(|p| p.into_inner().clone())
     }
 
+    /// Told after every [`Library::with`].
+    pub(crate) fn changes(&self) -> tokio::sync::watch::Receiver<()> {
+        self.changes.subscribe()
+    }
+
     /// Run `f` with the engine on a blocking thread (PDFs and packages take a
     /// while), one at a time. The status is updated even when the client
     /// has gone away meanwhile.
     pub async fn with<R, F>(&self, f: F) -> Result<R, ApiError>
+    where
+        R: Send + 'static,
+        F: FnOnce(&mut Engine) -> R + Send + 'static,
+    {
+        let out = self.peek(f).await;
+        self.changes.send_replace(());
+        out
+    }
+
+    /// Like [`Library::with`] without telling anyone: for reading only.
+    pub(crate) async fn peek<R, F>(&self, f: F) -> Result<R, ApiError>
     where
         R: Send + 'static,
         F: FnOnce(&mut Engine) -> R + Send + 'static,

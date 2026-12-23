@@ -233,6 +233,7 @@ const DE = {
   "Larger text": "Größere Schrift",
   "Start": "Starten",
   "Offline – trying again…": "Offline – neuer Versuch…",
+  "Here: {names}": "Dabei: {names}",
   "Arrows: previous / next · Space, Page keys: scroll": "Pfeiltasten: zurück / weiter · Leertaste, Bildtasten: blättern",
 
   // Reference
@@ -2001,14 +2002,30 @@ async function viewStage(c, scope) {
   let ticking = false;
   let offline = false;
   let setlists = null;
+  let socket = null;
+  let pushes = 0;
+  let members = [];
+  let drawing = Promise.resolve();
+  let polls = 0;
 
   const act = async (action) => {
     await api.run("perform.action", { action });
     await tick(true);
   };
 
-  const draw = async (snap) => {
+  // One draw at a time: a push must not be overtaken by an older draw.
+  const draw = (snap) => {
     lastSnap = snap;
+    return (drawing = drawing.then(() => paint(snap)).catch(showError));
+  };
+
+  // Who is connected, once per name (guests get no list).
+  const here = () => {
+    const names = [...new Set(members.map((m) => m.name))];
+    return names.length ? h("div", { class: "stage-here" }, t("Here: {names}", { names: names.join(", ") })) : null;
+  };
+
+  const paint = async (snap) => {
     const content = [];
     if (!snap) {
       content.push(h("div", { class: "page-head" }, h("h1", {}, t("Stage"))), h("p", { class: "empty-state" }, t("No show is running."),
@@ -2031,7 +2048,7 @@ async function viewStage(c, scope) {
           content.push(h("h2", { class: "section-title" }, t("Start a setlist:")), grid);
         }
       }
-      wrap.replaceChildren(...content);
+      wrap.replaceChildren(...content, ...[here()].filter(Boolean));
       return;
     }
     setlists = null;
@@ -2043,6 +2060,8 @@ async function viewStage(c, scope) {
       offline ? h("span", { class: "gc-accent" }, t("Offline – trying again…")) : null,
       h("span", { class: "grow" }));
     content.push(top);
+    const who = here();
+    if (who) content.push(who);
     if (cur && cur.type === "song") {
       content.push(h("h1", {}, cur.title || ""));
       if (cur.artist) content.push(h("div", { class: "artist" }, cur.artist));
@@ -2099,22 +2118,38 @@ async function viewStage(c, scope) {
     }
   };
 
+  // Same show, same text, whichever way it came (key order differs).
+  const keyOf = (snap) => JSON.stringify(snap, (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v);
+
+  const show = async (snap) => {
+    const json = keyOf(snap);
+    const wasOffline = offline;
+    offline = false;
+    if (!scope.alive || (json === lastJson && !wasOffline)) return false;
+    lastJson = json;
+    const index = snap ? snap.index + ":" + snap.setlist : null;
+    const moved = index !== lastIndex;
+    lastIndex = index;
+    await draw(snap);
+    if (moved) window.scrollTo(0, 0);
+    return true;
+  };
+
   async function tick(force) {
     if (!scope.alive || (ticking && !force) || (document.hidden && !force)) return;
+    // With a live connection only look now and then, in case it died silently.
+    const live = !!socket && socket.readyState === WebSocket.OPEN && lastJson != null;
+    if (live && !force && ++polls % 5) return;
     ticking = true;
+    const before = pushes;
     try {
       const out = await api.run("perform.snapshot", {});
-      const snap = out.result ? out.result.snapshot : null;
-      const json = JSON.stringify(snap);
-      const wasOffline = offline;
-      offline = false;
-      if (!scope.alive) return;
-      if (json === lastJson && !wasOffline) return;
-      lastJson = json;
-      const index = snap ? snap.index + ":" + snap.setlist : null;
-      await draw(snap);
-      if (index !== lastIndex) window.scrollTo(0, 0);
-      lastIndex = index;
+      // A push that arrived meanwhile is newer than this answer.
+      if (before !== pushes) return;
+      const changed = await show(out.result ? out.result.snapshot : null);
+      // Something the connection did not bring: start it again.
+      if (changed && live && !force && before === pushes && socket) socket.close();
     } catch (e) {
       if (e.status === 401) return;
       if (!offline && lastSnap !== undefined) {
@@ -2125,6 +2160,38 @@ async function viewStage(c, scope) {
       ticking = false;
     }
   }
+
+  // Live connection: the server pushes the show and who is there. Without it
+  // (old proxy, network) the polling above carries on.
+  let retry = null;
+  let wait = 1000;
+  const connect = () => {
+    if (!scope.alive) return;
+    const ws = new WebSocket((location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/live/ws");
+    socket = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ type: "join", protocol: 1, name: "" }));
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      wait = 1000;
+      if (msg.type === "state") {
+        pushes++;
+        show(msg.snapshot || null).catch(showError);
+      } else if (msg.type === "roster") {
+        members = msg.members || [];
+        if (lastJson != null) draw(lastSnap);
+      }
+    };
+    ws.onclose = () => {
+      if (socket !== ws) return;
+      socket = null;
+      members = [];
+      if (!scope.alive) return;
+      if (lastJson != null) draw(lastSnap);
+      retry = setTimeout(connect, wait);
+      wait = Math.min(wait * 2, 15000);
+    };
+  };
 
   const page = (dir) => {
     const bar = wrap.querySelector(".stage-bar");
@@ -2153,9 +2220,13 @@ async function viewStage(c, scope) {
   const timer = setInterval(() => tick(false), 1000);
   scope.onLeave(() => {
     clearInterval(timer);
+    clearTimeout(retry);
+    if (socket) socket.close();
+    socket = null;
     document.removeEventListener("keydown", onKey);
   });
   await tick(true);
+  connect();
 }
 
 // ---------------------------------------------------------------- reference

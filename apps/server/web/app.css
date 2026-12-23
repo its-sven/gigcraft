@@ -271,6 +271,7 @@ a.row:hover { background: var(--raised); }
 .stage-top { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; flex-wrap: wrap; }
 .stage-top .name { font-weight: 650; color: var(--fg); }
 .stage-top .grow { flex: 1; }
+.stage-here { color: var(--dim); font-size: 14px; margin-top: 4px; overflow-wrap: anywhere; }
 .stage h1 { font-size: calc(var(--size) * 1.3); margin: 8px 0 0; }
 .stage .artist { color: var(--dim); font-size: calc(var(--size) * .7); }
 .stage .gig-note { color: var(--note); font-size: calc(var(--size) * .8); margin: 10px 0 4px; white-space: pre-wrap; }

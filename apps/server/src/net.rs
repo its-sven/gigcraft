@@ -50,7 +50,9 @@ pub async fn serve(listener: TcpListener, app: Router, shutdown: impl Future<Out
                 .timer(TokioTimer::new())
                 .header_read_timeout(HEADER_TIMEOUT)
                 .keep_alive(true)
-                .serve_connection(TokioIo::new(stream), service);
+                .serve_connection(TokioIo::new(stream), service)
+                // WebSockets (live sessions) take over their connection.
+                .with_upgrades();
             let _ = conn.await;
         });
     }
