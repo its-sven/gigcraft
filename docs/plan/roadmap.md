@@ -158,6 +158,18 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 - Everything the apps can do, the browser can do too (Sven, 2026-12-13): songs, charts, setlists, import/export, notes, perform mode, leading and following live sessions, rig and settings. The app is not required: a hosted server alone gives the same experience, secured as it should be (HTTPS, logins, roles, rate limits, no open admin).
 - Builds on Phase 3's `gigcraft-server` and the web build (Phase 2 item 7); the leader logic stays the same Rust code that the apps run.
 
+### Live sessions in the browser: plan
+
+The server hosts `gigcraft_live::Leader`; every signed-in browser is a follower on `GET /api/live/ws` (same `ToLeader`/`ToFollower` messages as the apps). The show is still run through `/api/run`, so roles are checked in one place; the server pushes each change. The socket needs the login cookie and our own `Origin`, takes the name from the account, and is bounded (connections, message size and rate, idle time); the stage keeps polling when it is down. Guests (viewers) follow but do not get the band list.
+
+1. Stage follows at once and shows who is there.
+2. Ready state and cues (members and up; shared cue buttons from the leader).
+3. Scroll sync and the "from here" mark.
+4. Share a single song without a setlist.
+5. Band notes and chart suggestions with a line diff.
+6. Optional: guests through a read-only band link.
+7. The apps follow a server (`wss` and sign-in).
+
 ## Phase 3: Band organisation
 
 1. `gigcraft-server` (Axum, SQLite/Postgres, Docker): auth, band workspaces, roles, sync API, file storage, history/rollback.
