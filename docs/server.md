@@ -39,7 +39,7 @@ Not yet: MIDI, rig and audio (backing tracks, click) need hardware and stay in t
 
 ## Quick start with Docker Compose
 
-You need a machine with Docker and the Compose plugin, a DNS name for it (for example `band.example.org`, an A and/or AAAA record pointing to the machine) and ports 80 and 443 reachable from the internet (on a home router: port forwarding).
+You need a machine with Docker, the Compose plugin and Buildx (part of Docker's own packages; some distributions package it separately as `docker-buildx`, and without it the build stops at the `--mount` option), a DNS name for it (for example `band.example.org`, an A and/or AAAA record pointing to the machine) and ports 80 and 443 reachable from the internet (on a home router: port forwarding).
 
 1. **Get the code.**
 
@@ -54,7 +54,7 @@ You need a machine with Docker and the Compose plugin, a DNS name for it (for ex
    GIGCRAFT_DOMAIN=band.example.org
    ```
 
-3. **Put your library in place.** Copy your GigCraft library folder (the one with `gigcraft-library.toml`, `songs/` and `setlists/`) to `./library`, or let a sync tool such as Syncthing or the Nextcloud client keep it there. If the library lives elsewhere, point to it in `.env`: `GIGCRAFT_LIBRARY=/home/anna/Sync/GigCraft`. No library yet? Create one in the desktop or iPad app, or with `gigcraft-cli init ./library` (see the [README](../README.md)). The server never creates one for you.
+3. **Put your library in place.** Copy your GigCraft library folder (the one with `gigcraft-library.toml`, `songs/` and `setlists/`) to `./library`, or let a sync tool such as Syncthing or the Nextcloud client keep it there. If the library lives elsewhere, point to it in `.env`: `GIGCRAFT_LIBRARY=/home/anna/Sync/GigCraft`. No library yet? Create one in the desktop or iPad app, or, with [Rust](https://rustup.rs) installed, from the repository root with `cargo run -p gigcraft-cli -- init apps/server/library`. The image does not contain `gigcraft-cli`. The server never creates one for you.
 
 4. **Folder owner.** The server runs as user ID 10001 and must be able to write the library and `./data`:
 
@@ -186,5 +186,5 @@ Your library, users and certificates live outside the image and stay as they are
 - **Changes from another device do not show.** Check that your sync tool has finished, then restart the server: `docker compose restart gigcraft`.
 - **An upload fails with "too large".** Files are limited to 50 MiB.
 - **Forgot the admin password.** `docker compose run --rm gigcraft user password anna --data /data`.
-- **The build stops or the machine runs out of memory.** Compiling needs about 2 GB of RAM. Add swap, or build on another computer with the same CPU type and copy the image: `docker save gigcraft-gigcraft | ssh band-server docker load`.
+- **The build stops or the machine runs out of memory.** Compiling needs about 2 GB of RAM. Add `CARGO_BUILD_JOBS=2` (or `1`) to `.env` to compile less at once, add swap, or build on another computer with the same CPU type and copy the image: `docker save gigcraft-gigcraft | ssh band-server docker load`.
 - **Test without a domain.** Set `GIGCRAFT_DOMAIN=localhost`: Caddy then uses its own local certificate, and the browser shows a certificate warning.

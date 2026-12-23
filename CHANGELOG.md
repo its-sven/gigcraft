@@ -2,6 +2,10 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
+## Unreleased
+
+- GigCraft Server with Docker: on a machine with little memory you can limit the build with `CARGO_BUILD_JOBS=2` in `.env`.
+
 ## 0.2.16
 
 - **GigCraft Server – GigCraft in the browser, no app needed** (first version). `gigcraft-server` holds one library and serves it to phones, tablets and laptops: log in and use your songs, charts and setlists from any browser. See [docs/server.md](docs/server.md).

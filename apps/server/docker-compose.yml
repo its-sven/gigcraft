@@ -17,6 +17,8 @@ services:
     build:
       context: ../..
       dockerfile: apps/server/Dockerfile
+      args:
+        CARGO_BUILD_JOBS: ${CARGO_BUILD_JOBS:-default}
     restart: unless-stopped
     user: "${GIGCRAFT_UID:-10001}:${GIGCRAFT_GID:-10001}"
     command:

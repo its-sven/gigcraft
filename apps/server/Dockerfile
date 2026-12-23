@@ -14,6 +14,8 @@ COPY rust-toolchain.toml ./
 RUN rustup toolchain install || rustup show
 
 COPY . .
+# Compiler jobs; on a machine with little memory: --build-arg CARGO_BUILD_JOBS=2
+ARG CARGO_BUILD_JOBS=default
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/usr/local/cargo/git \
     --mount=type=cache,target=/src/target \
