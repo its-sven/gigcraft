@@ -5,6 +5,7 @@ Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitH
 ## Unreleased
 
 - GigCraft Server, stage: the band follows start, next and previous at once, and members and leaders see who is there.
+- GigCraft Server on a phone: the Previous and Next buttons on stage no longer run into each other.
 - GigCraft Server with Docker: on a machine with little memory you can limit the build with `CARGO_BUILD_JOBS=2` in `.env`.
 - Git now ignores the server's library, users, `.env` and backups in `apps/server`, so they cannot be committed by accident.
 

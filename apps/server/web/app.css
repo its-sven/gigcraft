@@ -288,7 +288,7 @@ a.row:hover { background: var(--raised); }
 .stage-bar .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .stage-bar .controls .grow { flex: 1; }
 .stage-bar .big-btn { min-height: 52px; min-width: 110px; font-size: 16px; }
-@media (max-width: 560px) { .stage-bar .big-btn { min-width: 0; flex: 1; } .stage-bar .controls .grow { display: none; } }
+@media (max-width: 560px) { .stage-bar .big-btn { min-width: 0; flex: 1 1 40%; } .stage-bar .controls .grow { display: none; } }
 .stage-start { display: grid; gap: 8px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); margin-top: 12px; }
 .stage-start .gc-card { display: flex; align-items: center; gap: 12px; min-height: 60px; }
 .stage-start .gc-card .t { flex: 1; min-width: 0; }
