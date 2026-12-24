@@ -2,7 +2,7 @@
 
 Versions follow the roadmap phases (`docs/plan/roadmap.md`). Downloads: the GitHub release of each version – desktop app for macOS, Windows and Linux, and an unsigned iOS IPA for SideStore/AltStore.
 
-## Unreleased
+## 0.2.17
 
 - GigCraft Server, stage: the band follows start, next and previous at once, and members and leaders see who is there.
 - GigCraft Server on a phone: the Previous and Next buttons on stage no longer run into each other.

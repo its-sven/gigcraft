@@ -162,7 +162,7 @@ Also done along the way: help window (F1) and tooltips on every control (desktop
 
 The server hosts `gigcraft_live::Leader`; every signed-in browser is a follower on `GET /api/live/ws` (same `ToLeader`/`ToFollower` messages as the apps). The show is still run through `/api/run`, so roles are checked in one place; the server pushes each change. The socket needs the login cookie and our own `Origin`, takes the name from the account, and is bounded (connections, message size and rate, idle time); the stage keeps polling when it is down. Guests (viewers) follow but do not get the band list.
 
-1. Stage follows at once and shows who is there. *(done, unreleased)*
+1. Stage follows at once and shows who is there. *(done, 0.2.17)*
 2. Ready state and cues (members and up; shared cue buttons from the leader).
 3. Scroll sync and the "from here" mark.
 4. Share a single song without a setlist.
